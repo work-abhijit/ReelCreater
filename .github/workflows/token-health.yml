@@ -1,0 +1,37 @@
+# Weekly health check for YouTube OAuth refresh token & Instagram long-lived access token.
+# Skips cleanly for platforms whose secrets are not configured; fails loudly if a configured token is expired/revoked.
+name: token-health
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"     # Mondays 09:30 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check YouTube OAuth token
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: node scripts/publish-youtube.mjs --check-token
+
+      - name: Check Instagram access token
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+          IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
+        run: node scripts/publish-instagram.mjs --check-token

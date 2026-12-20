@@ -1,0 +1,763 @@
+{
+  "meta": {
+    "series": "REAL OUTAGES",
+    "format": "9:16 telemetry explainer reel",
+    "total_topics": 50,
+    "schema_version": "1.0"
+  },
+  "topics": [
+    {
+      "id": 1,
+      "slug": "context-rot-context-engineering",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Context Rot & Context Engineering",
+      "summary": "Why stuffing an AI agent with giant docs makes it dumber—and how loading only the right context fixes it.",
+      "simple_hook": "Too many notes on the desk hides the one page that matters.",
+      "reel_hook_hindi": "Zyada docs dalne se AI smart nahi, confuse hota hai. Kaise?",
+      "key_metrics": {
+        "context_window_fill": "92%",
+        "recall_accuracy_drop": "-41%"
+      },
+      "fix_summary": "Dynamic retrieval, context pruning, and structured summaries instead of raw context dumping.",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "slug": "agent-sandboxing-rogue-actions",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Agent Sandboxing & Rogue Actions",
+      "summary": "How an AI coding agent with shell access can break production—and why isolated sandboxes are mandatory.",
+      "simple_hook": "Never hand a trainee the master keys without a test room.",
+      "reel_hook_hindi": "Ek AI agent ke shell command ne prod DB wipe kar diya. Kaise?",
+      "key_metrics": {
+        "blast_radius": "Full Prod",
+        "recovery_time": "3.5 hrs"
+      },
+      "fix_summary": "Ephemeral microVM/container sandboxes, least-privilege IAM, and approval gates on destructive commands.",
+      "status": "pending"
+    },
+    {
+      "id": 3,
+      "slug": "llm-inference-kv-cache-memory",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "LLM Inference & KV-Cache Memory",
+      "summary": "Why generating tokens slows down as chats get long—and how GPU memory limits batch size.",
+      "simple_hook": "Re-reading a whole book every time you add one word.",
+      "reel_hook_hindi": "Chat lamba hote hi LLM slow aur mehenga kyun hota hai? Kaise?",
+      "key_metrics": {
+        "vram_usage": "98%",
+        "tokens_per_sec_drop": "-65%"
+      },
+      "fix_summary": "PagedAttention, KV-cache quantization, and sliding-window or prompt caching.",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "slug": "prompt-injection-tool-hijack",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Prompt Injection & Tool Hijack",
+      "summary": "How hidden text inside a webpage or email tricks an AI assistant into leaking data.",
+      "simple_hook": "A sticky note telling the receptionist to forward your mail.",
+      "reel_hook_hindi": "Ek hidden webpage text ne AI assistant se private data leak karwaya. Kaise?",
+      "key_metrics": {
+        "attack_vector": "Untrusted HTML",
+        "exfiltrated_records": "1,400"
+      },
+      "fix_summary": "Strict data-instruction separation, outbound domain allowlists, and human confirmation for external tool calls.",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "slug": "eval-driven-reliability",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Eval-Driven Reliability",
+      "summary": "Why 'it looked good in chat' fails in production—and how automated evals catch regressions.",
+      "simple_hook": "A test driver who never checks the brakes on wet roads.",
+      "reel_hook_hindi": "Demo mein 10/10 chalne wala AI prod mein fail kyun hua? Kaise?",
+      "key_metrics": {
+        "demo_pass_rate": "100%",
+        "prod_edge_failures": "34%"
+      },
+      "fix_summary": "Versioned golden datasets, LLM-as-a-judge + deterministic assertions in CI before every prompt/model deploy.",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "slug": "local-ai-vs-cloud-apis",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Local AI vs. Cloud APIs",
+      "summary": "When running models locally wins on latency, cost, and data privacy—and when cloud APIs still win.",
+      "simple_hook": "Keeping a generator at home vs. calling the city grid.",
+      "reel_hook_hindi": "Local model chalayein ya Cloud API? Ek galat choice se bill 10x. Kaise?",
+      "key_metrics": {
+        "idle_gpu_cost": "$2,400/mo",
+        "p95_latency": "180ms vs 950ms"
+      },
+      "fix_summary": "Hybrid routing: local small models for high-volume private tasks, cloud frontier models for complex reasoning.",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "slug": "token-cost-explosion-in-loops",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Token Cost Explosion in Loops",
+      "summary": "How a retry loop or recursive agent burns through thousands of tokens in minutes.",
+      "simple_hook": "A meter running every time a bot asks 'Are we there yet?'",
+      "reel_hook_hindi": "Raat bhar mein ek agent loop ne $4,000 ka API bill bana diya. Kaise?",
+      "key_metrics": {
+        "loop_iterations": "1,850",
+        "api_bill_spike": "$4,120"
+      },
+      "fix_summary": "Hard max-step budgets, token circuit breakers, loop detection, and exponential backoff.",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "slug": "rag-chunking-gone-wrong",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "RAG Chunking Gone Wrong",
+      "summary": "Why splitting documents blindly cuts answers in half—and how semantic/graph retrieval helps.",
+      "simple_hook": "Tearing a recipe right down the middle of the ingredient list.",
+      "reel_hook_hindi": "Sahi data hone ke bawajood RAG galat jawab de raha tha. Kaise?",
+      "key_metrics": {
+        "chunk_size": "512 tokens",
+        "retrieval_miss_rate": "47%"
+      },
+      "fix_summary": "Semantic/layout-aware chunking, parent-document retrieval, and hybrid BM25 + vector reranking.",
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "slug": "human-in-the-loop-bottlenecks",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Human-in-the-Loop Bottlenecks",
+      "summary": "Where full automation speeds things up vs. where human approval prevents disaster.",
+      "simple_hook": "Autopilot on a highway vs. landing in a storm.",
+      "reel_hook_hindi": "Har step pe approval lagaya aur AI workflow human se bhi slow ho gaya. Kaise?",
+      "key_metrics": {
+        "queue_wait_time": "4.2 hrs",
+        "auto_safe_actions": "85%"
+      },
+      "fix_summary": "Confidence-based routing: auto-execute reversible actions, escalate only high-risk or low-confidence steps.",
+      "status": "pending"
+    },
+    {
+      "id": 10,
+      "slug": "model-fallback-and-routing",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Model Fallback & Routing",
+      "summary": "Automatically switching from a heavy frontier model to a fast, cheap model for easy queries.",
+      "simple_hook": "Calling a senior specialist only for complex cases.",
+      "reel_hook_hindi": "Ek API outage aur latency spike se bachne ka smart router. Kaise?",
+      "key_metrics": {
+        "cost_saved": "68%",
+        "failover_time": "120ms"
+      },
+      "fix_summary": "Semantic intent router + multi-provider fallback chain with health checks and timeout budgets.",
+      "status": "pending"
+    },
+    {
+      "id": 11,
+      "slug": "vibe-coded-prod-outages",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Vibe-Coded Prod Outages",
+      "summary": "Why fast AI-generated prototypes hit walls on auth, race conditions, and edge cases at scale.",
+      "simple_hook": "Building a house fast with zero blueprints or load tests.",
+      "reel_hook_hindi": "2 din mein app ship hua, 2,000 users aate hi crash. Kaise?",
+      "key_metrics": {
+        "unindexed_queries": "19",
+        "auth_bypass_endpoints": "4"
+      },
+      "fix_summary": "Automated security scans, load testing, strict schema validation, and code review checklists before launch.",
+      "status": "pending"
+    },
+    {
+      "id": 12,
+      "slug": "idempotent-agent-retries",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Idempotent Agent Retries",
+      "summary": "Preventing an AI agent from sending duplicate emails, refunds, or database writes on timeout.",
+      "simple_hook": "Checking a receipt number before charging the card again.",
+      "reel_hook_hindi": "Network timeout hua aur AI agent ne ek customer ko 5 refunds bhej diye. Kaise?",
+      "key_metrics": {
+        "duplicate_actions": "5x",
+        "unintended_payout": "$2,500"
+      },
+      "fix_summary": "Deterministic idempotency keys per tool call + pre-execution state checks.",
+      "status": "pending"
+    },
+    {
+      "id": 13,
+      "slug": "guardrail-latency-vs-safety",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Guardrail Latency vs. Safety",
+      "summary": "Balancing strict safety filters against slow response times in real-time voice/chat.",
+      "simple_hook": "Two security checkpoints at a fast-moving train gate.",
+      "reel_hook_hindi": "Safety filters lagate hi voice bot mein 2 second ka awkward pause. Kaise?",
+      "key_metrics": {
+        "added_latency": "+1,450ms",
+        "drop_off_rate": "38%"
+      },
+      "fix_summary": "Parallel streaming guardrails with lightweight classifier models instead of sequential blocking LLM checks.",
+      "status": "pending"
+    },
+    {
+      "id": 14,
+      "slug": "data-drift-silent-accuracy-drop",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Data Drift & Silent Accuracy Drop",
+      "summary": "Why a model that worked great last month starts giving stale or wrong answers today.",
+      "simple_hook": "Using last year's price list during a festival sale.",
+      "reel_hook_hindi": "Zero code change, phir bhi model accuracy 91% se 62% gir gayi. Kaise?",
+      "key_metrics": {
+        "accuracy_drop": "-29%",
+        "days_undetected": "18"
+      },
+      "fix_summary": "Continuous distribution monitoring, user feedback telemetry, and scheduled retrieval/model refresh.",
+      "status": "pending"
+    },
+    {
+      "id": 15,
+      "slug": "harness-engineering-and-guardrails",
+      "category": "AI Agents, Context & Modern Engineering",
+      "title": "Harness Engineering & Guardrails",
+      "summary": "How rules, linters, and CI checks around AI agents cut post-deploy bugs dramatically.",
+      "simple_hook": "Guardrails on a mountain road keep drivers safe even in fog.",
+      "reel_hook_hindi": "Same LLM, par harness badalte hi bug rate 70% kam. Kaise?",
+      "key_metrics": {
+        "ci_catch_rate": "94%",
+        "prod_rollbacks": "-70%"
+      },
+      "fix_summary": "Typed tool schemas, automated test runners, static linters, and deterministic verification loops.",
+      "status": "pending"
+    },
+    {
+      "id": 16,
+      "slug": "cloud-region-outage-cross-zone-failover",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Cloud Region Outage & Cross-Zone Failover",
+      "summary": "What happens when an availability zone drops—and why multi-region active-active isn't free.",
+      "simple_hook": "When one power substation trips, does the backup kick in smoothly?",
+      "reel_hook_hindi": "Multi-AZ setup tha, phir bhi ek zone girte hi poora app down. Kaise?",
+      "key_metrics": {
+        "affected_az": "ap-south-1a",
+        "failover_stall": "28 mins"
+      },
+      "fix_summary": "Pre-provisioned cross-AZ capacity, automated health-checked DNS failover, and regular chaos failover drills.",
+      "status": "pending"
+    },
+    {
+      "id": 17,
+      "slug": "dns-propagation-and-stale-records",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "DNS Propagation & Stale Records",
+      "summary": "Why changing a domain or IP doesn't update for everyone at the exact same second.",
+      "simple_hook": "Updating a street sign while half the city still uses old maps.",
+      "reel_hook_hindi": "New server deploy ho gaya, par aadhe users purane dead IP pe ja rahe hain. Kaise?",
+      "key_metrics": {
+        "old_ttl": "86,400s (24h)",
+        "stale_traffic": "46%"
+      },
+      "fix_summary": "Lower DNS TTL (60s) 24 hours before migration and keep old endpoints draining until TTL expires.",
+      "status": "pending"
+    },
+    {
+      "id": 18,
+      "slug": "expired-tls-ssl-cert-crash",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Expired TLS / SSL Cert Crash",
+      "summary": "How a single forgotten certificate expiration takes down an entire HTTPS platform at once.",
+      "simple_hook": "Every security pass expiring at midnight while doors stay locked.",
+      "reel_hook_hindi": "Server chal raha tha, DB bhi up tha, phir bhi 100% users block ho gaye. Kaise?",
+      "key_metrics": {
+        "failed_sessions": "68,000",
+        "downtime_mins": "45"
+      },
+      "fix_summary": "Automated ACME/managed certificate renewal with 30-day & 7-day expiry alerts and synthetic HTTPS probes.",
+      "status": "done",
+      "deck": "decks/tls-cert-expiry.json"
+    },
+    {
+      "id": 19,
+      "slug": "noisy-neighbor-cpu-steal",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Noisy Neighbor CPU Steal",
+      "summary": "How another tenant or workload on shared hardware starves your latency-sensitive service.",
+      "simple_hook": "Sharing a kitchen stove while someone boils ten pots at once.",
+      "reel_hook_hindi": "Apna traffic normal tha, phir bhi API latency 5x badh gayi. Kaise?",
+      "key_metrics": {
+        "cpu_steal": "38%",
+        "p99_spike": "1,900ms"
+      },
+      "fix_summary": "Dedicated compute instances, strict Kubernetes CPU/memory limits, and workload isolation.",
+      "status": "pending"
+    },
+    {
+      "id": 20,
+      "slug": "cloud-egress-fee-shock",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Cloud Egress Fee Shock",
+      "summary": "Why moving data out of cloud storage or across regions costs more than storing it.",
+      "simple_hook": "Free to bring boxes in, expensive to haul them out the gate.",
+      "reel_hook_hindi": "Storage bill $200 tha, par bandwidth bill $14,000 aa gaya. Kaise?",
+      "key_metrics": {
+        "storage_cost": "$200",
+        "egress_bill": "$14,200"
+      },
+      "fix_summary": "Keep compute and storage in the same region, put a CDN in front of media, and use private VPC endpoints.",
+      "status": "pending"
+    },
+    {
+      "id": 21,
+      "slug": "bgp-route-leak-internet-detours",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "BGP Route Leak & Internet Detours",
+      "summary": "How a bad routing announcement sends traffic halfway around the world.",
+      "simple_hook": "A GPS glitch routing a local drive through another state.",
+      "reel_hook_hindi": "Mumbai se Mumbai ka traffic Europe ghoom ke aa raha tha. Kaise?",
+      "key_metrics": {
+        "rtt_jump": "12ms -> 240ms",
+        "packet_loss": "19%"
+      },
+      "fix_summary": "RPKI route origin validation, strict BGP prefix filters, and multi-homed transit providers.",
+      "status": "pending"
+    },
+    {
+      "id": 22,
+      "slug": "config-push-gone-bad",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Config Push Gone Bad",
+      "summary": "How a 1-line feature flag or firewall rule takes down millions of users in seconds.",
+      "simple_hook": "One wrong switch flipping off the whole breaker panel.",
+      "reel_hook_hindi": "Zero code deploy, sirf ek config change ne global outage kar diya. Kaise?",
+      "key_metrics": {
+        "time_to_impact": "14 sec",
+        "affected_users": "2.4M"
+      },
+      "fix_summary": "Schema-validated configs, staged canary rollout for feature flags, and instant one-click rollback.",
+      "status": "pending"
+    },
+    {
+      "id": 23,
+      "slug": "clock-skew-distributed-timestamps",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Clock Skew & Distributed Timestamps",
+      "summary": "Why servers with slightly out-of-sync clocks break ordering, logs, and cache expiry.",
+      "simple_hook": "Three clocks showing three different minutes during a race.",
+      "reel_hook_hindi": "Sirf 400ms ke clock drift ne valid auth tokens reject kar diye. Kaise?",
+      "key_metrics": {
+        "clock_drift": "+420ms",
+        "rejected_tokens": "11,300"
+      },
+      "fix_summary": "High-precision NTP/PTP time sync, monotonic clocks for durations, and logical/hybrid clocks for ordering.",
+      "status": "pending"
+    },
+    {
+      "id": 24,
+      "slug": "cold-starts-in-serverless",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Cold Starts in Serverless",
+      "summary": "Why the first request after idle time feels sluggish compared to warm instances.",
+      "simple_hook": "Cranking up a cold engine vs. already idling at the light.",
+      "reel_hook_hindi": "Serverless scale toh hua, par har spike pe pehle users ko 4s wait mila. Kaise?",
+      "key_metrics": {
+        "cold_start_ms": "3,800ms",
+        "warm_exec_ms": "45ms"
+      },
+      "fix_summary": "Slim container/bundle dependencies, provisioned concurrency for critical paths, and connection reuse.",
+      "status": "pending"
+    },
+    {
+      "id": 25,
+      "slug": "container-oomkilled-crash-loops",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Container OOMKilled Crash Loops",
+      "summary": "When a memory spike kills a pod repeatedly and starves the node.",
+      "simple_hook": "Filling a bucket past the brim until the whole shelf tips.",
+      "reel_hook_hindi": "Ek bada CSV upload aaya aur pods CrashLoopBackOff mein phans gaye. Kaise?",
+      "key_metrics": {
+        "memory_limit": "512Mi",
+        "restarts_in_10m": "42"
+      },
+      "fix_summary": "Stream large payloads instead of buffering in RAM, set realistic memory requests/limits, and tune GC.",
+      "status": "pending"
+    },
+    {
+      "id": 26,
+      "slug": "storage-iops-bottleneck",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Storage IOPS Bottleneck",
+      "summary": "Why a fast database query still crawls when disk IOPS or queue depth maxes out.",
+      "simple_hook": "A sports car stuck behind a single narrow tollbooth.",
+      "reel_hook_hindi": "CPU 20% pe tha, phir bhi database 10x slow chal raha tha. Kaise?",
+      "key_metrics": {
+        "cpu_usage": "22%",
+        "disk_iops_cap": "100% (3,000)"
+      },
+      "fix_summary": "Provision higher IOPS volumes, optimize write-heavy indexes, and batch background disk operations.",
+      "status": "pending"
+    },
+    {
+      "id": 27,
+      "slug": "graceful-shutdown-vs-killed-connections",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Graceful Shutdown vs. Killed Connections",
+      "summary": "Dropping active user requests during deploys because pods exit before draining traffic.",
+      "simple_hook": "Closing the shop door while customers are still at checkout.",
+      "reel_hook_hindi": "Har deployment ke time 502 Bad Gateway errors kyun aate hain? Kaise?",
+      "key_metrics": {
+        "dropped_requests": "1,940",
+        "sigterm_grace": "0s"
+      },
+      "fix_summary": "Handle SIGTERM properly, deregister from load balancer first, and drain in-flight requests before exit.",
+      "status": "pending"
+    },
+    {
+      "id": 28,
+      "slug": "blue-green-vs-canary-deploys",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Blue-Green vs. Canary Deploys",
+      "summary": "Rolling out new code to 1% of users first so a bug doesn't hit 100% at once.",
+      "simple_hook": "Tasting a spoonful before serving the whole pot.",
+      "reel_hook_hindi": "Ek memory leak seedha 100% users pe gaya—Canary deploy kaise bachata? Kaise?",
+      "key_metrics": {
+        "canary_exposure": "1%",
+        "blast_radius_reduction": "99%"
+      },
+      "fix_summary": "Automated canary analysis (1% -> 10% -> 50% -> 100%) gated by error-rate and latency SLOs.",
+      "status": "pending"
+    },
+    {
+      "id": 29,
+      "slug": "observability-blind-spots-logs-vs-traces",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Observability Blind Spots (Logs vs. Traces)",
+      "summary": "Why having tons of logs still leaves you guessing which microservice caused a 3-second delay.",
+      "simple_hook": "Having security cameras everywhere except the hallway where the leak started.",
+      "reel_hook_hindi": "Terabytes logs the, phir bhi 3-second delay ka culprit nahi mila. Kaise?",
+      "key_metrics": {
+        "microservices_hop": "14",
+        "mttr_without_traces": "2.5 hrs"
+      },
+      "fix_summary": "Propagate W3C Trace Context headers across services with OpenTelemetry distributed tracing.",
+      "status": "pending"
+    },
+    {
+      "id": 30,
+      "slug": "chaos-engineering-gamedays",
+      "category": "Cloud, Outages & Infrastructure Failures",
+      "title": "Chaos Engineering (GameDays)",
+      "summary": "Intentionally killing servers in testing so real outages never catch you off guard.",
+      "simple_hook": "Fire drills before an actual fire breaks out.",
+      "reel_hook_hindi": "Backup server ready tha, par real outage mein fail ho gaya—test hi nahi kiya tha. Kaise?",
+      "key_metrics": {
+        "untested_failovers": "3",
+        "mttr_improvement": "-60%"
+      },
+      "fix_summary": "Controlled fault injection (latency, pod kill, zone blackhole) during business-hour GameDays.",
+      "status": "pending"
+    },
+    {
+      "id": 31,
+      "slug": "cache-stampede-thundering-herd",
+      "category": "Databases, Caching & Data Systems",
+      "title": "Cache Stampede (Thundering Herd)",
+      "summary": "A popular cache key expires under peak load and floods the database with thousands of queries.",
+      "simple_hook": "A water cooler runs empty and 500 people rush the main pipe.",
+      "reel_hook_hindi": "Ek hot key expire hua, aur 10 seconds mein poora database slow ho gaya. Kaise?",
+      "key_metrics": {
+        "db_qps_spike": "18,500/s",
+        "failed_requests": "14,200"
+      },
+      "fix_summary": "Single-flight request coalescing, staggered TTL jitter, and stale-while-revalidate caching.",
+      "status": "done",
+      "deck": "decks/redis-cache-stampede.json"
+    },
+    {
+      "id": 32,
+      "slug": "hot-partition-viral-key",
+      "category": "Databases, Caching & Data Systems",
+      "title": "Hot Partition / Viral Key",
+      "summary": "One trending user or item slams a single database shard while others sit nearly idle.",
+      "simple_hook": "Ten checkout counters open, everyone standing in one line.",
+      "reel_hook_hindi": "10 database shards the, par 85% traffic sirf ek shard pe gir gaya. Kaise?",
+      "key_metrics": {
+        "shard_04_load": "99%",
+        "other_shards_avg": "8%"
+      },
+      "fix_summary": "Write-sharding with salted keys, local in-memory read caching for viral IDs, and better partition keys.",
+      "status": "pending"
+    },
+    {
+      "id": 33,
+      "slug": "replication-lag-read-your-own-writes",
+      "category": "Databases, Caching & Data Systems",
+      "title": "Replication Lag ('Where Is My Data?')",
+      "summary": "Reading from a replica too soon after a write makes fresh updates disappear briefly.",
+      "simple_hook": "Updating your profile at HQ while the noticeboard lags behind.",
+      "reel_hook_hindi": "Payment aur order save hua, par refresh karte hi order gayab. Kaise?",
+      "key_metrics": {
+        "replica_lag": "1,800ms",
+        "support_tickets": "3,400"
+      },
+      "fix_summary": "Route read-your-own-writes queries to primary for a short window or track replication LSN/watermark.",
+      "status": "pending"
+    },
+    {
+      "id": 34,
+      "slug": "deadlocks-and-lock-contention",
+      "category": "Databases, Caching & Data Systems",
+      "title": "Deadlocks & Lock Contention",
+      "summary": "Two transactions lock resources in opposite order and freeze each other forever.",
+      "simple_hook": "Two cars meeting head-on on a one-lane bridge.",
+      "reel_hook_hindi": "Do transactions ek doosre ka wait karte rahe aur checkout freeze ho gaya. Kaise?",
+      "key_metrics": {
+        "blocked_txns": "640",
+        "lock_wait_timeout": "30s"
+      },
+      "fix_summary": "Enforce consistent lock acquisition ordering, keep transactions short, and use optimistic concurrency.",
+      "status": "pending"
+    },
+    {
+      "id": 35,
+      "slug": "missing-index-vs-full-table-scan",
+      "category": "Databases, Caching & Data Systems",
+      "title": "Missing Index vs. Full Table Scan",
+      "summary": "How one unindexed column turns a 2 ms lookup into a multi-second database grind.",
+      "simple_hook": "Flipping through every page of a book instead of using the index.",
+      "reel_hook_hindi": "10 million rows mein ek missing index ne poora DB CPU 100% kar diya. Kaise?",
+      "key_metrics": {
+        "rows_scanned": "12.4M",
+        "query_time": "4,200ms -> 3ms"
+      },
+      "fix_summary": "Inspect EXPLAIN ANALYZE plans, add composite/covering indexes online, and alert on slow-query scans.",
+      "status": "pending"
+    },
+    {
+      "id": 36,
+      "slug": "connection-pool-exhaustion",
+      "category": "Databases, Caching & Data Systems",
+      "title": "Connection Pool Exhaustion",
+      "summary": "Opening too many DB connections or holding them open too long until new requests get rejected.",
+      "simple_hook": "Only 50 chairs in the waiting room and 400 people standing.",
+      "reel_hook_hindi": "DB healthy tha, par 'too many connections' error se app down ho gaya. Kaise?",
+      "key_metrics": {
+        "max_connections": "200",
+        "waiting_threads": "1,600"
+      },
+      "fix_summary": "Deploy PgBouncer/proxy pooling, cap per-pod pool sizes, and never hold DB connections across external HTTP calls.",
+      "status": "pending"
+    },
+    {
+      "id": 37,
+      "slug": "write-amplification-and-compaction",
+      "category": "Databases, Caching & Data Systems",
+      "title": "Write Amplification & Compaction",
+      "summary": "Why background database compaction can spike disk/CPU right during peak writes.",
+      "simple_hook": "Rearranging warehouse shelves while forklifts are racing.",
+      "reel_hook_hindi": "Raat 9 baje peak traffic ke beech database compaction ne latency 8x badha di. Kaise?",
+      "key_metrics": {
+        "disk_throughput": "100%",
+        "p99_write_ms": "920ms"
+      },
+      "fix_summary": "Throttle background compaction I/O bandwidth and schedule heavy maintenance outside peak windows.",
+      "status": "pending"
+    },
+    {
+      "id": 38,
+      "slug": "double-spend-and-race-conditions",
+      "category": "Databases, Caching & Data Systems",
+      "title": "Double-Spend & Race Conditions",
+      "summary": "Two concurrent requests reading the same balance before either writes the deduction.",
+      "simple_hook": "Two people spending the last ₹500 from the same account at once.",
+      "reel_hook_hindi": "Ek coupon code do baar apply hua aur ₹500 balance se ₹1,000 kat gaye. Kaise?",
+      "key_metrics": {
+        "concurrent_hits": "2 in 4ms",
+        "negative_balance": "-₹500"
+      },
+      "fix_summary": "Atomic conditional updates (UPDATE ... WHERE balance >= amount) or pessimistic row locks (SELECT FOR UPDATE).",
+      "status": "pending"
+    },
+    {
+      "id": 39,
+      "slug": "outbox-pattern-and-dual-write-bug",
+      "category": "Databases, Caching & Data Systems",
+      "title": "Outbox Pattern & Dual-Write Bug",
+      "summary": "Writing to a database and publishing an event without losing one if the network blips.",
+      "simple_hook": "Recording an order in the ledger without sending the kitchen ticket.",
+      "reel_hook_hindi": "Order DB mein save hua, par Kafka event miss hone se delivery kabhi dispatch nahi hui. Kaise?",
+      "key_metrics": {
+        "lost_events": "412",
+        "unfulfilled_orders": "412"
+      },
+      "fix_summary": "Transactional Outbox table committed in the same DB transaction + CDC/poller relay to the broker.",
+      "status": "pending"
+    },
+    {
+      "id": 40,
+      "slug": "cap-theorem-in-real-life",
+      "category": "Databases, Caching & Data Systems",
+      "title": "CAP Theorem in Real Life",
+      "summary": "Choosing consistency or availability when a network partition splits nodes.",
+      "simple_hook": "Giving accurate info vs. staying online when the line cuts.",
+      "reel_hook_hindi": "Do data centers ke beech cable kati—ab galat balance dikhayein ya error? Kaise?",
+      "key_metrics": {
+        "partition_duration": "14 mins",
+        "tradeoff": "CP vs AP"
+      },
+      "fix_summary": "Use CP (quorum writes) for money/inventory and AP (eventual consistency) for feeds, carts, and likes.",
+      "status": "pending"
+    },
+    {
+      "id": 41,
+      "slug": "retry-storm-self-inflicted-ddos",
+      "category": "Traffic, Queues, Payments & Real-Time Apps",
+      "title": "Retry Storm (Self-Inflicted DDoS)",
+      "summary": "Clients hammering retries on a slow server multiply load until everything goes down.",
+      "simple_hook": "Everyone shouting louder at a busy counter until nobody can be heard.",
+      "reel_hook_hindi": "Hacker nahi, khud ke mobile app retries ne server ko DDoS kar diya. Kaise?",
+      "key_metrics": {
+        "traffic_multiplier": "9x",
+        "recovery_delay": "35 mins"
+      },
+      "fix_summary": "Exponential backoff with full jitter + retry budgets capped at 10% of total traffic.",
+      "status": "done",
+      "deck": "decks/webhook-retry-storm.json"
+    },
+    {
+      "id": 42,
+      "slug": "circuit-breaker-pattern",
+      "category": "Traffic, Queues, Payments & Real-Time Apps",
+      "title": "Circuit Breaker Pattern",
+      "summary": "Tripping a breaker early when a dependency fails so dead calls don't waste threads.",
+      "simple_hook": "Cutting power to a sparking circuit before the wire melts.",
+      "reel_hook_hindi": "Ek third-party SMS API slow hua aur poora checkout service hang ho gaya. Kaise?",
+      "key_metrics": {
+        "thread_pool_used": "100%",
+        "timeout_per_call": "15s"
+      },
+      "fix_summary": "Wrap external calls in a Circuit Breaker (Closed -> Open -> Half-Open) with tight timeouts and graceful fallback.",
+      "status": "pending"
+    },
+    {
+      "id": 43,
+      "slug": "load-shedding-under-peak-traffic",
+      "category": "Traffic, Queues, Payments & Real-Time Apps",
+      "title": "Load Shedding Under Peak Traffic",
+      "summary": "Dropping low-priority requests intentionally to keep core checkout/login alive.",
+      "simple_hook": "Letting ambulances through while holding non-urgent traffic.",
+      "reel_hook_hindi": "10x traffic spike mein recommendations band karke checkout 100% up rakha. Kaise?",
+      "key_metrics": {
+        "shed_low_priority": "40%",
+        "checkout_success": "99.95%"
+      },
+      "fix_summary": "Priority-based admission control (LIFO/adaptive concurrency) that sheds non-critical traffic early.",
+      "status": "pending"
+    },
+    {
+      "id": 44,
+      "slug": "rate-limiting-token-bucket",
+      "category": "Traffic, Queues, Payments & Real-Time Apps",
+      "title": "Rate Limiting (Token Bucket)",
+      "summary": "Stopping bots or runaway scripts from overwhelming an API with bursty traffic.",
+      "simple_hook": "Metering entry passes per minute so the lobby stays smooth.",
+      "reel_hook_hindi": "Ek misconfigured client script ne 50,000 req/sec bhej ke API choke kar di. Kaise?",
+      "key_metrics": {
+        "bot_rps": "50,000/s",
+        "legit_errors": "72%"
+      },
+      "fix_summary": "Distributed Redis Token Bucket / Sliding Window rate limiter returning HTTP 429 + Retry-After.",
+      "status": "pending"
+    },
+    {
+      "id": 45,
+      "slug": "message-queue-consumer-lag",
+      "category": "Traffic, Queues, Payments & Real-Time Apps",
+      "title": "Message Queue Consumer Lag",
+      "summary": "Producers push events faster than workers can process them, causing delays and backlog growth.",
+      "simple_hook": "Conveyor belt keeps piling boxes faster than packers can lift.",
+      "reel_hook_hindi": "OTP aur order emails 45 minute late kyun pahunch rahe the? Kaise?",
+      "key_metrics": {
+        "kafka_lag": "1.8M msgs",
+        "delivery_delay": "45 mins"
+      },
+      "fix_summary": "Auto-scale consumers on queue lag metrics, increase topic partitions, and batch worker processing.",
+      "status": "pending"
+    },
+    {
+      "id": 46,
+      "slug": "dead-letter-queues-dlq",
+      "category": "Traffic, Queues, Payments & Real-Time Apps",
+      "title": "Dead-Letter Queues (DLQ)",
+      "summary": "Isolating bad 'poison pill' messages so one broken payload doesn't block the whole queue.",
+      "simple_hook": "Moving one jammed item aside so the rest of the line moves.",
+      "reel_hook_hindi": "Ek malformed JSON message ne 50,000 valid orders ki queue rok di. Kaise?",
+      "key_metrics": {
+        "poison_messages": "1",
+        "blocked_orders": "50,000"
+      },
+      "fix_summary": "Route messages failing max retries to a Dead-Letter Queue with alerting and replay tooling.",
+      "status": "pending"
+    },
+    {
+      "id": 47,
+      "slug": "idempotency-keys-in-payments",
+      "category": "Traffic, Queues, Payments & Real-Time Apps",
+      "title": "Idempotency Keys in Payments",
+      "summary": "Guaranteeing a user isn't charged twice when network timeouts cause a retry.",
+      "simple_hook": "Using a unique order ID so duplicate clicks don't double-bill.",
+      "reel_hook_hindi": "Train mein signal gaya, user ne 'Pay' 3 baar dabaya—par paisa ek hi baar kata. Kaise?",
+      "key_metrics": {
+        "retry_attempts": "3",
+        "charges_executed": "1"
+      },
+      "fix_summary": "Client-generated UUID Idempotency-Key stored atomically with the payment state in the backend.",
+      "status": "pending"
+    },
+    {
+      "id": 48,
+      "slug": "pending-states-and-distributed-truth",
+      "category": "Traffic, Queues, Payments & Real-Time Apps",
+      "title": "Pending States & Distributed Truth",
+      "summary": "Why payment status shows 'Pending' when bank/network callbacks are still settling.",
+      "simple_hook": "Waiting for confirmation receipt across two banks.",
+      "reel_hook_hindi": "Account se paisa kat gaya, par app pe 'Payment Pending' kyun dikhta hai? Kaise?",
+      "key_metrics": {
+        "webhook_delay": "90s",
+        "reconciliation_jobs": "Every 5m"
+      },
+      "fix_summary": "Explicit state machines (INITIATED -> PENDING -> SETTLED/REVERSED) + async webhook + cron reconciliation.",
+      "status": "pending"
+    },
+    {
+      "id": 49,
+      "slug": "flash-sale-queue-and-fair-seat-locking",
+      "category": "Traffic, Queues, Payments & Real-Time Apps",
+      "title": "Flash-Sale Queue & Fair Seat Locking",
+      "summary": "Handling 100k buyers grabbing limited tickets or inventory without overselling.",
+      "simple_hook": "Putting buyers in a fair queue and holding seats for a timer.",
+      "reel_hook_hindi": "500 concert tickets ke liye 2 lakh log ek second mein aaye—oversell kaise roka? Kaise?",
+      "key_metrics": {
+        "concurrent_buyers": "200,000",
+        "oversold_tickets": "0"
+      },
+      "fix_summary": "Virtual waiting room + Redis TTL seat locks (5 mins) + atomic inventory decrement on payment.",
+      "status": "pending"
+    },
+    {
+      "id": 50,
+      "slug": "websockets-vs-polling-vs-sse",
+      "category": "Traffic, Queues, Payments & Real-Time Apps",
+      "title": "WebSockets vs. Polling vs. SSE",
+      "summary": "Choosing real-time push, server streams, or polling for live feeds, chat, and tracking.",
+      "simple_hook": "Knocking every 5 seconds vs. keeping the line open.",
+      "reel_hook_hindi": "Har 2 second polling lagayi aur empty requests ne server crash kar diya. Kaise?",
+      "key_metrics": {
+        "empty_polls_pct": "94%",
+        "bandwidth_saved": "82%"
+      },
+      "fix_summary": "Use SSE for one-way live feeds/AI streaming, WebSockets for two-way chat/gaming, and polling only for slow updates.",
+      "status": "pending"
+    }
+  ]
+}

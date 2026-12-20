@@ -1,0 +1,182 @@
+// Shared publishing helpers: retryable fetch, idempotency manifest (published.json), and YT/IG metadata loader.
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+export const DEFAULT_STATE_FILE = path.join(ROOT, 'published.json');
+export const DEFAULT_INSIGHTS_FILE = path.join(ROOT, 'analytics', 'insights.json');
+
+export function loadAnalyticsInsights(file = DEFAULT_INSIGHTS_FILE) {
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e) {
+    console.warn(`⚠ could not parse ${file}: ${e.message}; skipping analytics feedback`);
+    return null;
+  }
+}
+
+export function formatInsightsFeedback(insights) {
+  const lines = Array.isArray(insights?.promptSummary) ? insights.promptSummary.filter(Boolean) : [];
+  if (!lines.length) return '';
+  return `Channel Performance Feedback (updated ${(insights.updatedAt || '').slice(0, 10) || 'recently'}, public Shorts only):\n${lines.map((l) => `- ${l}`).join('\n')}`;
+}
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Fetch wrapper with exponential backoff on network errors, 429, and 5xx responses. */
+export async function fetchWithRetry(url, init = {}, { retries = 3, delayMs = 2000, label = 'request', bodyFactory = null } = {}) {
+  let lastErr;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const opts = bodyFactory ? { ...init, body: bodyFactory() } : init;
+      const res = await fetch(url, opts);
+      if (res.ok || (res.status < 500 && res.status !== 429)) return res;
+      const snippet = (await res.clone().text().catch(() => '')).slice(0, 300);
+      lastErr = new Error(`${label}: HTTP ${res.status}${snippet ? ` — ${snippet}` : ''}`);
+    } catch (e) {
+      lastErr = new Error(`${label}: ${e.message || e}`);
+    }
+    if (attempt < retries) {
+      const wait = delayMs * 2 ** (attempt - 1);
+      console.warn(`  ↻ ${lastErr.message}; retrying in ${wait} ms (${attempt}/${retries - 1})`);
+      await sleep(wait);
+    }
+  }
+  throw lastErr;
+}
+
+export function readPublishedState(file = DEFAULT_STATE_FILE) {
+  if (!existsSync(file)) return {};
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e) {
+    console.warn(`⚠ could not parse ${file}: ${e.message}; treating as empty`);
+    return {};
+  }
+}
+
+export function getPublishedRecord(deckId, platform, file = DEFAULT_STATE_FILE) {
+  return readPublishedState(file)?.[deckId]?.[platform] ?? null;
+}
+
+export function recordPublished(deckId, platform, info, { file = DEFAULT_STATE_FILE, patchFile = null } = {}) {
+  const entry = { ...info, publishedAt: new Date().toISOString() };
+  if (patchFile) {
+    writeFileSync(patchFile, `${JSON.stringify({ deckId, platform, entry }, null, 2)}\n`);
+    return entry;
+  }
+  const state = readPublishedState(file);
+  state[deckId] ??= {};
+  state[deckId][platform] = entry;
+  writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);
+  return entry;
+}
+
+export function setOutput(key, value) {
+  if (process.env.GITHUB_OUTPUT && value != null) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${String(value).replace(/\r?\n/g, ' ')}\n`);
+  }
+}
+
+export function appendSummary(markdown) {
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
+  }
+}
+
+const DEFAULT_HASHTAGS = ['#systemdesign', '#outage', '#sre', '#devops', '#backend', '#softwareengineering', '#techreels'];
+
+/** Load out/<id>.meta.json if present, or synthesize sensible defaults from the deck + optional brief. */
+export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
+  const candidate = metaPath || path.join(ROOT, 'out', `${deck.id}.meta.json`);
+  let meta = {};
+  if (existsSync(candidate)) {
+    try {
+      meta = JSON.parse(readFileSync(candidate, 'utf8'));
+    } catch (e) {
+      console.warn(`⚠ ignoring unreadable meta file ${candidate}: ${e.message}`);
+    }
+  }
+  const b = deck.beats;
+  const briefFile = briefPath || path.join(ROOT, 'out', `${deck.id}.brief.md`);
+  const sourceUrls = existsSync(briefFile)
+    ? [...new Set((readFileSync(briefFile, 'utf8').match(/https?:\/\/[^\s)>"']+/g) || []).slice(0, 5))]
+    : [];
+
+  const rawYtTitle = (meta.youtube?.title || `${b.hook.title} | System Design`).trim();
+  const ytTitle = ensureShortsTag(rawYtTitle, 100);
+  const ytDescParts = [
+    meta.youtube?.description || `${b.impact.headline}\n\nFix: ${b.fix.note}\n\n${b.close.question}`,
+    sourceUrls.length ? `\nSources:\n${sourceUrls.map((u) => `- ${u}`).join('\n')}` : '',
+    '\n#Shorts #SystemDesign #SRE #DevOps',
+  ].filter(Boolean);
+  const ytDescription = ytDescParts.join('\n').slice(0, 5000);
+  const ytTags = dedupeTags([...(meta.youtube?.tags || []), 'Shorts', 'system design', 'outage', 'SRE', 'DevOps', 'backend', 'software engineering']);
+
+  const igTags = dedupeHashtags(meta.instagram?.hashtags?.length ? meta.instagram.hashtags : DEFAULT_HASHTAGS).slice(0, 10);
+  const igBody = meta.instagram?.caption || [
+    `${b.hook.title} 🔴`,
+    '',
+    `${b.impact.headline}. ${b.fix.note}`,
+    '',
+    `❓ ${b.close.question}`,
+    `🔖 ${b.close.cta}`,
+  ].join('\n');
+  const igCaption = `${igBody.trim()}\n\n${igTags.join(' ')}`.slice(0, 2200);
+  const defaultOffsetMs = Math.round(Math.max(1, (b.hook.duration || 6) * 0.55) * 1000);
+  const thumbOffsetMs = Number.isFinite(meta.instagram?.thumbOffsetMs) ? Math.max(0, Math.round(meta.instagram.thumbOffsetMs)) : defaultOffsetMs;
+
+  return {
+    youtube: {
+      title: ytTitle,
+      description: ytDescription,
+      tags: ytTags,
+      categoryId: String(meta.youtube?.categoryId || '28'),
+      pinnedComment: meta.youtube?.pinnedComment || `${b.close.question} 👇`,
+    },
+    instagram: {
+      caption: igCaption,
+      hashtags: igTags,
+      thumbOffsetMs,
+    },
+  };
+}
+
+function ensureShortsTag(title, maxLen) {
+  const clean = title.replace(/\s+/g, ' ').trim();
+  if (/#shorts\b/i.test(clean)) return clean.slice(0, maxLen);
+  const suffix = ' #Shorts';
+  return clean.length + suffix.length <= maxLen ? `${clean}${suffix}` : `${clean.slice(0, maxLen - suffix.length - 1).trimEnd()}…${suffix}`;
+}
+
+function dedupeTags(tags) {
+  const seen = new Set();
+  const out = [];
+  let total = 0;
+  for (const t of tags) {
+    const clean = String(t).replace(/^#/, '').trim();
+    const key = clean.toLowerCase();
+    if (!clean || seen.has(key)) continue;
+    const cost = clean.length + (out.length ? 1 : 0);
+    if (total + cost > 480) break; // stay safely under YouTube's 500-char tag budget
+    seen.add(key);
+    out.push(clean);
+    total += cost;
+  }
+  return out;
+}
+
+function dedupeHashtags(tags) {
+  const seen = new Set();
+  const out = [];
+  for (const t of tags) {
+    const clean = String(t).trim().replace(/^#*/, '').replace(/\s+/g, '');
+    const key = clean.toLowerCase();
+    if (!clean || seen.has(key)) continue;
+    seen.add(key);
+    out.push(`#${clean}`);
+  }
+  return out;
+}

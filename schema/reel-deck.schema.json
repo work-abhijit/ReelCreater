@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reel-studio.local/reel-deck.schema.json",
+  "title": "Reel Deck v1 — 7-beat outage explainer (9:16)",
+  "description": "Every string cap is sized to the 540x960 design canvas so cards and subtitles never overflow. Semantic rules JSON Schema cannot express (total 45-55 s, subtitle reading speed <= 17 chars/s) are enforced by scripts/validate-deck.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "hud", "beats"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$", "description": "kebab-case slug, used as the output file name" },
+    "hud": {
+      "type": "object", "additionalProperties": false, "required": ["series", "tag"],
+      "properties": {
+        "series": { "type": "string", "minLength": 1, "maxLength": 16, "description": "Top-left HUD label, e.g. REAL OUTAGES" },
+        "tag": { "type": "string", "minLength": 1, "maxLength": 24, "description": "Top-right HUD label, e.g. SYSTEM DESIGN • 03" }
+      }
+    },
+    "beats": {
+      "type": "object", "additionalProperties": false,
+      "description": "All 7 beats are required. Playback order is fixed: hook, stack, grid, cascade, impact, fix, close.",
+      "required": ["hook", "stack", "grid", "cascade", "impact", "fix", "close"],
+      "properties": {
+        "hook": { "$ref": "#/$defs/hook" },
+        "stack": { "$ref": "#/$defs/stack" },
+        "grid": { "$ref": "#/$defs/grid" },
+        "cascade": { "$ref": "#/$defs/cascade" },
+        "impact": { "$ref": "#/$defs/impact" },
+        "fix": { "$ref": "#/$defs/fix" },
+        "close": { "$ref": "#/$defs/close" }
+      }
+    }
+  },
+  "$defs": {
+    "tone": { "enum": ["red", "green", "amber"], "description": "red = failure, green = healthy/fixed, amber = hook/prompt" },
+    "duration": { "type": "number", "minimum": 5, "maximum": 10, "description": "Beat length in seconds" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 44, "description": "Headline next to the badge; max 2 lines. Hinglish OK." },
+    "badge": {
+      "type": "object", "additionalProperties": false, "required": ["label", "tone"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 12, "description": "UPPERCASE: BREAKING, PROBLEM, ROOT CAUSE, CASCADE, DAMAGE, SOLUTION, YOUR TURN" },
+        "tone": { "$ref": "#/$defs/tone" }
+      }
+    },
+    "subs": {
+      "type": "array", "minItems": 2, "maxItems": 5,
+      "description": "Subtitle lines shown in order; each gets screen time in proportion to its length.",
+      "items": { "type": "string", "minLength": 1, "maxLength": 56 }
+    },
+    "pills": {
+      "type": "object", "additionalProperties": false, "required": ["ok", "bad"],
+      "description": "Status words; the renderer adds the ● / × glyphs.",
+      "properties": {
+        "ok": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "bad": { "type": "string", "minLength": 1, "maxLength": 10 }
+      }
+    },
+    "label20": { "type": "string", "minLength": 1, "maxLength": 20 },
+    "motion": {
+      "type": "object", "additionalProperties": false,
+      "description": "Optional per-beat camera and transition hints; renderer falls back to safe defaults.",
+      "properties": {
+        "cameraTarget": { "enum": ["none", "top", "center", "bottom"] },
+        "emphasis": { "enum": ["subtle", "intense"] },
+        "transition": { "enum": ["slide", "zoom", "cut"] }
+      }
+    },
+
+    "hook": {
+      "type": "object", "additionalProperties": false,
+      "required": ["duration", "badge", "title", "rows", "pills", "counter", "punchline", "subs"],
+      "properties": {
+        "duration": { "$ref": "#/$defs/duration" }, "badge": { "$ref": "#/$defs/badge" },
+        "title": { "$ref": "#/$defs/title" }, "subs": { "$ref": "#/$defs/subs" },
+        "motion": { "$ref": "#/$defs/motion" },
+        "rows": {
+          "type": "array", "minItems": 3, "maxItems": 3, "description": "Three service rows that flip from ok to bad",
+          "items": { "type": "object", "additionalProperties": false, "required": ["label"],
+            "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 20 } } }
+        },
+        "pills": { "$ref": "#/$defs/pills" },
+        "counter": {
+          "type": "object", "additionalProperties": false, "required": ["label", "to"],
+          "properties": {
+            "label": { "type": "string", "minLength": 1, "maxLength": 28 },
+            "to": { "type": "integer", "minimum": 1, "maximum": 9999999 }
+          }
+        },
+        "punchline": { "type": "string", "minLength": 1, "maxLength": 8, "description": "Amber one-word pop, e.g. कैसे?" }
+      }
+    },
+    "stack": {
+      "type": "object", "additionalProperties": false,
+      "required": ["duration", "badge", "title", "tiers", "subs"],
+      "properties": {
+        "duration": { "$ref": "#/$defs/duration" }, "badge": { "$ref": "#/$defs/badge" },
+        "title": { "$ref": "#/$defs/title" }, "subs": { "$ref": "#/$defs/subs" },
+        "motion": { "$ref": "#/$defs/motion" },
+        "tiers": {
+          "type": "array", "minItems": 3, "maxItems": 4, "description": "Top to bottom; numbered 01.. automatically",
+          "items": { "type": "object", "additionalProperties": false, "required": ["name", "desc"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 18 },
+              "desc": { "type": "string", "minLength": 1, "maxLength": 34 }
+            } }
+        }
+      }
+    },
+    "grid": {
+      "type": "object", "additionalProperties": false,
+      "required": ["duration", "badge", "title", "grid", "subs"],
+      "properties": {
+        "duration": { "$ref": "#/$defs/duration" }, "badge": { "$ref": "#/$defs/badge" },
+        "title": { "$ref": "#/$defs/title" }, "subs": { "$ref": "#/$defs/subs" },
+        "motion": { "$ref": "#/$defs/motion" },
+        "grid": {
+          "type": "object", "additionalProperties": false,
+          "required": ["timestamp", "nodeLabel", "pills", "caption"],
+          "description": "Fixed 6x3 = 18 nodes; they fail in a left-to-right wave.",
+          "properties": {
+            "timestamp": { "type": "string", "minLength": 1, "maxLength": 16 },
+            "nodeLabel": { "type": "string", "minLength": 1, "maxLength": 4, "description": "Node prefix, rendered as pod1..pod18" },
+            "pills": { "$ref": "#/$defs/pills" },
+            "caption": { "type": "string", "minLength": 1, "maxLength": 28 }
+          }
+        }
+      }
+    },
+    "cascade": {
+      "type": "object", "additionalProperties": false,
+      "required": ["duration", "badge", "title", "layers", "subs"],
+      "properties": {
+        "duration": { "$ref": "#/$defs/duration" }, "badge": { "$ref": "#/$defs/badge" },
+        "title": { "$ref": "#/$defs/title" }, "subs": { "$ref": "#/$defs/subs" },
+        "motion": { "$ref": "#/$defs/motion" },
+        "layers": {
+          "type": "array", "minItems": 3, "maxItems": 4, "description": "BOTTOM (root cause) first, TOP (user-facing) last",
+          "items": { "type": "object", "additionalProperties": false, "required": ["name", "note"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 18 },
+              "note": { "type": "string", "minLength": 1, "maxLength": 30 }
+            } }
+        }
+      }
+    },
+    "impact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["duration", "badge", "title", "headline", "metrics", "footnote", "subs"],
+      "properties": {
+        "duration": { "$ref": "#/$defs/duration" }, "badge": { "$ref": "#/$defs/badge" },
+        "title": { "$ref": "#/$defs/title" }, "subs": { "$ref": "#/$defs/subs" },
+        "motion": { "$ref": "#/$defs/motion" },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 28, "description": "UPPERCASE concept, e.g. SINGLE POINT OF FAILURE" },
+        "metrics": {
+          "type": "array", "minItems": 3, "maxItems": 3,
+          "items": { "type": "object", "additionalProperties": false, "required": ["label", "to", "sub"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 14 },
+              "to": { "type": "number", "minimum": 0, "maximum": 99999 },
+              "decimals": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "prefix": { "type": "string", "minLength": 1, "maxLength": 2 },
+              "unit": { "type": "string", "minLength": 1, "maxLength": 4 },
+              "sub": { "type": "string", "minLength": 1, "maxLength": 28 }
+            } }
+        },
+        "footnote": { "type": "string", "minLength": 1, "maxLength": 48, "description": "Source, or 'numbers illustrative' when figures are not sourced" }
+      }
+    },
+    "path": {
+      "type": "object", "additionalProperties": false, "required": ["tag", "name", "detail"],
+      "properties": {
+        "tag": { "type": "string", "minLength": 1, "maxLength": 10, "description": "PRIMARY/BACKUP or BEFORE/AFTER" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 18 },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 30 }
+      }
+    },
+    "fix": {
+      "type": "object", "additionalProperties": false,
+      "required": ["duration", "badge", "title", "primary", "backup", "states", "note", "subs"],
+      "properties": {
+        "duration": { "$ref": "#/$defs/duration" }, "badge": { "$ref": "#/$defs/badge" },
+        "title": { "$ref": "#/$defs/title" }, "subs": { "$ref": "#/$defs/subs" },
+        "motion": { "$ref": "#/$defs/motion" },
+        "primary": { "$ref": "#/$defs/path" },
+        "backup": { "$ref": "#/$defs/path" },
+        "states": {
+          "type": "object", "additionalProperties": false, "required": ["live", "fail", "standby", "active"],
+          "description": "primary: live -> fail; backup: standby -> active",
+          "properties": {
+            "live": { "type": "string", "minLength": 1, "maxLength": 10 },
+            "fail": { "type": "string", "minLength": 1, "maxLength": 10 },
+            "standby": { "type": "string", "minLength": 1, "maxLength": 10 },
+            "active": { "type": "string", "minLength": 1, "maxLength": 10 }
+          }
+        },
+        "note": { "type": "string", "minLength": 1, "maxLength": 56 }
+      }
+    },
+    "close": {
+      "type": "object", "additionalProperties": false,
+      "required": ["duration", "badge", "title", "question", "hint", "cta", "subs"],
+      "properties": {
+        "duration": { "$ref": "#/$defs/duration" }, "badge": { "$ref": "#/$defs/badge" },
+        "title": { "$ref": "#/$defs/title" }, "subs": { "$ref": "#/$defs/subs" },
+        "motion": { "$ref": "#/$defs/motion" },
+        "question": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "hint": { "type": "string", "minLength": 1, "maxLength": 36 },
+        "cta": { "type": "string", "minLength": 1, "maxLength": 16 }
+      }
+    }
+  }
+}

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reel Studio — 7-beat outage explainer</title>
+<meta name="claude:search" content="A player and live JSON editor for vertical 9:16 short-video explainers of real system outages. Pick a topic deck, play the seven animated beats with subtitles and synthesized sound, or edit the JSON and watch the dark telemetry-style cards update instantly with schema checks. Resembles a motion-graphics preview tool or reel storyboard.">
+<style>
+/*__STAGE_CSS__*/
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#060708;color:var(--tx);font-family:var(--sans)}
+body{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:100vh;overflow:hidden}
+button,select{font:inherit;color:inherit}
+
+/* ---------- player host ---------- */
+.host{display:flex;flex-direction:column;align-items:stretch;padding:16px 20px;gap:12px;min-height:0;min-width:0}
+.frame{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+.wrap{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 0 0 1px var(--line2),0 30px 80px rgba(0,0,0,.6);flex:none}
+.transport{display:flex;align-items:center;gap:10px;font:500 13px var(--mono);color:var(--mut)}
+.transport input[type=range]{flex:1;accent-color:var(--amber)}
+.btn{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:#121417;cursor:pointer;font:600 13px var(--mono);color:var(--tx);white-space:nowrap}
+.btn:hover{border-color:rgba(255,255,255,.3)}
+.btn.primary{background:var(--amber);color:#17120a;border-color:var(--amber)}
+.btn:focus-visible,.chip:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chip{height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:transparent;cursor:pointer;font:600 11px var(--mono);letter-spacing:.1em;color:var(--mut)}
+.chip.on{color:var(--tx);border-color:var(--amber);background:rgba(255,184,77,.1)}
+
+/* ---------- studio panel ---------- */
+.panel{border-left:1px solid var(--line);background:#0d0e10;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.panel h1{margin:0;font-size:17px;letter-spacing:-.01em}
+.panel .sub{margin:2px 0 0;font:500 12px var(--mono);color:var(--mut)}
+.field{display:flex;flex-direction:column;gap:6px;font:600 11px var(--mono);letter-spacing:.12em;color:var(--mut);text-transform:uppercase}
+select{height:36px;border-radius:9px;border:1px solid var(--line2);background:#121417;padding:0 10px;text-transform:none;letter-spacing:0;font:500 13px var(--sans)}
+textarea{flex:1 1 320px;min-height:260px;resize:vertical;border-radius:10px;border:1px solid var(--line2);background:#08090a;color:#d7dbe0;padding:12px;font:12.5px/1.5 var(--mono);tab-size:2}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap}
+.status{font:600 12px var(--mono);padding:9px 12px;border-radius:9px;border:1px solid var(--line2)}
+.status.ok{color:var(--green);border-color:rgba(46,230,166,.35);background:rgba(46,230,166,.06)}
+.status.bad{color:var(--red);border-color:rgba(255,77,94,.4);background:rgba(255,77,94,.06)}
+.issues{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font:12px/1.4 var(--mono)}
+.issues li{padding:6px 10px;border-radius:7px;background:#121417;border-left:2px solid var(--red)}
+.issues li.warn{border-left-color:var(--amber)}
+.issues li.okline{border-left-color:var(--green);color:var(--mut)}
+
+
+.ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);cursor:pointer;border:0;padding:0}
+.ov span{width:96px;height:96px;border-radius:50%;background:rgba(255,184,77,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 50px rgba(255,184,77,.4)}
+.ov.hide{display:none}
+
+/* ---------- responsive / clean (render) mode ---------- */
+@media (max-width:900px){
+  body{grid-template-columns:1fr;height:auto;overflow:auto}
+  .frame{height:72vh;flex:none}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+}
+body.clean{display:block;background:#000;height:auto}
+body.clean .panel,body.clean .transport,body.clean .chips,body.clean .ov{display:none}
+body.clean .host{padding:0;display:block}
+body.clean .frame{display:block}
+body.clean .wrap{border-radius:0;box-shadow:none}
+</style>
+</head>
+<body>
+<main class="host">
+  <div class="frame" id="frame">
+    <div class="wrap" id="wrap">
+      <div class="stage" id="stage" role="img" aria-label="Reel preview">
+        <div class="glow red"></div><div class="glow green"></div><div class="glow amber"></div>
+        <div class="hud">
+          <div class="segs" id="segs"></div>
+          <div class="hudrow"><span class="ser" id="ser"></span><span id="tag"></span></div>
+        </div>
+        <div class="head" id="head"></div>
+        <div class="scene" id="scene"></div>
+        <div class="subs" id="subs" aria-live="polite"></div>
+        <button class="ov" id="ov" aria-label="Play"><span><svg width="34" height="34" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="#17120a"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+  <div class="transport">
+    <button class="btn primary" id="play" aria-label="Play">▶ Play</button>
+    <button class="btn" id="restart" aria-label="Restart">↺</button>
+    <span id="time">0.0 / 0.0</span>
+    <input type="range" id="range" min="0" max="50" step="0.01" value="0" aria-label="Scrub timeline">
+    <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    <button class="btn" id="mute" aria-label="Mute">🔊 Sound</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</main>
+
+<aside class="panel">
+  <div>
+    <h1>Reel Studio</h1>
+    <p class="sub">7-beat · 9:16 · schema v1 · edit JSON live</p>
+  </div>
+  <label class="field">Topic deck<select id="topic"></select></label>
+  <label class="field" for="json">Scene deck JSON</label>
+  <textarea id="json" spellcheck="false" aria-label="Scene deck JSON"></textarea>
+  <div class="row-btns">
+    <button class="btn" id="fmt">Format</button>
+    <button class="btn" id="reset">Reset</button>
+    <button class="btn" id="copy">Copy JSON</button>
+    <button class="btn" id="dl">Download</button>
+    <button class="btn" id="dlschema">Schema</button>
+  </div>
+  <div class="status" id="status">—</div>
+  <ul class="issues" id="issues"></ul>
+  <p class="sub">Keys: Space play · ←/→ seek 1s · 1–7 jump to beat · M mute</p>
+</aside>
+
+<script>
+/*__LIB__*/
+const SCHEMA = /*__SCHEMA__*/null;
+const DECKS = /*__DECKS__*/[];
+
+(() => {
+const $ = (s) => document.querySelector(s);
+const stage = $('#stage'), scene = $('#scene'), headEl = $('#head'), subsEl = $('#subs');
+const glows = { red: $('.glow.red'), green: $('.glow.green'), amber: $('.glow.amber') };
+const range = $('#range'), playBtn = $('#play'), ov = $('#ov'), jsonEl = $('#json');
+const params = new URLSearchParams(location.hash.slice(1));
+
+let deck = null, beats = [], cues = [], starts = [], total = 0, t = 0;
+let playing = false, speed = 1, muted = false, last = 0;
+let cur = -1, curEls = [], curGlow = [[0, 'green']], curWins = [], curSub = -1;
+
+/* ---------- audio: the deck's soundtrack ---------- */
+// The same renderer as the MP4 (src/audio.mjs: music bed + every cue), run in a worker whenever the deck changes and
+// played as one buffer from the playhead. The studio has no voiceover, so the bed plays at its no-voice level.
+// Until the buffer is ready (or if workers are blocked), cues are played live with the same recipes.
+const LIB_SRC = /*__LIB_SRC__*/"";
+const SR_STUDIO = 32000;
+let AC = null, master = null; const lastByKind = {};
+const snd = { key: '', data: null, buf: null, src: null, at0: 0, t0: 0, job: 0, timer: 0, worker: null };
+function ensureAudio() {
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.55; master.connect(AC.destination); }
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) { /* audio unavailable */ }
+}
+function tone(f, at, dur, type, vol, f2) {
+  const t0 = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function sfx(kind) { // live fallback while the soundtrack isn't playing
+  if (muted || !AC || !SFX_RECIPES[kind]) return;
+  const now = performance.now();
+  if (now - (lastByKind[kind] || 0) < 60) return; // per-kind throttle: simultaneous flips make one sound
+  lastByKind[kind] = now;
+  for (const r of SFX_RECIPES[kind]) tone(...r);
+}
+function makeWorker() {
+  const code = LIB_SRC + '\nonmessage = (e) => { const s = renderSoundtrack(e.data.deck, e.data.sr); postMessage({ job: e.data.job, s }, [s.buffer]); };';
+  const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+  const w = new Worker(url); URL.revokeObjectURL(url);
+  return w;
+}
+function requestSoundtrack() {
+  const key = JSON.stringify(deck);
+  if (key === snd.key) return;
+  stopSound(); snd.key = key; snd.data = snd.buf = null;
+  const job = ++snd.job, d = deck;
+  clearTimeout(snd.timer);
+  snd.timer = setTimeout(() => { // debounced: typing in the JSON editor doesn't re-render on every key
+    const done = (s, via) => { if (job !== snd.job) return; snd.data = s; document.documentElement.dataset.soundtrack = `${via}:${s.length}`; if (playing) startSound(); };
+    const local = () => setTimeout(() => done(renderSoundtrack(d, SR_STUDIO), 'main'), 0);
+    try {
+      if (snd.worker === null) snd.worker = makeWorker();
+      if (!snd.worker) return local();
+      snd.worker.onmessage = (e) => done(e.data.s, 'worker');
+      snd.worker.onerror = (e) => { e.preventDefault?.(); snd.worker = false; local(); };
+      snd.worker.postMessage({ job, deck: d, sr: SR_STUDIO });
+    } catch { snd.worker = false; local(); }
+  }, 350);
+}
+function startSound() {
+  stopSound();
+  if (!playing || muted || !AC || !snd.data) return;
+  if (!snd.buf) { snd.buf = AC.createBuffer(1, snd.data.length, SR_STUDIO); snd.buf.getChannelData(0).set(snd.data); }
+  if (t >= snd.buf.duration - 0.05) return;
+  const s = AC.createBufferSource();
+  s.buffer = snd.buf; s.playbackRate.value = speed; s.connect(AC.destination);
+  s.start(0, t); snd.src = s; snd.at0 = AC.currentTime; snd.t0 = t;
+}
+function stopSound() { if (snd.src) { try { snd.src.stop(); } catch {} snd.src.disconnect(); snd.src = null; } }
+const soundTime = () => (snd.src && AC.state === 'running' ? snd.t0 + (AC.currentTime - snd.at0) * speed : null);
+
+/* beat builders (BUILD, headHTML) and applyTimed live in src/engine.mjs, shared with the Remotion renderer */
+
+/* ---------- engine: pure function of time, so scrubbing == playback ---------- */
+function setDeck(d) {
+  deck = d; beats = beatList(d); cues = sfxEvents(d); starts = []; let acc = 0;
+  for (const b of beats) { starts.push(acc); acc += b.duration; }
+  total = acc; range.max = total;
+  $('#ser').textContent = d.hud.series; $('#tag').textContent = d.hud.tag;
+  $('#segs').innerHTML = beats.map(() => '<i><b></b></i>').join('');
+  $('#chips').innerHTML = beats.map((b, i) => `<button class="chip" data-i="${i}">${i + 1} ${b.type.toUpperCase()}</button>`).join('');
+  const issues = fitCheck();
+  cur = -1; render(Math.min(t, total), true);
+  requestSoundtrack();
+  return issues;
+}
+
+function build(i) {
+  cur = i; const b = beats[i], T = beatTiming(b.type, b);
+  headEl.innerHTML = headHTML(b);
+  scene.innerHTML = BUILD[b.type](b, T);
+  curGlow = T.glow; curWins = T.wins; curSub = -1;
+  curEls = [...scene.querySelectorAll(TIMED)];
+  for (const el of [headEl, scene]) { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
+  document.querySelectorAll('.chip').forEach((c, k) => c.classList.toggle('on', k === i));
+}
+
+const apply = (lt) => applyTimed(curEls, lt);
+
+function render(time, quiet) {
+  const prev = t;
+  t = Math.max(0, Math.min(total, time));
+  if (!quiet && !snd.src) for (const [at, kind] of cues) if (at > prev && at <= t) sfx(kind); // only cues crossed during playback
+  let i = beats.length - 1;
+  for (let k = 0; k < beats.length; k++) if (t < starts[k] + beats[k].duration) { i = k; break; }
+  const b = beats[i], lt = t - starts[i];
+  if (i !== cur) build(i);
+  apply(lt);
+  document.querySelectorAll('#segs b').forEach((el, k) => { el.style.width = (k < i ? 100 : k === i ? (lt / b.duration) * 100 : 0) + '%'; });
+  const tone = glowAt(curGlow, lt);
+  for (const [k, el] of Object.entries(glows)) el.classList.toggle('on', k === tone);
+  const si = subIndexAt(curWins, lt);
+  if (si !== curSub) { curSub = si; subsEl.innerHTML = `<div class="s">${curWins[si].words.map((w) => `<span class="w">${esc(w.w)}</span>`).join(' ')}</div>`; }
+  subsEl.querySelectorAll('.w').forEach((el, k) => el.classList.toggle('on', lt >= curWins[si].words[k].at));
+  $('#time').textContent = `${t.toFixed(1)} / ${total.toFixed(1)}`;
+  range.value = t;
+}
+
+function loop(ts) {
+  if (!playing) return;
+  const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+  let nt = t + dt * speed;
+  const st = soundTime(); if (st != null && Math.abs(st - nt) > 0.05) nt = st; // stay locked to the soundtrack
+  if (nt >= total) { render(total, false); setPlaying(false); return; }
+  render(nt, false);
+  requestAnimationFrame(loop);
+}
+function setPlaying(p) {
+  if (p && t >= total - 0.01) { cur = -1; render(0, true); }
+  playing = p; last = 0;
+  playBtn.textContent = p ? '❚❚ Pause' : '▶ Play';
+  playBtn.setAttribute('aria-label', p ? 'Pause' : 'Play');
+  ov.classList.toggle('hide', p);
+  if (p) { ensureAudio(); startSound(); requestAnimationFrame(loop); } else stopSound();
+}
+const seek = (time) => { render(time, true); if (playing) startSound(); };
+
+/* ---------- fit check: render every beat's final state and measure real overflow ---------- */
+// Rendered line count = unclamped content height / line-height. (scrollHeight is unreliable here:
+// with tight line-heights, glyph descenders overflow the last line box by a few px.)
+function lineCount(el) {
+  const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight);
+  const box = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+  const { height, maxHeight } = el.style;
+  el.style.height = 'auto'; el.style.maxHeight = 'none';
+  const n = Math.round((el.offsetHeight - box) / lh); // offsetHeight ignores the stage's scale transform
+  el.style.height = height; el.style.maxHeight = maxHeight;
+  return n;
+}
+function fitCheck() {
+  const issues = [];
+  stage.classList.add('noanim');
+  beats.forEach((b, i) => {
+    cur = -1; render(starts[i] + b.duration - 0.001, true);
+    const tag = `${b.type}`;
+    if (lineCount(headEl.querySelector('.title')) > 2) issues.push(`${tag}.title: wraps past 2 lines`);
+    const badge = headEl.querySelector('.badge');
+    if (badge.scrollWidth > badge.clientWidth + 1) issues.push(`${tag}.badge: truncated`);
+    scene.querySelectorAll('.one').forEach((el) => { if (el.scrollWidth > el.clientWidth + 1) issues.push(`${tag}: "${el.textContent.trim()}" is truncated`); });
+    scene.querySelectorAll('[data-lines]').forEach((el) => {
+      const n = lineCount(el), max = +el.dataset.lines;
+      if (n > max) issues.push(`${tag}: "${el.textContent.trim().slice(0, 30)}…" needs ${n} lines (max ${max})`);
+    });
+    const punch = scene.querySelector('.punch');
+    if (punch && punch.scrollWidth > punch.clientWidth + 1) issues.push(`${tag}.punchline: too wide`);
+    if (scene.scrollHeight > scene.clientHeight + 1) issues.push(`${tag}: content is ${scene.scrollHeight - scene.clientHeight}px taller than the card area`);
+    b.subs.forEach((s, k) => {
+      subsEl.innerHTML = `<div class="s">${esc(s)}</div>`;
+      if (lineCount(subsEl.firstChild) > 2) issues.push(`${tag}.subs[${k}]: wraps past 2 lines`);
+    });
+    curSub = -1;
+  });
+  void stage.offsetWidth;
+  // Safe-zone check against simulated 9:16 Reels/Shorts UI overlays (540x960 design px = 1080x1920 @ 2x).
+  // Uses offsetTop/offsetLeft/offsetWidth/offsetHeight so the stage preview scale transform never skews measurements.
+  const hudEl = stage.querySelector('.hud');
+  if (hudEl && hudEl.offsetTop < 40) issues.push(`safe-zone: .hud top (${hudEl.offsetTop}px) overlaps top status/search bar (<40px)`);
+  if (subsEl.offsetTop + subsEl.offsetHeight > 784) issues.push(`safe-zone: .subs bottom (${subsEl.offsetTop + subsEl.offsetHeight}px) overlaps bottom Reels/Shorts UI (>784px)`);
+  if (subsEl.offsetLeft + subsEl.offsetWidth > 484) issues.push(`safe-zone: .subs right (${subsEl.offsetLeft + subsEl.offsetWidth}px) overlaps right action rail (>484px)`);
+  stage.classList.remove('noanim');
+  return issues;
+}
+
+/* ---------- studio UI ---------- */
+function showStatus(errors, fitIssues, d) {
+  const st = $('#status'), ul = $('#issues');
+  if (errors.length) {
+    st.className = 'status bad'; st.textContent = `✗ ${errors.length} error${errors.length > 1 ? 's' : ''}; preview keeps the last valid deck`;
+    ul.innerHTML = errors.map((e) => `<li>${esc(e)}</li>`).join('');
+    return;
+  }
+  st.className = 'status ok';
+  st.textContent = `✓ valid · 7 beats · ${totalDuration(d).toFixed(1)}s · ${fitIssues.length ? fitIssues.length + ' fit warning(s)' : 'fit check passed'}`;
+  ul.innerHTML = fitIssues.length ? fitIssues.map((e) => `<li class="warn">${esc(e)}</li>`).join('') : '<li class="okline">No truncation or overflow in any beat.</li>';
+}
+function checkDeck(d) { let e = validateSchema(SCHEMA, d); if (!e.length) e = semanticErrors(d); return e; }
+function loadText(text) {
+  let d;
+  try { d = JSON.parse(text); } catch (e) { return showStatus([`JSON parse error: ${e.message}`]); }
+  const errors = checkDeck(d);
+  if (errors.length) return showStatus(errors);
+  const was = playing; if (was) setPlaying(false);
+  const fit = setDeck(d);
+  showStatus([], fit, d);
+  if (was) setPlaying(true);
+}
+function selectTopic(id) {
+  const d = DECKS.find((x) => x.id === id) || DECKS[0];
+  $('#topic').value = d.id; jsonEl.value = JSON.stringify(d, null, 2);
+  t = 0; loadText(jsonEl.value);
+}
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+$('#topic').innerHTML = DECKS.map((d) => `<option value="${esc(d.id)}">${esc(d.id)} — ${esc(d.beats.hook.title)}</option>`).join('');
+$('#topic').onchange = (e) => selectTopic(e.target.value);
+let deb; jsonEl.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => loadText(jsonEl.value), 350); });
+$('#fmt').onclick = () => { try { jsonEl.value = JSON.stringify(JSON.parse(jsonEl.value), null, 2); } catch (e) { loadText(jsonEl.value); } };
+$('#reset').onclick = () => selectTopic($('#topic').value);
+$('#copy').onclick = async (e) => {
+  try { await navigator.clipboard.writeText(jsonEl.value); } catch { jsonEl.select(); document.execCommand('copy'); }
+  e.target.textContent = 'Copied ✓'; setTimeout(() => (e.target.textContent = 'Copy JSON'), 1200);
+};
+$('#dl').onclick = () => download(`${deck ? deck.id : 'deck'}.json`, jsonEl.value);
+$('#dlschema').onclick = () => download('reel-deck.schema.json', JSON.stringify(SCHEMA, null, 2));
+// embedded (sandboxed iframe): file downloads are usually blocked, so offer copy instead
+let framed = true; try { framed = window.self !== window.top; } catch {}
+if (framed) {
+  $('#dl').hidden = true;
+  $('#dlschema').textContent = 'Copy schema';
+  $('#dlschema').onclick = async (e) => {
+    try { await navigator.clipboard.writeText(JSON.stringify(SCHEMA, null, 2)); e.target.textContent = 'Copied ✓'; }
+    catch { e.target.textContent = 'Copy blocked'; }
+    setTimeout(() => (e.target.textContent = 'Copy schema'), 1200);
+  };
+}
+playBtn.onclick = () => setPlaying(!playing);
+ov.onclick = () => setPlaying(true);
+$('#restart').onclick = () => { cur = -1; seek(0); if (!playing) setPlaying(true); };
+range.oninput = () => seek(+range.value);
+$('#speed').onchange = (e) => { speed = +e.target.value; if (snd.src) startSound(); };
+$('#mute').onclick = (e) => { muted = !muted; muted ? stopSound() : startSound(); e.target.textContent = muted ? '🔇 Muted' : '🔊 Sound'; e.target.setAttribute('aria-label', muted ? 'Unmute' : 'Mute'); };
+$('#chips').onclick = (e) => { const c = e.target.closest('.chip'); if (c) seek(starts[+c.dataset.i] + 0.001); };
+document.addEventListener('keydown', (e) => {
+  if (e.target === jsonEl || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
+  else if (e.key === 'ArrowRight') seek(t + 1);
+  else if (e.key === 'ArrowLeft') seek(t - 1);
+  else if (e.key === 'm' || e.key === 'M') $('#mute').click();
+  else if (/^[1-7]$/.test(e.key)) seek(starts[+e.key - 1] + 0.001);
+});
+
+/* scale the 540x960 stage into whatever space is available */
+const frame = $('#frame'), wrap = $('#wrap');
+function fitStage() {
+  if (document.body.classList.contains('clean')) { wrap.style.width = '540px'; wrap.style.height = '960px'; stage.style.transform = 'none'; return; }
+  const r = frame.getBoundingClientRect(), s = Math.max(0.2, Math.min(r.width / 540, r.height / 960));
+  wrap.style.width = 540 * s + 'px'; wrap.style.height = 960 * s + 'px'; stage.style.transform = `scale(${s})`;
+}
+new ResizeObserver(fitStage).observe(frame);
+
+/* URL hash API (used by tests / thumbnail renders):
+   #deck=<id>&t=<seconds>&clean=1   -> static frame, stage only, no transitions
+   #audit=1                          -> validate + fit-check every bundled deck, report in <pre id="audit"> */
+if (params.get('clean')) { document.body.classList.add('clean'); stage.classList.add('noanim'); }
+fitStage();
+if (params.get('audit')) {
+  const report = DECKS.map((d) => {
+    const errors = checkDeck(d);
+    let acc = 0; const beatTimes = BEAT_ORDER.map((k) => { const s = acc; acc += d.beats[k].duration; return [s, d.beats[k].duration]; });
+    return { id: d.id, seconds: totalDuration(d), beatTimes, errors, fit: errors.length ? [] : setDeck(d) };
+  });
+  const pre = document.createElement('pre'); pre.id = 'audit'; pre.textContent = JSON.stringify(report); document.body.appendChild(pre);
+}
+selectTopic(params.get('deck') || DECKS[0].id);
+if (params.get('t')) { stage.classList.add('noanim'); seek(+params.get('t')); }
+// read-only handle for automated checks (scripts drive the page through it; nothing in the UI uses it)
+window.reelStudio = { state: () => ({ t, total, playing, muted, speed, audio: AC && AC.state, soundReady: !!snd.data, soundPlaying: !!snd.src, soundT: soundTime() }), seek };
+})();
+</script>
+</body>
+</html>

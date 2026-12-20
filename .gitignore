@@ -1,0 +1,15 @@
+node_modules/
+out/
+_data/
+analytics/*.json
+published.json
+decks/*.json
+reel-studio.html
+public/audio/
+public/voice/
+voice/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
