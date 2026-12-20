@@ -16,9 +16,9 @@ name: reel
 
 on:
   schedule:
-    - cron: "17 2 * * *"              # Daily ~07:47 IST (trending) — off-minute avoids GitHub :00/:30 queue drops
-    - cron: "17 8 * * *"              # Daily ~13:47 IST (evergreen backlog)
-    - cron: "17 14 * * *"             # Daily ~19:47 IST (trending)
+    - cron: "17 2 * * *"              # Daily ~07:47 IST (trending outage) — off-minute avoids GitHub :00/:30 queue drops
+    - cron: "17 8 * * *"              # Daily ~13:47 IST (evergreen backlog: System Design / AI / DB / Payments)
+    - cron: "17 14 * * *"             # Daily ~19:47 IST (evergreen backlog: System Design / AI / DB / Payments)
   workflow_dispatch:
     inputs:
       mode:
@@ -125,7 +125,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          REEL_MODE: ${{ inputs.mode || (github.event.schedule == '17 8 * * *' && 'backlog' || 'trending') }}
+          REEL_MODE: ${{ inputs.mode || (github.event.schedule == '17 2 * * *' && 'trending' || 'backlog') }}
           REEL_TOPIC: ${{ inputs.topic }}
           REEL_TOPIC_ID: ${{ inputs.topic_id }}
         run: |

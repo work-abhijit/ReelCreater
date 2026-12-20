@@ -2,7 +2,7 @@
   "meta": {
     "series": "REAL OUTAGES",
     "format": "9:16 telemetry explainer reel",
-    "total_topics": 50,
+    "total_topics": 60,
     "schema_version": "1.0"
   },
   "topics": [
@@ -757,6 +757,156 @@
         "bandwidth_saved": "82%"
       },
       "fix_summary": "Use SSE for one-way live feeds/AI streaming, WebSockets for two-way chat/gaming, and polling only for slow updates.",
+      "status": "pending"
+    },
+    {
+      "id": 51,
+      "slug": "consistent-hashing-ring-rebalance",
+      "category": "System Design Interview Concepts",
+      "title": "Consistent Hashing Without Full Rehash",
+      "summary": "Why adding one cache server with modulo hashing wipes out most cached keys—and how hash rings + virtual nodes keep cache hits high.",
+      "simple_hook": "Moving seats in a circle so only neighbors stand up.",
+      "reel_hook_hindi": "Ek cache server add karte hi 80% cache miss hua. Consistent hashing ne kaise bachaya? Kaise?",
+      "key_metrics": {
+        "keys_remapped_modulo": "80%",
+        "keys_remapped_ring": "16%"
+      },
+      "fix_summary": "Consistent hash ring with 100-200 virtual nodes per shard so adding/removing a node only shifts ~1/N keys.",
+      "status": "pending"
+    },
+    {
+      "id": 52,
+      "slug": "distributed-rate-limiter-algorithms",
+      "category": "System Design Interview Concepts",
+      "title": "Token Bucket vs. Sliding Window Rate Limiter",
+      "summary": "Why fixed-window counters allow 2x traffic bursts at minute edges—and how Redis Lua sliding windows keep APIs safe.",
+      "simple_hook": "Allowing 100 riders at 11:59 and 100 more at 12:00 floods the gate.",
+      "reel_hook_hindi": "Rate limiter lagane ke baad bhi 2x burst ne API gira di. Kaise?",
+      "key_metrics": {
+        "boundary_burst_spike": "2x limit",
+        "rejected_429_latency": "<2ms"
+      },
+      "fix_summary": "Token bucket or sliding-window counter executed atomically via Redis Lua script at the API gateway.",
+      "status": "pending"
+    },
+    {
+      "id": 53,
+      "slug": "idempotency-keys-double-charge",
+      "category": "System Design Interview Concepts",
+      "title": "Idempotency Keys Stop Double Charges",
+      "summary": "How client retries after a network timeout charge a user twice—and how unique idempotency keys make payments safe to retry.",
+      "simple_hook": "Handing over a numbered token so the cashier never charges the same order twice.",
+      "reel_hook_hindi": "Network timeout par retry hua aur user se 2 baar paise kat gaye. Kaise?",
+      "key_metrics": {
+        "duplicate_charges_before": "1.8%",
+        "duplicate_charges_after": "0%"
+      },
+      "fix_summary": "Require a unique client-generated Idempotency-Key stored with a unique DB constraint + cached response.",
+      "status": "pending"
+    },
+    {
+      "id": 54,
+      "slug": "database-sharding-hot-partition",
+      "category": "System Design Interview Concepts",
+      "title": "Database Sharding & Hot Partition Trap",
+      "summary": "Why sharding by user_id or timestamp can overload one celebrity or today's shard while other shards sit idle.",
+      "simple_hook": "Ten checkout lanes open, everyone standing behind one famous shopper.",
+      "reel_hook_hindi": "16 DB shards hone ke baad bhi sirf 1 shard 100% CPU par gaya. Kaise?",
+      "key_metrics": {
+        "hot_shard_cpu": "100%",
+        "idle_shards_avg": "14%"
+      },
+      "fix_summary": "Composite/salted shard keys, dedicated routing for mega-tenants, and read caching for hot keys.",
+      "status": "pending"
+    },
+    {
+      "id": 55,
+      "slug": "distributed-locks-redlock-fencing",
+      "category": "System Design Interview Concepts",
+      "title": "Distributed Locks & Fencing Tokens",
+      "summary": "How a GC pause makes a lock holder wake up late and overwrite a newer owner's data—and why fencing tokens prevent corruption.",
+      "simple_hook": "A waiter taking orders after their shift ended.",
+      "reel_hook_hindi": "Distributed lock tha phir bhi 2 workers ne same balance update kar diya. Kaise?",
+      "key_metrics": {
+        "gc_pause_sec": "12s",
+        "stale_writes_blocked": "100%"
+      },
+      "fix_summary": "Attach a monotonically increasing fencing token to every lock lease and reject older tokens at the DB layer.",
+      "status": "pending"
+    },
+    {
+      "id": 56,
+      "slug": "bloom-filter-cache-penetration",
+      "category": "System Design Interview Concepts",
+      "title": "Bloom Filters Block Cache Penetration",
+      "summary": "How bots requesting fake IDs bypass Redis and hammer the database—and how a tiny in-memory Bloom filter stops invalid lookups.",
+      "simple_hook": "A bouncer with a quick guest checklist before checking the back office.",
+      "reel_hook_hindi": "Bots ne fake user IDs bheje aur Redis bypass karke DB gira di. Kaise?",
+      "key_metrics": {
+        "fake_id_qps": "45,000/s",
+        "db_load_dropped": "-98%"
+      },
+      "fix_summary": "Place a Bloom filter in front of cache/DB (plus short TTL negative caching) to reject nonexistent keys in O(k).",
+      "status": "pending"
+    },
+    {
+      "id": 57,
+      "slug": "circuit-breaker-bulkhead-pattern",
+      "category": "System Design Interview Concepts",
+      "title": "Circuit Breaker & Bulkhead Pattern",
+      "summary": "How one slow downstream API exhausts all web worker threads and brings down unrelated endpoints—and how isolation contains the blast radius.",
+      "simple_hook": "Closing watertight doors inside a ship so one leak never sinks it.",
+      "reel_hook_hindi": "Ek slow recommendations API ne pura checkout down kar diya. Kaise?",
+      "key_metrics": {
+        "thread_pool_used": "100%",
+        "checkout_recovery": "15ms"
+      },
+      "fix_summary": "Strict timeouts + per-dependency bulkheads + circuit breaker (closed -> open -> half-open) with cached fallbacks.",
+      "status": "pending"
+    },
+    {
+      "id": 58,
+      "slug": "eventual-consistency-read-your-writes",
+      "category": "System Design Interview Concepts",
+      "title": "Read-Your-Writes After Replication Lag",
+      "summary": "Why a user updates their profile, refreshes immediately, and sees old data—and how routing reads fixes the broken UX.",
+      "simple_hook": "Posting a photo and refreshing before the notice board gets updated.",
+      "reel_hook_hindi": "User ne profile save kiya, refresh kiya toh purana data dikha. Kaise?",
+      "key_metrics": {
+        "replica_lag_ms": "1,400ms",
+        "stale_read_complaints": "-95%"
+      },
+      "fix_summary": "Route a user's own reads to the primary (or track commit LSN / sticky session) for a few seconds after a write.",
+      "status": "pending"
+    },
+    {
+      "id": 59,
+      "slug": "write-through-vs-write-behind-cache",
+      "category": "System Design Interview Concepts",
+      "title": "Write-Through vs. Write-Behind Cache",
+      "summary": "Choosing between slow-but-safe synchronous writes and fast-but-risky async cache flushes before data disappears on a crash.",
+      "simple_hook": "Saving every receipt in the safe immediately vs. stacking them till closing time.",
+      "reel_hook_hindi": "Write-behind cache se app 5x fast hua, par crash mein 40k orders udd gaye. Kaise?",
+      "key_metrics": {
+        "write_latency_ms": "4ms vs 48ms",
+        "unflushed_orders_lost": "40,000"
+      },
+      "fix_summary": "Use write-through for critical money/order data and write-behind only with durable WAL/Kafka queues for metrics/views.",
+      "status": "pending"
+    },
+    {
+      "id": 60,
+      "slug": "backpressure-load-shedding-apis",
+      "category": "System Design Interview Concepts",
+      "title": "Backpressure & Load Shedding at Peak",
+      "summary": "Why queueing every incoming request during a spike makes latency explode for everyone—and how shedding excess traffic keeps core users fast.",
+      "simple_hook": "Closing the restaurant queue at 30 instead of making everyone wait 4 hours.",
+      "reel_hook_hindi": "Traffic 3x hua aur sabhi users ka app timeout hone laga. Load shedding ne kaise bachaya? Kaise?",
+      "key_metrics": {
+        "queue_wait_sec": "18s",
+        "core_p99_after_shed": "120ms"
+      },
+      "fix_summary": "Bounded queues, priority-based load shedding (drop low-priority traffic first), and Retry-After headers with jitter.",
       "status": "pending"
     }
   ]
