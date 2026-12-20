@@ -22,11 +22,11 @@ import { LEXICON_VERSION, normalizeForTTS, tokenSpanCounts } from '../src/pronun
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SR = 48000;
-export const DEFAULT_VOICE = 'hi-IN-MadhurNeural';
+export const DEFAULT_VOICE = 'hi-IN-SwaraNeural';
 export const DEFAULT_SARVAM_MODEL = 'bulbul:v4-flash';
 const defaultSarvamSpeaker = (model) => (model.startsWith('bulbul:v4') ? 'shubh_enhi_ads' : 'shubh');
-const SYNTH_VERSION = 5; // bump when synth/silence-trim/lexicon changes so cached clips regenerate
-const RATES = [4, 12, 22]; // % faster than normal; +4% default for natural Indian Hinglish pacing
+const SYNTH_VERSION = 6; // bump when synth/silence-trim/lexicon changes so cached clips regenerate
+const RATES = [-12, -6, 0]; // slower, crystal-clear Hinglish pacing (-12% default)
 
 // Per-beat delivery contour: [rate %, pitch %, volume %] added on top of the beat's base rate.
 export const STYLE = {
