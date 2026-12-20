@@ -22,6 +22,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Checkout private data repo (for decks/)
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: _data
+
+      - name: Hydrate decks/
+        run: |
+          [ -d _data/decks ] && mkdir -p decks && cp -r _data/decks/. decks/ 2>/dev/null || true
+
       - uses: actions/setup-node@v7
         with:
           node-version: 22
