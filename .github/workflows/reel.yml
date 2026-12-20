@@ -1,39 +1,41 @@
-# Automated REAL OUTAGES pipeline (modular jobs):
-#   generate -> render (+ voiceover + ffprobe/loudness QA + release) -> publish-youtube & publish-instagram (parallel) -> record-published
+# Automated 3-video-per-run pipeline (3 runs/day x 3 videos = 9 Shorts/day):
+#   Each scheduled run produces 3 sequential slots (max-parallel: 1, fail-fast: false):
+#     - slot 1: trending  (1 Real Outage)
+#     - slot 2: backlog   (evergreen System Design / AI / Databases / Payments)
+#     - slot 3: backlog   (evergreen System Design / AI / Databases / Payments)
+#   All data, decks, published.json, topics.json, and Releases live in the PRIVATE repo (vars.DATA_REPO).
+#   Zero intermediate artifacts are uploaded to the public repo.
 #
-# Required secrets for generation: ANTHROPIC_API_KEY (skip by passing inputs.deck)
+# Note: 9 YouTube uploads/day = 14,400 units/day (above default 10,000/day YouTube Data API quota).
+#       Request a quota increase in Google Cloud Console before relying on all 9 uploads succeeding daily.
+#
+# Required secrets for generation: GEMINI_API_KEY (or GROQ_API_KEY / ANTHROPIC_API_KEY), DATA_REPO_TOKEN
 # Optional secrets:
-#   - AZURE_SPEECH_KEY, AZURE_SPEECH_REGION   (official TTS fallback for keyless Edge TTS)
-#   - YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN  (YouTube Shorts upload; skips cleanly when unset)
-#   - IG_USER_ID, IG_ACCESS_TOKEN             (Instagram Reels upload; skips cleanly when unset)
-# Optional repo variables:
-#   - TTS_VOICE (default: hi-IN-MadhurNeural)
-#   - YT_DEFAULT_PRIVACY (default: public; set to "unlisted" or "private" if you want manual review first)
-#   - IG_AUTO_PUBLISH (default: true on schedule; set to "false" to disable scheduled IG publishing)
-#   - IG_GRAPH_HOST (default: graph.facebook.com)
-#   - IG_GRAPH_VERSION (default: v23.0)
+#   - SARVAM_API_KEY / AZURE_SPEECH_KEY + AZURE_SPEECH_REGION (TTS fallbacks for keyless Edge TTS)
+#   - YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN        (YouTube Shorts upload)
+#   - IG_USER_ID, IG_ACCESS_TOKEN                             (Instagram Reels upload)
 name: reel
 
 on:
   schedule:
-    - cron: "17 2 * * *"              # Daily ~07:47 IST (trending outage) — off-minute avoids GitHub :00/:30 queue drops
-    - cron: "17 8 * * *"              # Daily ~13:47 IST (evergreen backlog: System Design / AI / DB / Payments)
-    - cron: "17 14 * * *"             # Daily ~19:47 IST (evergreen backlog: System Design / AI / DB / Payments)
+    - cron: "17 2 * * *"              # Daily ~07:47 IST (3 videos: 1 outage + 2 backlog)
+    - cron: "17 8 * * *"              # Daily ~13:47 IST (3 videos: 1 outage + 2 backlog)
+    - cron: "17 14 * * *"             # Daily ~19:47 IST (3 videos: 1 outage + 2 backlog)
   workflow_dispatch:
     inputs:
       mode:
-        description: "Topic selection mode when topic/topic_id/deck are blank"
+        description: "mixed (1 outage + 2 backlog), or 3 of a single mode"
         type: choice
-        options: [trending, backlog, fresh]
-        default: trending
+        options: [mixed, trending, backlog, fresh]
+        default: mixed
       topic:
-        description: "Free-text outage override (optional)"
+        description: "Free-text override (runs 1 slot only)"
         required: false
       topic_id:
-        description: "Backlog topic id from scripts/topics.json (e.g. 21)"
+        description: "Backlog topic id from scripts/topics.json (runs 1 slot only)"
         required: false
       deck:
-        description: "Render an existing deck instead (e.g. decks/tls-cert-expiry.json); skips generation"
+        description: "Render an existing deck instead (runs 1 slot only)"
         required: false
       publish_youtube:
         description: "Upload to YouTube Shorts"
@@ -61,16 +63,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  generate:
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     outputs:
-      deck: ${{ steps.d.outputs.deck }}
-      id: ${{ steps.d.outputs.id }}
-      tag: ${{ steps.gen.outputs.tag }}
-      generated: ${{ steps.gen.outputs.deck != '' }}
+      slots: ${{ steps.p.outputs.slots }}
+    steps:
+      - name: Build slot matrix
+        id: p
+        env:
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode || 'mixed' }}
+          HAS_OVERRIDE: ${{ inputs.deck != '' || inputs.topic != '' || inputs.topic_id != '' }}
+        run: |
+          if [ "$HAS_OVERRIDE" = "true" ]; then
+            SLOTS='[{"slot":1,"mode":"explicit"}]'
+          elif [ "$EVENT" = "schedule" ] || [ "$MODE" = "mixed" ]; then
+            SLOTS='[{"slot":1,"mode":"trending"},{"slot":2,"mode":"backlog"},{"slot":3,"mode":"backlog"}]'
+          else
+            SLOTS="[{\"slot\":1,\"mode\":\"${MODE}\"},{\"slot\":2,\"mode\":\"${MODE}\"},{\"slot\":3,\"mode\":\"${MODE}\"}]"
+          fi
+          echo "slots=$SLOTS" >> "$GITHUB_OUTPUT"
+
+  produce:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        item: ${{ fromJSON(needs.plan.outputs.slots) }}
     env:
       CHROME_PATH: /usr/bin/google-chrome-stable
+      SLOT: ${{ matrix.item.slot }}
+      SLOT_MODE: ${{ matrix.item.mode }}
     steps:
       - name: Verify private data repo config
         env:
@@ -103,12 +130,12 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Fonts + Chrome libs
+      - name: Fonts + Chrome libs + ffmpeg
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
             fonts-inter fonts-jetbrains-mono fonts-noto-core fonts-noto-color-emoji \
-            libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 libpango-1.0-0 libcairo2
+            libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg
           fc-cache -f
 
       - run: npm ci
@@ -116,7 +143,7 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: Generate deck (Top-3 search demand -> research -> deck + metadata)
+      - name: Generate deck (slot ${{ matrix.item.slot }} — ${{ matrix.item.mode }})
         id: gen
         if: inputs.deck == ''
         env:
@@ -125,7 +152,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          REEL_MODE: ${{ inputs.mode || (github.event.schedule == '17 2 * * *' && 'trending' || 'backlog') }}
+          REEL_MODE: ${{ matrix.item.mode }}
           REEL_TOPIC: ${{ inputs.topic }}
           REEL_TOPIC_ID: ${{ inputs.topic_id }}
         run: |
@@ -156,20 +183,6 @@ jobs:
       - name: Rebuild studio with the new deck
         run: node scripts/build-studio.mjs
 
-      - name: Upload deck bundle
-        uses: actions/upload-artifact@v7
-        with:
-          name: deck-bundle
-          path: |
-            decks/
-            scripts/topics.json
-            reel-studio.html
-            published.json
-            out/*.brief.md
-            out/*.meta.json
-            out/qa/
-          retention-days: 1
-
       - name: Commit generated deck to private data repo
         if: steps.gen.outputs.deck != ''
         env:
@@ -192,50 +205,20 @@ jobs:
           git pull --rebase
           git push
 
-  render:
-    needs: generate
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      CHROME_PATH: /usr/bin/google-chrome-stable
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Download deck bundle
-        uses: actions/download-artifact@v8
-        with:
-          name: deck-bundle
-          path: .
-
-      - name: Fonts + Chrome libs + ffmpeg
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends \
-            fonts-inter fonts-jetbrains-mono fonts-noto-core fonts-noto-color-emoji \
-            libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg
-          fc-cache -f
-
-      - run: npm ci
-
       - name: Restore voiceover cache
         uses: actions/cache@v6
         with:
           path: |
             voice/
             public/voice/
-          key: voice-${{ needs.generate.outputs.id }}-${{ hashFiles('scripts/make-voice.mjs', 'src/pronunciation.mjs', needs.generate.outputs.deck) }}
+          key: voice-${{ steps.d.outputs.id }}-${{ hashFiles('scripts/make-voice.mjs', 'src/pronunciation.mjs', steps.d.outputs.deck) }}
           restore-keys: |
-            voice-${{ needs.generate.outputs.id }}-
+            voice-${{ steps.d.outputs.id }}-
 
       - name: Render MP4 (1080x1920 H.264/AAC)
         env:
-          DECK: ${{ needs.generate.outputs.deck }}
-          ID: ${{ needs.generate.outputs.id }}
+          DECK: ${{ steps.d.outputs.deck }}
+          ID: ${{ steps.d.outputs.id }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           SARVAM_MODEL: ${{ vars.SARVAM_MODEL }}
           SARVAM_SPEAKER: ${{ vars.SARVAM_SPEAKER }}
@@ -252,30 +235,18 @@ jobs:
 
       - name: Video QA gate (ffprobe + loudness)
         env:
-          ID: ${{ needs.generate.outputs.id }}
+          ID: ${{ steps.d.outputs.id }}
         run: node scripts/verify-video.mjs --video "out/${ID}.mp4" --require-audio
-
-      - name: Upload rendered reel artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: reel-${{ needs.generate.outputs.id }}
-          path: |
-            out/*.mp4
-            out/*.brief.md
-            out/*.meta.json
-            out/stills/
-            out/qa/
-          retention-days: 1
 
       - name: Create GitHub Release in private data repo
         env:
           GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
           DATA_REPO: ${{ vars.DATA_REPO }}
-          ID: ${{ needs.generate.outputs.id }}
-          DECK: ${{ needs.generate.outputs.deck }}
+          ID: ${{ steps.d.outputs.id }}
+          DECK: ${{ steps.d.outputs.deck }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
-          TAG="reel-${ID}-${RUN_NUMBER}"
+          TAG="reel-${ID}-${RUN_NUMBER}-s${SLOT}"
           NOTES="out/${ID}.brief.md"
           test -f "$NOTES" || echo "Rendered from ${DECK}" > "$NOTES"
           ASSETS=("out/${ID}.mp4" out/stills/"${ID}"-*.png)
@@ -284,36 +255,12 @@ jobs:
           fi
           gh release create "$TAG" "${ASSETS[@]}" --repo "$DATA_REPO" --title "$ID" --notes-file "$NOTES"
 
-  publish-youtube:
-    needs: [generate, render]
-    if: >-
-      needs.render.result == 'success' &&
-      (github.event_name == 'schedule' || (inputs.publish_youtube != 'skip' && inputs.publish_youtube != ''))
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: deck-bundle
-          path: .
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: reel-${{ needs.generate.outputs.id }}
-          path: out
-
       - name: Publish to YouTube Shorts
+        if: github.event_name == 'schedule' || (inputs.publish_youtube != 'skip' && inputs.publish_youtube != '')
+        continue-on-error: true
         env:
-          DECK: ${{ needs.generate.outputs.deck }}
-          ID: ${{ needs.generate.outputs.id }}
+          DECK: ${{ steps.d.outputs.deck }}
+          ID: ${{ steps.d.outputs.id }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -334,43 +281,12 @@ jobs:
             --patch "out/yt-patch.json" \
             $EXTRA
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: published-yt
-          path: out/yt-patch.json
-          if-no-files-found: ignore
-          retention-days: 1
-
-  publish-instagram:
-    needs: [generate, render]
-    if: >-
-      needs.render.result == 'success' &&
-      (inputs.publish_instagram || (github.event_name == 'schedule' && vars.IG_AUTO_PUBLISH != 'false'))
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: deck-bundle
-          path: .
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: reel-${{ needs.generate.outputs.id }}
-          path: out
-
       - name: Publish to Instagram Reels
+        if: inputs.publish_instagram || (github.event_name == 'schedule' && vars.IG_AUTO_PUBLISH != 'false')
+        continue-on-error: true
         env:
-          DECK: ${{ needs.generate.outputs.deck }}
-          ID: ${{ needs.generate.outputs.id }}
+          DECK: ${{ steps.d.outputs.deck }}
+          ID: ${{ steps.d.outputs.id }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
@@ -388,53 +304,18 @@ jobs:
             --patch "out/ig-patch.json" \
             $EXTRA
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: published-ig
-          path: out/ig-patch.json
-          if-no-files-found: ignore
-          retention-days: 1
-
-  record-published:
-    needs: [generate, publish-youtube, publish-instagram]
-    if: >-
-      always() &&
-      (needs.publish-youtube.result == 'success' || needs.publish-instagram.result == 'success')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Checkout private data repo
-        uses: actions/checkout@v7
-        with:
-          repository: ${{ vars.DATA_REPO }}
-          token: ${{ secrets.DATA_REPO_TOKEN }}
-          path: _data
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - name: Download publish state patches
-        uses: actions/download-artifact@v8
-        with:
-          pattern: published-*
-          merge-multiple: true
-          path: out/patches
-
       - name: Merge and commit published.json to private data repo
         env:
-          ID: ${{ needs.generate.outputs.id }}
+          ID: ${{ steps.d.outputs.id }}
         run: |
           node -e "
             const fs = require('fs'), path = require('path');
-            const dir = 'out/patches';
-            if (!fs.existsSync(dir)) process.exit(0);
-            const files = fs.readdirSync(dir).filter(f => f.endsWith('-patch.json'));
+            const files = ['out/yt-patch.json', 'out/ig-patch.json'].filter(f => fs.existsSync(f));
             if (!files.length) process.exit(0);
             const stateFile = '_data/published.json';
             const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : {};
             for (const f of files) {
-              const { deckId, platform, entry } = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+              const { deckId, platform, entry } = JSON.parse(fs.readFileSync(f, 'utf8'));
               state[deckId] = state[deckId] || {};
               state[deckId][platform] = entry;
             }
@@ -455,29 +336,3 @@ jobs:
           git commit -m "chore: record published state for ${ID}"
           git pull --rebase
           git push
-
-  cleanup-artifacts:
-    needs: [generate, render, publish-youtube, publish-instagram, record-published]
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: Delete temporary intermediate artifacts
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          IDS="$(gh api "repos/${REPO}/actions/runs/${RUN_ID}/artifacts" --paginate --jq '.artifacts[].id')"
-          if [ -z "$IDS" ]; then
-            echo "No artifacts to delete."
-            exit 0
-          fi
-          COUNT=0
-          for ID in $IDS; do
-            gh api -X DELETE "repos/${REPO}/actions/artifacts/${ID}" >/dev/null
-            COUNT=$((COUNT + 1))
-          done
-          echo "Deleted ${COUNT} temporary artifact(s)."
