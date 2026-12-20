@@ -2,7 +2,7 @@
 // Invariants of the shared timing/engine/audio code, checked on every deck: sound cues, glow fades, builder markup,
 // karaoke word timing, and the soundtrack mix (levels, limiter, voice fitting and ducking).
 import assert from 'node:assert/strict';
-import { sfxEvents, totalDuration, beatTiming, BEAT_ORDER, GRID, subWindows, karaoke, words, fitToVoice, VOICE } from '../src/timing.mjs';
+import { sfxEvents, totalDuration, beatTiming, BEAT_ORDER, GRID, subWindows, karaoke, words, fitToVoice, VOICE, leadOf } from '../src/timing.mjs';
 import { renderSoundtrack, activeRms, placeVoice } from '../src/audio.mjs';
 import { BUILD, glowOpacities, easeOut } from '../src/engine.mjs';
 import { loadDecks } from './build-studio.mjs';
@@ -42,7 +42,7 @@ for (const { file, deck } of await loadDecks()) {
     for (const k of BEAT_ORDER) {
       const b = deck.beats[k], html = BUILD[k](b, beatTiming(k, b));
       for (const m of html.matchAll(/data-(?:at|flip|heal|dim|cs)="([^"]+)"/g)) {
-        assert.ok(+m[1] >= 0 && +m[1] < b.duration, `${k}: ${m[0]} outside 0..${b.duration}`);
+        assert.ok(+m[1] >= (k === 'hook' ? -0.5 : 0) && +m[1] < b.duration, `${k}: ${m[0]} outside 0..${b.duration}`); // hook rows may already be arriving on frame 0
       }
       const w = subWindows(b.subs, b.duration);
       assert.equal(w.at(-1).to.toFixed(6), b.duration.toFixed(6));
@@ -93,7 +93,7 @@ const voiceFor = (deck) => ({ beats: Object.fromEntries(BEAT_ORDER.map((k) => {
 ok('fitToVoice: long narration stretches its beat, dead air past the slack is cut, word times are attached', () => {
   const before = d0.beats.hook.duration, v = voiceFor(d0), f = fitToVoice(d0, v);
   for (const k of BEAT_ORDER) {
-    const need = VOICE.lead + v.beats[k].dur + VOICE.tail;
+    const need = leadOf(k) + v.beats[k].dur + VOICE.tail;
     assert.ok(f.beats[k].duration >= need - 1e-9, `${k} shorter than its narration`);
     assert.ok(f.beats[k].duration <= Math.max(d0.beats[k].duration, need) && f.beats[k].duration <= need + VOICE.slack + 0.1 + 1e-9, `${k}: ${f.beats[k].duration}s keeps dead air`);
     assert.deepEqual(f.beats[k].voice.lines, v.beats[k].lines);
@@ -104,7 +104,7 @@ ok('fitToVoice: long narration stretches its beat, dead air past the slack is cu
 });
 
 ok('choreography lands on the narration: crash, counter, headline, metrics, heal and CTA follow the spoken words', () => {
-  const v = voiceFor(d0), f = fitToVoice(d0, v), at = (k, i, j = 0) => v.beats[k].lines[i].at(j) + VOICE.lead;
+  const v = voiceFor(d0), f = fitToVoice(d0, v), at = (k, i, j = 0) => v.beats[k].lines[i].at(j) + leadOf(k);
   const H = beatTiming('hook', f.beats.hook);
   if (at('hook', 1) >= 0.8) assert.equal(H.flip(0).toFixed(3), at('hook', 1).toFixed(3), 'rows crash as the second line starts');
   assert.ok(H.punch >= H.flip(f.beats.hook.rows.length - 1), 'punchline after every crash');
@@ -121,7 +121,7 @@ ok('choreography lands on the narration: crash, counter, headline, metrics, heal
   for (const k of BEAT_ORDER) { // every moment stays inside its beat, in the studio (no voice) and in the render (voice)
     for (const b of [d0.beats[k], f.beats[k]]) {
       const html = BUILD[k](b, beatTiming(k, b));
-      for (const m of html.matchAll(/data-(?:at|flip|heal|dim|cs|pop)="([^"]+)"/g)) assert.ok(+m[1] >= 0 && +m[1] < b.duration, `${k}: ${m[0]} outside 0..${b.duration}`);
+      for (const m of html.matchAll(/data-(?:at|flip|heal|dim|cs|pop)="([^"]+)"/g)) assert.ok(+m[1] >= (k === 'hook' ? -0.5 : 0) && +m[1] < b.duration, `${k}: ${m[0]} outside 0..${b.duration}`);
     }
   }
 });

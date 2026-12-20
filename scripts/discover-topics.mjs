@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { loadDecks } from './build-studio.mjs';
 import { formatItems, gatherTrendingOutages } from './free-search.mjs';
 import { formatInsightsFeedback, loadAnalyticsInsights, readPublishedState } from './publish-state.mjs';
+import { coveredItems, findDuplicate } from './dedup.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const argv = process.argv.slice(2);
@@ -21,6 +22,7 @@ const GROQ_KEY = process.env.GROQ_API_KEY || '';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const GROQ_MODEL = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
 const COUNT = Math.max(1, Math.min(10, +opt('--count', '5') || 5));
+const ASK = COUNT + 3; // spare candidates: the code-level duplicate guard below may reject some
 const OUT = path.resolve(opt('--out', path.join(root, 'out', 'trending-topics.json')));
 const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -110,12 +112,12 @@ if (!headlines.length) {
 
 const prompt = `Today is ${TODAY}. We run a viral 9:16 Hinglish YouTube Shorts & Instagram Reels series called "REAL OUTAGES" (45–55 s dark-telemetry system-design explainers targeting developers, SREs, CS students, and curious tech users in India and globally). Goal: maximize views and search discovery over the next 7 days.
 
-From the LIVE news headlines below, pick EXACTLY ${COUNT} DISTINCT, REAL, high-search-demand tech/cloud/AI/banking/airline/social-app outage incidents (rank #1 = highest viral potential).
+From the LIVE news headlines below, pick EXACTLY ${ASK} DISTINCT, REAL, high-search-demand tech/cloud/AI/banking/airline/social-app outage incidents (rank #1 = highest viral potential).
 - Strongly prefer items tagged \`[FRESH <72h]\` first so twice-a-day runs always cover breaking news before falling back to older headlines.
 - Pick ONLY real outages/incidents that ALREADY HAPPENED (never future predictions or warnings).
 - Merge duplicate headlines about the same incident into ONE topic.
 - Do NOT pick both a cloud/provider outage AND a downstream customer affected by that same outage (e.g. do NOT pick both "Azure outage" and "IndiGo flights grounded by Azure outage" in the same batch — pick the single best angle and fill the other slot with a completely different incident).
-- STRICT ANTI-DUPLICATE RULE: Do NOT pick ANY topic covering the same company/incident as already-covered/published decks below (even under a different slug or angle!). If fewer than ${COUNT} truly NEW real outages exist in the headlines, pick only the genuinely new ones and fill remaining slots with OTHER distinct real outages from 2025–2026:
+- STRICT ANTI-DUPLICATE RULE: Do NOT pick ANY topic covering the same company/incident as already-covered/published decks below (even under a different slug or angle!). If fewer than ${ASK} truly NEW real outages exist in the headlines, pick only the genuinely new ones and fill remaining slots with OTHER distinct real outages from 2025–2026:
 ${avoidList}
 - Prefer real incidents with big consumer/developer impact, clear technical root cause + cascade, and India + global appeal.
 ${feedbackBlock ? `${feedbackBlock}\n` : ''}- Keep every slug lowercase kebab-case (3-32 chars, only a-z, 0-9, and -).
@@ -147,16 +149,27 @@ if (!raw) {
 }
 
 const parsed = JSON.parse(raw || '{}');
-const topics = (parsed.topics || []).slice(0, COUNT).map((t, i) => ({
-  ...t,
-  rank: i + 1,
-  slug: String(t.slug || `topic-${i + 1}`).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || `topic-${i + 1}`,
-}));
+// Deterministic duplicate guard (scripts/dedup.mjs): drop candidates that repeat a covered reel or an earlier pick in
+// this batch. The prompt asks for this too, but the model does not always obey it.
+const covered = coveredItems(existing, pubState);
+const nowIso = new Date().toISOString();
+const topics = [];
+for (const t of parsed.topics || []) {
+  if (topics.length >= COUNT) break;
+  const text = [t.topic, t.searchQuery, t.slug].filter(Boolean).join(' · ');
+  const dup = findDuplicate(text, covered);
+  if (dup) { console.error(`  ✗ skipped duplicate "${t.topic}" ← ${dup.id}: ${dup.reason}`); continue; }
+  const rank = topics.length + 1;
+  const slug = String(t.slug || `topic-${rank}`).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || `topic-${rank}`;
+  topics.push({ ...t, rank, slug });
+  covered.push({ id: slug, text, publishedAt: nowIso }); // later picks in this batch must differ from this one too
+}
 
-if (topics.length < COUNT) {
-  console.error(`✗ expected ${COUNT} topics, got ${topics.length}`);
+if (!topics.length) {
+  console.error('✗ every candidate topic duplicates a reel already covered');
   process.exit(1);
 }
+if (topics.length < COUNT) console.error(`⚠ only ${topics.length} of ${COUNT} topics are new; the batch will be smaller`);
 
 const payload = {
   generatedAt: new Date().toISOString(),

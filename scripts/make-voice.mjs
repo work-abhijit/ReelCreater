@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BEAT_ORDER, VOICE, words } from '../src/timing.mjs';
+import { BEAT_ORDER, VOICE, leadOf, words } from '../src/timing.mjs';
 import { readWav, wavBytes } from '../src/audio.mjs';
 import { LEXICON_VERSION, normalizeForTTS, tokenSpanCounts } from '../src/pronunciation.mjs';
 
@@ -344,7 +344,7 @@ export async function makeVoice(deck, {
     const key = createHash('sha1').update(JSON.stringify([SYNTH_VERSION, LEXICON_VERSION, engine, voiceLabel, spokenSubs, b.duration, styles])).digest('hex').slice(0, 12);
     const file = path.join(dir, `${k}.wav`), rel = path.relative(root, file).replaceAll('\\', '/');
     if (prev?.beats?.[k]?.key === key && existsSync(file)) { out.beats[k] = prev.beats[k]; log(`  ${k.padEnd(8)} reused`); continue; }
-    const budget = b.duration - VOICE.lead - VOICE.tail;
+    const budget = b.duration - leadOf(k) - VOICE.tail;
     let best = null;
     for (const rate of RATES) {
       let synth;
@@ -374,7 +374,7 @@ export async function makeVoice(deck, {
     }
     writeFileSync(file, wavBytes(best.pcm, SR));
     out.beats[k] = { file: rel, dur: best.dur, rate: best.rate, key, lines: best.lines };
-    const over = best.dur > budget ? `  (beat stretches ${b.duration}s → ${Math.ceil((VOICE.lead + best.dur + VOICE.tail) * 10) / 10}s)` : '';
+    const over = best.dur > budget ? `  (beat stretches ${b.duration}s → ${Math.ceil((leadOf(k) + best.dur + VOICE.tail) * 10) / 10}s)` : '';
     log(`  ${k.padEnd(8)} ${best.dur.toFixed(2)} s at +${best.rate}%${over}`);
   }
   mkdirSync(path.dirname(voiceFile(deck.id)), { recursive: true });

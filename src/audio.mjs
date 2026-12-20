@@ -6,7 +6,7 @@
 //   red   = failure -> Am7 pad, heartbeat kick and hats get loud
 //   amber = suspense / question -> Fmaj7 pad
 // It fades in over the first beat and out over the last 1.5 s; the kick drops out before the end.
-import { beatList, beatTiming, sfxEvents, rng, VOICE } from './timing.mjs';
+import { beatList, beatTiming, sfxEvents, rng, leadOf } from './timing.mjs';
 import { glowOpacities } from './engine.mjs';
 
 // [freq, startOffset, dur, wave, vol, endFreq?]: oscillator with exponential pitch glide, 6 ms attack, exponential decay
@@ -188,13 +188,13 @@ export function renderSoundtrack(deck, sr = 48000, voice = null) {
   return mix;
 }
 
-/** Put each beat's narration on the timeline: beat start + VOICE.lead. clips: { [beatType]: Float32Array at sr }. */
+/** Put each beat's narration on the timeline: beat start + leadOf(beat). clips: { [beatType]: Float32Array at sr }. */
 export function placeVoice(deck, clips, sr) {
   const n = Math.round(beatList(deck).reduce((s, b) => s + b.duration, 0) * sr), out = new Float32Array(n);
   let start = 0;
   for (const b of beatList(deck)) {
     const c = clips[b.type];
-    if (c) { const i0 = Math.round((start + VOICE.lead) * sr); for (let j = 0; j < c.length && i0 + j < n; j++) out[i0 + j] += c[j]; }
+    if (c) { const i0 = Math.round((start + leadOf(b.type)) * sr); for (let j = 0; j < c.length && i0 + j < n; j++) out[i0 + j] += c[j]; }
     start += b.duration;
   }
   return out;

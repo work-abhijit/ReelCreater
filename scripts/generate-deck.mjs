@@ -26,6 +26,7 @@ import { loadDecks } from './build-studio.mjs';
 import { RULES, BEAT_ORDER } from '../src/timing.mjs';
 import { formatItems, gatherTopicContext, gatherTrendingOutages } from './free-search.mjs';
 import { formatInsightsFeedback, loadAnalyticsInsights, readPublishedState } from './publish-state.mjs';
+import { coveredItems, deckText, findDuplicate } from './dedup.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const argv = process.argv.slice(2);
@@ -496,6 +497,8 @@ const avoid = existing.map((d) => {
   const extra = yt?.title ? ` | published "${yt.title}" (${(yt.publishedAt || '').slice(0, 10)})` : '';
   return `- ${d.id}: ${d.beats.hook.title} / ${d.beats.impact.headline}${extra}`;
 }).join('\n');
+const covered = coveredItems(existing, pubState);
+const allowDup = flag('--allow-duplicate');
 const nextNo = Math.max(1, ...existing.map((d) => +(d.hud.tag.match(/(\d+)\s*$/)?.[1] ?? 0))) + 1;
 const tag = opt('--tag', `SYSTEM DESIGN • ${String(nextNo).padStart(2, '0')}`);
 const topic = opt('--topic', process.env.REEL_TOPIC || '');
@@ -506,8 +509,8 @@ const mode = topic || topicId ? 'explicit' : ['trending', 'backlog', 'fresh'].in
 // Topic backlog (scripts/topics.json): used when mode=backlog or --topic-id N is given.
 const backlogFile = path.join(root, 'scripts/topics.json');
 const useBacklog = mode === 'backlog' || !!topicId;
-const backlogDoc = useBacklog ? JSON.parse(readFileSync(backlogFile, 'utf8')) : null;
-const backlog = backlogDoc?.topics.find((t) => (topicId ? String(t.id) === topicId : t.status === 'pending')) ?? null;
+let backlogDoc = useBacklog ? JSON.parse(readFileSync(backlogFile, 'utf8')) : null;
+let backlog = backlogDoc?.topics.find((t) => (topicId ? String(t.id) === topicId : t.status === 'pending')) ?? null;
 if (topicId && !backlog) { console.error(`✗ no topic with id ${topicId} in scripts/topics.json`); process.exit(2); }
 
 try {
@@ -518,6 +521,22 @@ try {
       console.error('• discovering top 3 searched outage topics right now…');
       trendingRanking = await discoverTopTopics(avoid);
       console.error(trendingRanking.split('\n').map((l) => `  │ ${l}`).join('\n'));
+      // Code-level duplicate guard on the selected topic: retry once, then fall back to the evergreen backlog.
+      const selected = () => trendingRanking.match(/SELECTED:\s*#?\d*\s*[—-]?\s*(.+)/)?.[1]?.trim() || '';
+      let dup = selected() && findDuplicate(selected(), covered);
+      if (dup && !allowDup) {
+        console.error(`  ✗ "${selected()}" duplicates ${dup.id} (${dup.reason}); asking for a different incident…`);
+        trendingRanking = await discoverTopTopics(`${avoid}\n- REJECTED just now as a duplicate: ${selected()} (pick a different company AND incident)`);
+        console.error(trendingRanking.split('\n').map((l) => `  │ ${l}`).join('\n'));
+        dup = selected() && findDuplicate(selected(), covered);
+      }
+      if (dup && !allowDup) {
+        backlogDoc = JSON.parse(readFileSync(backlogFile, 'utf8'));
+        backlog = backlogDoc.topics.find((t) => t.status === 'pending') ?? null;
+        if (!backlog) throw new Error(`trending pick "${selected()}" duplicates ${dup.id} (${dup.reason}) and the backlog has no pending topic`);
+        console.error(`  ✗ still a duplicate (${dup.id}); falling back to backlog #${backlog.id} "${backlog.title}"`);
+        trendingRanking = '';
+      }
     }
     console.error(`• researching ${backlog ? `backlog #${backlog.id} "${backlog.title}"` : topic ? `"${topic}"` : trendingRanking ? 'selected #1 trending topic' : 'a fresh outage'}…`);
     const factBrief = await research(topic, avoid, backlog, trendingRanking);
@@ -526,6 +545,11 @@ try {
   } else if (!brief) throw new Error('--no-research needs --topic or a backlog topic');
 
   const deck = await writeDeck(brief, { tag, avoidIds });
+  // Final guard on the finished deck (news modes only; an explicit --topic or a backlog concept is a deliberate choice).
+  if ((mode === 'trending' || mode === 'fresh') && !backlog && !allowDup) {
+    const dup = avoidIds.includes(deck.id) ? { id: deck.id, reason: 'same deck id' } : findDuplicate(deckText(deck), covered);
+    if (dup) throw new Error(`generated deck ${deck.id} duplicates ${dup.id} (${dup.reason}); not writing it (pass --allow-duplicate to override)`);
+  }
   let meta = null;
   if (!flag('--no-meta')) {
     console.error('• generating YouTube Shorts + Instagram Reels metadata…');

@@ -53,7 +53,8 @@ export const Reel: React.FC<ReelProps> = ({ deck, voice = null }) => {
 
   const enter = easeOut(lt / 0.5);
   const motion = cur.b.motion as { cameraTarget?: string; emphasis?: string; transition?: string } | undefined;
-  const enterStyle = motion?.transition === 'cut'
+  // The opening beat is a hard cut: frame 0 is what the Shorts feed shows first, so it must not be a black fade-in.
+  const enterStyle = i === 0 || motion?.transition === 'cut'
     ? { opacity: 1, transform: 'none' }
     : motion?.transition === 'zoom'
     ? { opacity: enter, transform: enter >= 1 ? 'none' : `scale(${(0.95 + 0.05 * enter).toFixed(4)})` }
@@ -68,7 +69,7 @@ export const Reel: React.FC<ReelProps> = ({ deck, voice = null }) => {
     : enterStyle.transform;
   const sceneStyle = { opacity: enterStyle.opacity, transform: sceneTransform };
   const si = subIndexAt(cur.wins, lt);
-  const subP = easeOut((lt - cur.wins[si].from) / 0.25);
+  const subP = i === 0 && si === 0 ? 1 : easeOut((lt - cur.wins[si].from) / 0.25);
   const glow = glowOpacities(plan.glow, t);
   const blink = 1 - 0.7 * (1 - Math.cos((2 * Math.PI * t) / 1.6)) / 2;
 

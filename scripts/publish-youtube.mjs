@@ -19,7 +19,11 @@ const arg = (k, d = null) => { const i = argv.indexOf(k); return i >= 0 ? argv[i
 
 const { YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN } = process.env;
 const PRIVACY = arg('--privacy', process.env.YT_PRIVACY || 'public');
-const PUBLISH_AT = arg('--publish-at', process.env.YT_PUBLISH_AT || null);
+// --publish-at: upload as private and let YouTube make it public at that time (spaces out batch uploads).
+// A time that is not at least 10 minutes ahead is ignored and the video goes out now with --privacy.
+const PUBLISH_AT_RAW = arg('--publish-at', process.env.YT_PUBLISH_AT || null);
+const PUBLISH_AT = PUBLISH_AT_RAW && Date.parse(PUBLISH_AT_RAW) > Date.now() + 10 * 60e3 ? new Date(PUBLISH_AT_RAW).toISOString() : null;
+if (PUBLISH_AT_RAW && !PUBLISH_AT) console.warn(`⚠ --publish-at "${PUBLISH_AT_RAW}" is not a future time; publishing now`);
 const STATE_FILE = arg('--state');
 const PATCH_FILE = arg('--patch');
 
@@ -153,7 +157,9 @@ const actualPrivacy = body.status?.privacyStatus || status.privacyStatus;
 // Optional: post the generated engagement question as a top-level comment.
 // (YouTube Data API v3 has no pin endpoint; pinning is Studio-only. Requires youtube.force-ssl scope.)
 let commentId = null;
-if (process.env.YT_AUTO_COMMENT !== 'false' && meta.youtube.pinnedComment) {
+if (PUBLISH_AT && process.env.YT_AUTO_COMMENT !== 'false' && meta.youtube.pinnedComment) {
+  console.log('• auto-comment skipped: the video stays private until its scheduled time');
+} else if (process.env.YT_AUTO_COMMENT !== 'false' && meta.youtube.pinnedComment) {
   try {
     const cRes = await fetchWithRetry('https://www.googleapis.com/youtube/v3/commentThreads?part=snippet', {
       method: 'POST',
@@ -187,6 +193,7 @@ recordPublished(deck.id, 'youtube', {
   url,
   privacy: actualPrivacy,
   title: meta.youtube.title,
+  ...(PUBLISH_AT ? { publishAt: PUBLISH_AT } : {}),
   ...(commentId ? { commentId } : {}),
 }, {
   file: STATE_FILE || undefined,
@@ -196,4 +203,4 @@ setOutput('id', body.id);
 setOutput('url', url);
 setOutput('privacy', actualPrivacy);
 console.log(`✓ uploaded YouTube Short ${body.id} (${actualPrivacy})  ${url}`);
-appendSummary(`### YouTube Short\n- **URL:** ${url}\n- **Title:** ${meta.youtube.title}\n- **Privacy:** \`${actualPrivacy}\`${commentId ? `\n- **Comment ID:** \`${commentId}\`` : ''}`);
+appendSummary(`### YouTube Short\n- **URL:** ${url}\n- **Title:** ${meta.youtube.title}\n- **Privacy:** \`${actualPrivacy}\`${PUBLISH_AT ? ` (goes public ${PUBLISH_AT})` : ''}${commentId ? `\n- **Comment ID:** \`${commentId}\`` : ''}`);

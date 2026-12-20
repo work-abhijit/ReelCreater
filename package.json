@@ -8,7 +8,7 @@
   },
   "scripts": {
     "validate": "node scripts/validate-deck.mjs decks/*.json",
-    "test": "node scripts/test-validator.mjs && node scripts/test-timing.mjs && node scripts/test-analytics.mjs",
+    "test": "node scripts/test-validator.mjs && node scripts/test-timing.mjs && node scripts/test-analytics.mjs && node scripts/test-dedup.mjs && node scripts/test-publish-meta.mjs",
     "studio": "node scripts/build-studio.mjs",
     "audit": "node scripts/audit-browser.mjs",
     "voice": "node scripts/make-voice.mjs",

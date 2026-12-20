@@ -66,7 +66,7 @@ export const timing = {
     const hit = C.find(/\d/, 1);                                      // the counter lands on the first spoken number
     const land = r3(clamp(hit ? hit.at + 0.35 : C.line(2) + 0.35, f0 + 0.8, punch - 0.15));
     return {
-      row: (i) => r3(Math.min(0.12 + 0.14 * i, f0 - 0.3)),        // row appears (ok state)
+      row: (i) => r3(Math.min(-0.4 + 0.14 * i, f0 - 0.3)),        // rows already arriving on frame 0: no blank opening
       flip: (i) => r3(f0 + 0.3 * i),                                 // row flips to bad
       ctrAt: r3(f0 - 0.25), ctrStart: f0, ctrDur: r3(land - f0), ctrEase: 'in', // accelerating count, lands on the number
       dim: r3(punch - 0.1), punch,
@@ -139,7 +139,7 @@ export const timing = {
 /** The choreography of one beat, anchored to its narration. vb: the beat's voice word times ({ lines }); defaults to
  *  b.voice, which fitToVoice attaches. Returns timing[type]'s object plus `wins`, the karaoke subtitle windows. */
 export function beatTiming(type, b, vb = b.voice) {
-  const wins = karaoke(b.subs, b.duration, vb);
+  const wins = karaoke(b.subs, b.duration, vb, leadOf(type));
   return { ...timing[type](b.duration, cueKit(wins, b.duration), b), wins };
 }
 
@@ -147,7 +147,7 @@ export function beatTiming(type, b, vb = b.voice) {
 // The studio fires these live (Web Audio); Remotion places pre-rendered WAVs at the same times.
 const SFX_CUES = {
   hook(b, T, add) {
-    b.rows.forEach((_, i) => { add(T.row(i), 'tick'); add(T.flip(i), 'fail'); });
+    b.rows.forEach((_, i) => { if (T.row(i) > 0) add(T.row(i), 'tick'); add(T.flip(i), 'fail'); }); // rows on screen at frame 0 arrive silently
     add(T.ctrAt, 'tick'); add(T.punch, 'pop');
   },
   stack(b, T, add) { b.tiers.forEach((_, i) => add(T.tier(i), 'tick')); },
@@ -193,7 +193,9 @@ export function subWindows(subs, D) {
 // ---------- voiceover + karaoke subtitles ----------
 // The voiceover reads each beat's subs. A voice file (voice/<id>.json, from scripts/make-voice.mjs) has, per beat,
 // { dur, file, lines: [[t, ...] per sub line, one t per word] } with t in seconds from the beat's speech start.
-export const VOICE = { lead: 0.25, tail: 0.45, slack: 0.6 }; // silence before / after each beat's narration; most extra air kept
+export const VOICE = { lead: 0.25, hookLead: 0.05, tail: 0.45, slack: 0.6 }; // silence before / after each beat's narration; most extra air kept
+/** Silence before a beat's narration. The hook speaks at once: the first second decides whether a Shorts viewer swipes away. */
+export const leadOf = (type) => (type === 'hook' ? VOICE.hookLead : VOICE.lead);
 export const words = (s) => String(s).trim().split(/\s+/).filter(Boolean);
 
 /** A copy of the deck paced by its narration. Each voiced beat lasts lead + speech + tail (rounded up to 0.1 s), or
@@ -204,7 +206,7 @@ export function fitToVoice(deck, voice) {
   for (const k of BEAT_ORDER) {
     const v = voice?.beats?.[k];
     if (!v) continue;
-    const need = Math.ceil((VOICE.lead + v.dur + VOICE.tail) * 10 - 1e-6) / 10;
+    const need = Math.ceil((leadOf(k) + v.dur + VOICE.tail) * 10 - 1e-6) / 10;
     d.beats[k].duration = +Math.max(need, Math.min(d.beats[k].duration, need + VOICE.slack)).toFixed(1);
     d.beats[k].voice = { lines: v.lines };
   }
@@ -213,9 +215,9 @@ export function fitToVoice(deck, voice) {
 
 /** Karaoke timeline for one beat: [{ from, to, words: [{ w, at }] }], beat-local seconds. A word is lit from `at`.
  *  With the beat's voice data the times are the narrator's; without it, words are spread across each line's window. */
-export function karaoke(subs, D, vb) {
+export function karaoke(subs, D, vb, lead = VOICE.lead) {
   if (vb && vb.lines.length === subs.length && vb.lines.every((l, i) => l.length === words(subs[i]).length)) {
-    const ts = vb.lines.map((l) => l.map((t) => t + VOICE.lead));
+    const ts = vb.lines.map((l) => l.map((t) => t + lead));
     const from = (i) => (i === 0 ? 0 : Math.max(0, ts[i][0] - 0.12));
     return subs.map((s, i) => ({ from: from(i), to: i < subs.length - 1 ? from(i + 1) : D, words: words(s).map((w, k) => ({ w, at: ts[i][k] })) }));
   }

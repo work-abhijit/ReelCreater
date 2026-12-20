@@ -30,6 +30,10 @@ on:
         type: choice
         options: [public, unlisted, private, skip]
         default: public
+      space_hours:
+        description: "Hours between this batch's YouTube Shorts going public (0 = all at once). The first goes public now, the rest are scheduled."
+        required: false
+        default: "5"
       force_republish:
         description: "Repost even if already recorded in published.json"
         type: boolean
@@ -265,10 +269,20 @@ jobs:
           YT_AUTO_COMMENT: ${{ vars.YT_AUTO_COMMENT }}
           PRIVACY: ${{ inputs.publish_youtube }}
           FORCE: ${{ inputs.force_republish }}
+          RANK: ${{ matrix.item.rank }}
+          SPACE_HOURS: ${{ inputs.space_hours || '5' }}
         run: |
           EXTRA=""
           if [ "$FORCE" = "true" ]; then
             EXTRA="--force"
+          fi
+          # Space public uploads out: several Shorts in the same half hour compete for the same first viewers.
+          # Rank 1 goes public now; rank N is scheduled (N-1) x SPACE_HOURS later (uploaded private + publishAt).
+          if [ "$PRIVACY" = "public" ] && [ "${RANK:-1}" -gt 1 ] && awk "BEGIN{exit !($SPACE_HOURS > 0)}"; then
+            OFFSET_MIN="$(awk "BEGIN{printf \"%d\", ($RANK - 1) * $SPACE_HOURS * 60}")"
+            PUBLISH_AT="$(date -u -d "+${OFFSET_MIN} minutes" +%Y-%m-%dT%H:%M:00Z)"
+            echo "• rank ${RANK}: scheduled to go public at ${PUBLISH_AT}"
+            EXTRA="$EXTRA --publish-at $PUBLISH_AT"
           fi
           node scripts/publish-youtube.mjs \
             --deck "$DECK" \
