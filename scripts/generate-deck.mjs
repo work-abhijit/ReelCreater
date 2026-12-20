@@ -506,22 +506,49 @@ const topicId = opt('--topic-id', process.env.REEL_TOPIC_ID || '');
 const requestedMode = flag('--fresh') ? 'fresh' : (opt('--mode', process.env.REEL_MODE || 'trending') || 'trending').toLowerCase();
 const mode = topic || topicId ? 'explicit' : ['trending', 'backlog', 'fresh'].includes(requestedMode) ? requestedMode : 'trending';
 
+// Pick the next pending backlog topic that does not duplicate any covered deck/published reel.
+// Duplicate pending entries are skipped (and marked skipped-duplicate when saved) so the pipeline never stalls.
+function pickFreshBacklog(doc, coveredItemsList, idsToAvoid, { allowDuplicate = false } = {}) {
+  if (!doc?.topics) return null;
+  for (const t of doc.topics) {
+    if (t.status !== 'pending') continue;
+    if (!allowDuplicate) {
+      const candidateText = `${t.slug.replaceAll('-', ' ')} ${t.title} ${t.summary || ''}`;
+      const dup = idsToAvoid.includes(t.slug)
+        ? { id: t.slug, reason: 'same deck id' }
+        : findDuplicate(candidateText, coveredItemsList);
+      if (dup) {
+        console.error(`  • skipping duplicate backlog #${t.id} "${t.title}" (matches ${dup.id}: ${dup.reason})`);
+        Object.assign(t, { status: 'skipped-duplicate', duplicate_of: dup.id });
+        continue;
+      }
+    }
+    return t;
+  }
+  return null;
+}
+
 // Topic backlog (scripts/topics.json): used when mode=backlog or --topic-id N is given.
 const backlogFile = path.join(root, 'scripts/topics.json');
 const useBacklog = mode === 'backlog' || !!topicId;
 let backlogDoc = useBacklog ? JSON.parse(readFileSync(backlogFile, 'utf8')) : null;
-let backlog = backlogDoc?.topics.find((t) => (topicId ? String(t.id) === topicId : t.status === 'pending')) ?? null;
+let backlog = topicId
+  ? (backlogDoc?.topics.find((t) => String(t.id) === topicId) ?? null)
+  : (useBacklog ? pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: allowDup }) : null);
 if (topicId && !backlog) { console.error(`✗ no topic with id ${topicId} in scripts/topics.json`); process.exit(2); }
+if (mode === 'backlog' && !backlog) {
+  console.error('• no fresh pending backlog topics left; falling back to trending outage discovery');
+}
 
 try {
   let trendingRanking = '';
   let brief = topic || (backlog && JSON.stringify(backlog, null, 1));
   if (!flag('--no-research')) {
-    if (mode === 'trending') {
+    if (mode === 'trending' || (mode === 'backlog' && !backlog)) {
       console.error('• discovering top 3 searched outage topics right now…');
       trendingRanking = await discoverTopTopics(avoid);
       console.error(trendingRanking.split('\n').map((l) => `  │ ${l}`).join('\n'));
-      // Code-level duplicate guard on the selected topic: retry once, then fall back to the evergreen backlog.
+      // Code-level duplicate guard on the selected topic: retry once, then fall back to a fresh evergreen backlog topic.
       const selected = () => trendingRanking.match(/SELECTED:\s*#?\d*\s*[—-]?\s*(.+)/)?.[1]?.trim() || '';
       let dup = selected() && findDuplicate(selected(), covered);
       if (dup && !allowDup) {
@@ -531,9 +558,9 @@ try {
         dup = selected() && findDuplicate(selected(), covered);
       }
       if (dup && !allowDup) {
-        backlogDoc = JSON.parse(readFileSync(backlogFile, 'utf8'));
-        backlog = backlogDoc.topics.find((t) => t.status === 'pending') ?? null;
-        if (!backlog) throw new Error(`trending pick "${selected()}" duplicates ${dup.id} (${dup.reason}) and the backlog has no pending topic`);
+        backlogDoc = backlogDoc || JSON.parse(readFileSync(backlogFile, 'utf8'));
+        backlog = pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: false });
+        if (!backlog) throw new Error(`trending pick "${selected()}" duplicates ${dup.id} (${dup.reason}) and the backlog has no fresh pending topic`);
         console.error(`  ✗ still a duplicate (${dup.id}); falling back to backlog #${backlog.id} "${backlog.title}"`);
         trendingRanking = '';
       }
@@ -544,11 +571,20 @@ try {
     brief = trendingRanking ? `## Top 3 Searched Topics (${TODAY})\n\n${trendingRanking}\n\n## Fact Brief\n\n${factBrief}` : factBrief;
   } else if (!brief) throw new Error('--no-research needs --topic or a backlog topic');
 
-  const deck = await writeDeck(brief, { tag, avoidIds });
-  // Final guard on the finished deck (news modes only; an explicit --topic or a backlog concept is a deliberate choice).
+  let deck = await writeDeck(brief, { tag, avoidIds });
+  // Final guard on the finished deck (news modes only; instead of failing the pipeline, pivot to a fresh backlog topic).
   if ((mode === 'trending' || mode === 'fresh') && !backlog && !allowDup) {
     const dup = avoidIds.includes(deck.id) ? { id: deck.id, reason: 'same deck id' } : findDuplicate(deckText(deck), covered);
-    if (dup) throw new Error(`generated deck ${deck.id} duplicates ${dup.id} (${dup.reason}); not writing it (pass --allow-duplicate to override)`);
+    if (dup) {
+      backlogDoc = backlogDoc || JSON.parse(readFileSync(backlogFile, 'utf8'));
+      const fallback = pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: false });
+      if (!fallback) throw new Error(`generated deck ${deck.id} duplicates ${dup.id} (${dup.reason}) and no fresh backlog topic is available`);
+      console.error(`  ⚠ generated deck ${deck.id} duplicates ${dup.id} (${dup.reason}); switching to backlog #${fallback.id} "${fallback.title}" instead of failing`);
+      backlog = fallback;
+      const fbBrief = flag('--no-research') ? JSON.stringify(backlog, null, 1) : await research('', avoid, backlog, '');
+      brief = fbBrief;
+      deck = await writeDeck(brief, { tag, avoidIds });
+    }
   }
   let meta = null;
   if (!flag('--no-meta')) {
