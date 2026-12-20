@@ -1,0 +1,194 @@
+// Procedural 48 kHz stereo SFX generator for the Crisp Sky-White educational videos.
+// Matches the tactile pop/whoosh/sparkle/chime feel of the reference video — 100% deterministic, zero external assets.
+// Lives ONLY on feat/light-educational-theme — main / live production is completely untouched.
+
+export const SR = 48000;
+
+function seededRand(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 0xffffffff;
+  };
+}
+
+function addSample(bufL, bufR, i, v, pan = 0) {
+  if (i < 0 || i >= bufL.length) return;
+  const gL = Math.cos(((pan + 1) * Math.PI) / 4);
+  const gR = Math.sin(((pan + 1) * Math.PI) / 4);
+  bufL[i] += v * gL;
+  bufR[i] += v * gR;
+}
+
+/** Crisp bubbly UI pop on headline/icon entrance. */
+function putPop(L, R, t0, amp = 0.28, fStart = 540, fEnd = 190, dur = 0.14, pan = 0) {
+  const n = Math.floor(dur * SR);
+  const s0 = Math.floor(t0 * SR);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const freq = fStart * Math.pow(fEnd / fStart, p);
+    ph += (2 * Math.PI * freq) / SR;
+    const env = Math.sin(Math.min(1, p * 8) * Math.PI * 0.5) * Math.pow(1 - p, 2.4);
+    addSample(L, R, s0 + i, Math.sin(ph) * env * amp, pan);
+  }
+}
+
+/** Silky filtered air whoosh on beat transitions & moving trails. */
+function putWhoosh(L, R, t0, amp = 0.14, dur = 0.34, seed = 42, panDir = 1) {
+  const n = Math.floor(dur * SR);
+  const s0 = Math.floor(t0 * SR);
+  const rnd = seededRand(seed);
+  let y1 = 0, y2 = 0;
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const env = Math.sin(p * Math.PI) ** 1.7;
+    const cutoff = 0.03 + 0.28 * Math.sin(p * Math.PI);
+    const x = rnd() * 2 - 1;
+    y1 += cutoff * (x - y1);
+    y2 += cutoff * (y1 - y2);
+    const hp = y1 - y2;
+    const pan = (p * 2 - 1) * 0.55 * panDir;
+    addSample(L, R, s0 + i, hp * env * amp * 2.8, pan);
+  }
+}
+
+/** Soft sparkle chime burst for highlighted headline phrases. */
+function putSparkle(L, R, t0, amp = 0.14, notes = [1318.5, 1760, 2093, 2637]) {
+  notes.forEach((freq, idx) => {
+    const delay = idx * 0.045;
+    const dur = 0.36;
+    const n = Math.floor(dur * SR);
+    const s0 = Math.floor((t0 + delay) * SR);
+    const pan = -0.35 + (idx / Math.max(1, notes.length - 1)) * 0.7;
+    for (let i = 0; i < n; i++) {
+      const p = i / n;
+      const env = Math.min(1, p * 40) * Math.pow(1 - p, 3.0);
+      const t = i / SR;
+      const v = (Math.sin(2 * Math.PI * freq * t) + 0.25 * Math.sin(4 * Math.PI * freq * t)) * env * amp;
+      addSample(L, R, s0 + i, v, pan);
+    }
+  });
+}
+
+/** Warm sub-bass thud on key reveals / impact moments. */
+function putThud(L, R, t0, amp = 0.22, dur = 0.26) {
+  const n = Math.floor(dur * SR);
+  const s0 = Math.floor(t0 * SR);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const freq = 115 * Math.pow(44 / 115, p);
+    ph += (2 * Math.PI * freq) / SR;
+    const env = Math.min(1, p * 25) * Math.pow(1 - p, 2.5);
+    addSample(L, R, s0 + i, Math.sin(ph) * env * amp, 0);
+  }
+}
+
+/** Bright positive resolution ding for final checkmark beat. */
+function putDing(L, R, t0, amp = 0.2) {
+  const freqs = [523.25, 659.25, 783.99, 1046.5];
+  freqs.forEach((freq, idx) => {
+    const dur = 0.75;
+    const n = Math.floor(dur * SR);
+    const s0 = Math.floor((t0 + idx * 0.055) * SR);
+    for (let i = 0; i < n; i++) {
+      const p = i / n;
+      const t = i / SR;
+      const env = Math.min(1, p * 35) * Math.pow(1 - p, 2.6);
+      addSample(L, R, s0 + i, Math.sin(2 * Math.PI * freq * t) * env * amp * 0.7, (idx - 1.5) * 0.2);
+    }
+  });
+}
+
+/** Subtle glowing energy trail hum (like the green scooter path shimmer in the reference). */
+function putTrail(L, R, t0, dur = 2.4, amp = 0.045) {
+  const n = Math.floor(dur * SR);
+  const s0 = Math.floor(t0 * SR);
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const t = i / SR;
+    const env = Math.sin(p * Math.PI);
+    const mod = 0.65 + 0.35 * Math.sin(2 * Math.PI * 5.5 * t);
+    const v = (Math.sin(2 * Math.PI * 392 * t) * 0.55 + Math.sin(2 * Math.PI * 587.33 * t) * 0.45) * env * mod * amp;
+    addSample(L, R, s0 + i, v, Math.sin(p * Math.PI * 2) * 0.35);
+  }
+}
+
+/** Soft modern daylight ambient pad so pauses feel alive without competing with Swara's voice. */
+function putSoftPad(L, R, totalSec) {
+  const n = L.length;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const fadeIn = Math.min(1, t / 0.6);
+    const fadeOut = Math.min(1, (totalSec - t) / 0.9);
+    const env = fadeIn * fadeOut * 0.018;
+    // Gentle shift from curious Cmaj7 -> uplifting G6 halfway through
+    const f1 = t < totalSec * 0.6 ? 261.63 : 196.0;
+    const f2 = t < totalSec * 0.6 ? 329.63 : 246.94;
+    const f3 = t < totalSec * 0.6 ? 392.0 : 293.66;
+    const v = (Math.sin(2 * Math.PI * f1 * t) + Math.sin(2 * Math.PI * f2 * t) * 0.7 + Math.sin(2 * Math.PI * f3 * t) * 0.5) * env;
+    L[i] += v;
+    R[i] += v * 0.96;
+  }
+}
+
+/** Build a complete stereo 48 kHz 16-bit PCM WAV buffer synced to the 5 beat transitions. */
+export function buildEduSfxWav(totalSec, beatFractions = [0, 0.22, 0.44, 0.66, 0.84]) {
+  const samples = Math.ceil(totalSec * SR);
+  const L = new Float32Array(samples);
+  const R = new Float32Array(samples);
+
+  putSoftPad(L, R, totalSec);
+
+  beatFractions.forEach((frac, idx) => {
+    const t = frac * totalSec;
+    if (idx === 0) {
+      // Opening punchy hook combo (like reference 0.2–1.4s hits)
+      putPop(L, R, 0.08, 0.28, 620, 210, 0.14, 0);
+      putSparkle(L, R, 0.22, 0.11);
+      putThud(L, R, 0.12, 0.16);
+    } else if (idx === beatFractions.length - 1) {
+      // Final resolution beat
+      putWhoosh(L, R, Math.max(0, t - 0.12), 0.16, 0.34, 100 + idx, 1);
+      putDing(L, R, t + 0.05, 0.18);
+      putSparkle(L, R, t + 0.18, 0.10, [1567.98, 2093, 2637]);
+    } else {
+      putWhoosh(L, R, Math.max(0, t - 0.12), 0.15, 0.32, 20 + idx * 17, idx % 2 === 0 ? 1 : -1);
+      putPop(L, R, t + 0.04, 0.24, 520 + idx * 35, 195, 0.13, idx % 2 === 0 ? -0.15 : 0.15);
+      putSparkle(L, R, t + 0.14, 0.08);
+      if (idx === 3) {
+        putThud(L, R, t + 0.06, 0.18);
+        putTrail(L, R, t + 0.25, Math.min(2.6, totalSec * 0.14), 0.042);
+      }
+    }
+  });
+
+  // Soft peak limiter at -2 dBFS so SFX never clips
+  let peak = 0;
+  for (let i = 0; i < samples; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+  const scale = peak > 0.78 ? 0.78 / peak : 1;
+
+  const buf = Buffer.alloc(44 + samples * 4);
+  buf.write('RIFF', 0);
+  buf.writeUInt32LE(36 + samples * 4, 4);
+  buf.write('WAVE', 8);
+  buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20); // PCM
+  buf.writeUInt16LE(2, 22); // stereo
+  buf.writeUInt32LE(SR, 24);
+  buf.writeUInt32LE(SR * 4, 28);
+  buf.writeUInt16LE(4, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write('data', 36);
+  buf.writeUInt32LE(samples * 4, 40);
+
+  let off = 44;
+  for (let i = 0; i < samples; i++) {
+    buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(L[i] * scale * 32767))), off);
+    buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(R[i] * scale * 32767))), off + 2);
+    off += 4;
+  }
+  return buf;
+}

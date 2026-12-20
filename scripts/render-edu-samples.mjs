@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
+import { buildEduSfxWav } from '../src/edu-sfx.mjs';
 
 const OUT = path.resolve('out/edu-samples');
 const VOICE = 'hi-IN-SwaraNeural';
@@ -128,11 +129,27 @@ for (const it of ITEMS) {
 
   const still = path.join(OUT, `${it.id}-preview.png`);
   const raw = path.join(work, 'raw.mp4');
+  const sfx = path.join(work, 'sfx.wav');
   const mp4 = path.join(OUT, `${it.id}.mp4`);
+
+  // Generate stereo procedural SFX (pops, whooshes, sparkles, thuds, glowing trail shimmer, ding) synced to the 5 beats
+  const beatFracs = it.scene === 'map' ? [0, 0.22, 0.40, 0.62, 0.82]
+    : it.scene === 'queue' ? [0, 0.24, 0.44, 0.64, 0.82]
+    : it.scene === 'cdn' ? [0, 0.22, 0.48, 0.68, 0.84]
+    : it.scene === 'ai' ? [0, 0.18, 0.38, 0.62, 0.80]
+    : [0, 0.22, 0.44, 0.66, 0.84];
+  writeFileSync(sfx, buildEduSfxWav(dur, beatFracs));
 
   sh('npx', ['remotion', 'still', 'src/index.ts', 'EduSkySample', still, `--props=${propsFile}`, `--frame=${Math.round(dur * 20)}`, '--log=error']);
   sh('npx', ['remotion', 'render', 'src/index.ts', 'EduSkySample', raw, `--props=${propsFile}`, '--concurrency=2', '--log=error']);
-  sh('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-i', aud, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-ar', '48000', '-b:a', '160k', '-shortest', mp4]);
+  // Mix Swara voice (100%) + tactile SFX/pad bed (62%, well-tucked beneath speech)
+  sh('ffmpeg', [
+    '-y', '-loglevel', 'error',
+    '-i', raw, '-i', aud, '-i', sfx,
+    '-filter_complex', '[1:a]aresample=48000,pan=stereo|c0=c0|c1=c0,volume=1.05[vo];[2:a]volume=0.62[fx];[vo][fx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.92[aout]',
+    '-map', '0:v:0', '-map', '[aout]',
+    '-c:v', 'copy', '-c:a', 'aac', '-ar', '48000', '-b:a', '192k', '-shortest', mp4,
+  ]);
 
   rmSync(work, { recursive: true, force: true });
   if (!existsSync(mp4)) throw new Error(`Missing output: ${mp4}`);

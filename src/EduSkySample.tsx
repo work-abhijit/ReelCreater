@@ -31,6 +31,52 @@ type Beat = {
 };
 
 /* ---------- Shared Dynamic Stage ---------- */
+const SparkleBurst: React.FC<{ local: number; color: string; cx?: number; cy?: number }> = ({ local, color, cx = 540, cy = 310 }) => {
+  const p = Math.min(1, local / 26);
+  const op = Math.max(0, 1 - p);
+  if (op <= 0.01) return null;
+  const rays = [
+    { ang: -165, len: 68 }, { ang: -145, len: 48 }, { ang: -20, len: 64 },
+    { ang: -35, len: 44 }, { ang: 162, len: 54 }, { ang: 18, len: 58 },
+  ];
+  return (
+    <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      {rays.map((r, i) => {
+        const rad = (r.ang * Math.PI) / 180;
+        const r0 = 260 + p * 85;
+        const r1 = r0 + r.len * (1 - p * 0.45);
+        return (
+          <line
+            key={i}
+            x1={cx + Math.cos(rad) * r0}
+            y1={cy + Math.sin(rad) * r0 * 0.45}
+            x2={cx + Math.cos(rad) * r1}
+            y2={cy + Math.sin(rad) * r1 * 0.45}
+            stroke={color}
+            strokeWidth="8"
+            strokeLinecap="round"
+            opacity={op * 0.85}
+          />
+        );
+      })}
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+        const ang = (i * Math.PI * 2) / 8 + 0.3;
+        const dist = 160 + p * 220;
+        return (
+          <circle
+            key={`sp${i}`}
+            cx={540 + Math.cos(ang) * dist}
+            cy={960 + Math.sin(ang) * dist * 0.72}
+            r={10 * (1 - p * 0.6)}
+            fill={i % 2 === 0 ? color : '#34D399'}
+            opacity={op * 0.7}
+          />
+        );
+      })}
+    </svg>
+  );
+};
+
 const Stage: React.FC<{ beats: Beat[] }> = ({ beats }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -80,6 +126,9 @@ const Stage: React.FC<{ beats: Beat[] }> = ({ beats }) => {
           {beat.headlineBottom}
         </div>
       </div>
+
+      {/* Sparkle burst rays on every beat pop (matches reference video) */}
+      <SparkleBurst local={local} color={beat.accent} />
 
       {/* Hero icon / animated visual stage */}
       <div
@@ -293,11 +342,34 @@ const mapBeats: Beat[] = [
       const p = (local % 75) / 75;
       const sx = 230 + p * 610;
       const sy = 965 + Math.sin(p * Math.PI * 2) * -105;
+      const particles = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => {
+        const pp = Math.max(0, p - i * 0.055);
+        const px = 230 + pp * 610;
+        const py = 965 + Math.sin(pp * Math.PI * 2) * -105 + Math.sin(i * 4.7 + local / 8) * (18 + i * 5);
+        return { px, py, r: Math.max(4, 14 - i), op: pp > 0 ? Math.max(0, 0.85 - i * 0.08) : 0 };
+      });
       return (
         <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>
+          <defs>
+            <filter id="glowG" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="12" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
           <path d="M 210 965 C 380 760, 560 1160, 860 965" fill="none" stroke="#CBD5E1" strokeWidth="42" strokeLinecap="round" />
-          <path d="M 210 965 C 380 760, 560 1160, 860 965" fill="none" stroke={GREEN} strokeWidth="7" strokeDasharray="16 18" strokeLinecap="round" />
-          <circle cx={sx} cy={sy} r="46" fill={BLUE} stroke="#FFF" strokeWidth="7" />
+          {/* Glowing green energy trail */}
+          <path d="M 210 965 C 380 760, 560 1160, 860 965" fill="none" stroke="#22C55E" strokeWidth="14" strokeLinecap="round" pathLength={1} style={{ strokeDasharray: 1, strokeDashoffset: 1 - p }} filter="url(#glowG)" />
+          <path d="M 210 965 C 380 760, 560 1160, 860 965" fill="none" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" pathLength={1} style={{ strokeDasharray: 1, strokeDashoffset: 1 - p }} />
+          {/* Floating sparkling green dots */}
+          {particles.map((pt, i) => (
+            <circle key={i} cx={pt.px} cy={pt.py} r={pt.r} fill="#22C55E" opacity={pt.op} filter="url(#glowG)" />
+          ))}
+          {/* Concentric pulsing ripples under destination pin */}
+          {[0, 1].map((i) => {
+            const rp = ((local * 2.4 + i * 35) % 70) / 70;
+            return <ellipse key={i} cx="865" cy="992" rx={36 + rp * 74} ry={18 + rp * 34} fill="none" stroke={GREEN} strokeWidth="6" opacity={(1 - rp) * 0.75} />;
+          })}
+          <circle cx={sx} cy={sy} r="48" fill={BLUE} stroke="#FFF" strokeWidth="7" />
           <text x={sx} y={sy + 16} textAnchor="middle" fontSize="44">🛵</text>
           <text x="865" y="990" textAnchor="middle" fontSize="92">📍</text>
           <text x="540" y="1210" textAnchor="middle" fontSize="44" fontWeight="900" fill={GREEN}>ONE-WAY LIVE PUSH</text>
