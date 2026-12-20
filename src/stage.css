@@ -161,3 +161,85 @@
 .subs .s .w{color:rgba(236,238,242,.36);transition:color .12s}
 .subs .s .w.on{color:#fff}
 @keyframes subin{from{opacity:0;transform:translateY(6px)}}
+
+/* ---------- Bright Borderless Educational Themes (opt-in via data-theme="light-cream|light-sky|light-mint") ---------- */
+.stage[data-theme^="light-"]{
+  --tx:#161c26;--mut:#5f6b7a;--line:rgba(20,26,36,.06);--line2:rgba(20,26,36,.08);
+  --red:#e5484d;--green:#0e9f6e;--amber:#d97706;--accent:#0ea5a4;
+  background:var(--bg);color:var(--tx);
+}
+.stage[data-theme="light-cream"]{--bg:linear-gradient(170deg,#fdfbf7 0%,#f8f2e6 55%,#fdfbf7 100%);--orb1:rgba(255,209,102,.32);--orb2:rgba(14,165,164,.16);--accent:#d97706}
+.stage[data-theme="light-sky"]{--bg:linear-gradient(170deg,#f7fbff 0%,#ebf3ff 55%,#f6faff 100%);--orb1:rgba(59,130,246,.18);--orb2:rgba(251,191,36,.20);--accent:#2563eb}
+.stage[data-theme="light-mint"]{--bg:linear-gradient(170deg,#f4fcf8 0%,#e6f6ee 55%,#f5fcf9 100%);--orb1:rgba(16,185,129,.18);--orb2:rgba(253,224,71,.22);--accent:#059669}
+
+/* Remove dark grid lines, add soft sunlit watercolor ambient orbs */
+.stage[data-theme^="light-"]::before{
+  opacity:1;background-size:auto;mask-image:none;-webkit-mask-image:none;
+  background:
+    radial-gradient(380px 380px at 88% 12%,var(--orb1),transparent 70%),
+    radial-gradient(420px 420px at 10% 72%,var(--orb2),transparent 72%);
+}
+/* Remove top HUD bar & progress segments completely */
+.stage[data-theme^="light-"] .hud{display:none!important}
+/* Soften background glow for daylight readability */
+.stage[data-theme^="light-"] .glow.red{background:radial-gradient(closest-side,rgba(229,72,77,.14),transparent 70%)}
+.stage[data-theme^="light-"] .glow.green{background:radial-gradient(closest-side,rgba(14,159,110,.14),transparent 70%)}
+.stage[data-theme^="light-"] .glow.amber{background:radial-gradient(closest-side,rgba(217,119,6,.15),transparent 70%)}
+
+/* Editorial header floated cleanly in upper space */
+.stage[data-theme^="light-"] .head{top:74px;left:36px;right:36px}
+.stage[data-theme^="light-"] .badge{border:0;height:28px;padding:0 12px;font-size:12px;letter-spacing:.12em;box-shadow:0 4px 14px rgba(20,26,36,.06)}
+.stage[data-theme^="light-"] .badge.tone-red{background:rgba(229,72,77,.12);color:#c92a2a}
+.stage[data-theme^="light-"] .badge.tone-green{background:rgba(14,159,110,.12);color:#087f5b}
+.stage[data-theme^="light-"] .badge.tone-amber{background:rgba(255,209,102,.32);color:#92400e}
+.stage[data-theme^="light-"] .title{margin-top:14px;font-size:40px;font-weight:900;color:#141a24;letter-spacing:-.03em}
+
+/* Open borderless canvas: zero wireframe card outlines */
+.stage[data-theme^="light-"] .scene{top:222px;left:36px;right:36px;height:466px}
+.stage[data-theme^="light-"] .card{border:0;background:transparent;padding:6px 0;box-shadow:none}
+.stage[data-theme^="light-"] .hrow,
+.stage[data-theme^="light-"] .tier,
+.stage[data-theme^="light-"] .lay,
+.stage[data-theme^="light-"] .met,
+.stage[data-theme^="light-"] .path,
+.stage[data-theme^="light-"] .qcard{
+  border:0;border-radius:26px;background:rgba(255,255,255,.88);
+  box-shadow:0 14px 36px rgba(20,26,36,.075),0 2px 6px rgba(20,26,36,.03);
+}
+.stage[data-theme^="light-"] .hrow.bad,
+.stage[data-theme^="light-"] .lay.bad,
+.stage[data-theme^="light-"] .path.bad{
+  background:rgba(255,241,242,.95);box-shadow:0 14px 34px rgba(229,72,77,.16);
+}
+.stage[data-theme^="light-"] .path.idle.good{
+  background:rgba(236,253,245,.96);box-shadow:0 14px 34px rgba(14,159,110,.16);
+}
+.stage[data-theme^="light-"] .ctr{border-top:0;padding-top:14px}
+.stage[data-theme^="light-"] .ctr .v.bad{text-shadow:none;color:#d63344}
+.stage[data-theme^="light-"] .hl{text-shadow:none;color:#c92a2a}
+.stage[data-theme^="light-"] .met .sb{color:#475569}
+.stage[data-theme^="light-"] .pill{border:0;background:rgba(14,159,110,.12);color:#087f5b}
+.stage[data-theme^="light-"] .pill.bad{background:rgba(229,72,77,.12);color:#c92a2a}
+.stage[data-theme^="light-"] .pill.idle{background:rgba(20,26,36,.06);color:#5f6b7a}
+
+/* Replace cubical grid nodes with soft organic rounded bubbles */
+.stage[data-theme^="light-"] .grid{gap:10px}
+.stage[data-theme^="light-"] .node{
+  border:0;border-radius:999px;height:66px;background:rgba(255,255,255,.92);color:#087f5b;
+  box-shadow:0 10px 24px rgba(14,159,110,.14);
+}
+.stage[data-theme^="light-"] .node::before{box-shadow:none}
+.stage[data-theme^="light-"] .node.bad{background:rgba(255,241,242,.96);color:#c92a2a;box-shadow:0 10px 24px rgba(229,72,77,.18)}
+.stage[data-theme^="light-"] .ts{border:0;border-radius:999px;background:rgba(255,209,102,.3);color:#92400e}
+
+/* Soft curved connectors & CTA */
+.stage[data-theme^="light-"] .conn,.stage[data-theme^="light-"] .sconn{width:3px;border-radius:3px;box-shadow:none}
+.stage[data-theme^="light-"] .note{border-left:4px solid var(--green);background:rgba(236,253,245,.9);border-radius:14px}
+.stage[data-theme^="light-"] .qcard{background:rgba(255,255,255,.94);box-shadow:0 20px 44px rgba(217,119,6,.12)}
+.stage[data-theme^="light-"] .qi{border:0;background:rgba(255,209,102,.35);color:#92400e}
+.stage[data-theme^="light-"] .cta{border-radius:999px;background:var(--accent);color:#fff;box-shadow:0 12px 32px rgba(20,26,36,.18)}
+
+/* Clean floating dark-ink kinetic captions (zero black shadow / zero pill) */
+.stage[data-theme^="light-"] .subs .s{text-shadow:none;font-weight:800;font-size:24px}
+.stage[data-theme^="light-"] .subs .s .w{color:rgba(20,26,36,.42)}
+.stage[data-theme^="light-"] .subs .s .w.on{color:#141a24}

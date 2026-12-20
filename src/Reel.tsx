@@ -73,10 +73,13 @@ export const Reel: React.FC<ReelProps> = ({ deck, voice = null }) => {
   const glow = glowOpacities(plan.glow, t);
   const blink = 1 - 0.7 * (1 - Math.cos((2 * Math.PI * t) / 1.6)) / 2;
 
+  const theme = (deck as Deck & { theme?: string }).theme || 'dark';
+  const fillBg = theme === 'light-cream' ? '#fdfbf7' : theme === 'light-sky' ? '#f7fbff' : theme === 'light-mint' ? '#f4fcf8' : '#0b0c0e';
+
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0b0c0e' }}>
+    <AbsoluteFill style={{ backgroundColor: fillBg }}>
       <style>{VIDEO_CSS}</style>
-      <div className="stage vid" style={{ transform: 'scale(2)', ['--blink' as string]: blink.toFixed(3) }}>
+      <div className="stage vid" data-theme={theme} style={{ transform: 'scale(2)', ['--blink' as string]: blink.toFixed(3) }}>
         {(['red', 'green', 'amber'] as const).map((k) => (
           <div key={k} className={`glow ${k}`} style={{ opacity: glow[k] }} />
         ))}
