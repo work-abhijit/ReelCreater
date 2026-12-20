@@ -38,8 +38,8 @@ on:
       publish_youtube:
         description: "Upload to YouTube Shorts"
         type: choice
-        options: [skip, private, unlisted, public]
-        default: skip
+        options: [public, unlisted, private, skip]
+        default: public
       publish_instagram:
         description: "Publish to Instagram Reels"
         type: boolean
