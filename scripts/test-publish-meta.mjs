@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// YouTube metadata must never contain '<' or '>' (the API answers 400 invalidDescription), and the description must
+// fit YouTube's 5000-byte limit. Checked on the kinds of text the LLM writes.
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { loadMeta, truncateBytes, ytSafe } from './publish-state.mjs';
+
+let n = 0;
+const ok = (name, fn) => { fn(); n++; console.log(`  ✓ ${name}`); };
+
+ok('arrows, comparisons and HTML become safe, readable text', () => {
+  assert.equal(ytSafe('DNS fail -> cache miss --> DB down'), 'DNS fail → cache miss → DB down');
+  assert.equal(ytSafe('<5% traffic, >99% errors'), 'under 5% traffic, over 99% errors');
+  assert.equal(ytSafe('a <= b, c >= d, x => y, p <-> q, back <- here'), 'a ≤ b, c ≥ d, x ⇒ y, p ↔ q, back ← here');
+  assert.equal(ytSafe('<b>Fix</b> kya hai?<br/>'), 'Fix kya hai?');
+  assert.equal(ytSafe('List<String> & Map<K,V>'), 'List‹String› & Map‹K,V›');
+  assert.equal(ytSafe('Kya hua? 😳 UPI down'), 'Kya hua? 😳 UPI down', 'clean text is untouched');
+});
+
+ok('descriptions are cut by UTF-8 bytes, not characters', () => {
+  const hindi = 'सिस्टम डाउन '.repeat(400); // ~4,800 chars but ~13,000 bytes
+  const cut = truncateBytes(hindi, 4900);
+  assert.ok(Buffer.byteLength(cut, 'utf8') <= 4900);
+  assert.ok(cut.endsWith('…'));
+  assert.equal(truncateBytes('short', 4900), 'short');
+});
+
+ok('loadMeta output has no angle brackets anywhere YouTube reads', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'reel-meta-'));
+  const metaPath = path.join(dir, 'x.meta.json');
+  writeFileSync(metaPath, JSON.stringify({ youtube: {
+    title: 'Azure down -> IndiGo flights grounded <2h',
+    description: `Config push -> storage fail -> <b>229 flights</b> cancelled. >12% capacity.\n${'डाउन '.repeat(2000)}`,
+    tags: ['cache->db', '<script>', 'outage'],
+  } }));
+  const deck = { id: 'zz-test', beats: { hook: { title: 'h', duration: 6 }, impact: { headline: 'i' }, fix: { note: 'f' }, close: { question: 'q', cta: 'c' } } };
+  const { youtube } = loadMeta(deck, { metaPath, briefPath: path.join(dir, 'none.md') });
+  for (const s of [youtube.title, youtube.description, ...youtube.tags]) assert.ok(!/[<>]/.test(s), `unsafe: ${s.slice(0, 60)}`);
+  assert.ok(Buffer.byteLength(youtube.description, 'utf8') <= 5000);
+  assert.ok(youtube.title.length <= 100);
+  assert.match(youtube.title, /IndiGo flights grounded under 2h/);
+});
+
+console.log(`\n${n} publish-metadata checks passed`);

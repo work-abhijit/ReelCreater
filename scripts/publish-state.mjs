@@ -105,15 +105,15 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
     ? [...new Set((readFileSync(briefFile, 'utf8').match(/https?:\/\/[^\s)>"']+/g) || []).slice(0, 5))]
     : [];
 
-  const rawYtTitle = (meta.youtube?.title || `${b.hook.title} | System Design`).trim();
+  const rawYtTitle = ytSafe(meta.youtube?.title || `${b.hook.title} | System Design`).trim();
   const ytTitle = ensureShortsTag(rawYtTitle, 100);
   const ytDescParts = [
     meta.youtube?.description || `${b.impact.headline}\n\nFix: ${b.fix.note}\n\n${b.close.question}`,
     sourceUrls.length ? `\nSources:\n${sourceUrls.map((u) => `- ${u}`).join('\n')}` : '',
     '\n#Shorts #SystemDesign #SRE #DevOps',
   ].filter(Boolean);
-  const ytDescription = ytDescParts.join('\n').slice(0, 5000);
-  const ytTags = dedupeTags([...(meta.youtube?.tags || []), 'Shorts', 'system design', 'outage', 'SRE', 'DevOps', 'backend', 'software engineering']);
+  const ytDescription = truncateBytes(ytSafe(ytDescParts.join('\n')), 4900);
+  const ytTags = dedupeTags([...(meta.youtube?.tags || []).map(ytSafe), 'Shorts', 'system design', 'outage', 'SRE', 'DevOps', 'backend', 'software engineering']);
 
   const igTags = dedupeHashtags(meta.instagram?.hashtags?.length ? meta.instagram.hashtags : DEFAULT_HASHTAGS).slice(0, 10);
   const igBody = meta.instagram?.caption || [
@@ -142,6 +142,25 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
       thumbOffsetMs,
     },
   };
+}
+
+/** YouTube rejects a title, description or tag containing '<' or '>' (400 invalidDescription / invalidTitle).
+ *  LLM metadata often has them: arrows (->), comparisons (<5%, >99%), stray HTML. Rewrite them readably. */
+export function ytSafe(text) {
+  return String(text ?? '')
+    .replace(/<-+>/g, '↔').replace(/-+>/g, '→').replace(/<-+/g, '←').replace(/=>/g, '⇒')
+    .replace(/<=/g, '≤').replace(/>=/g, '≥')
+    .replace(/<\s*(?=[\d₹$])/g, 'under ').replace(/>\s*(?=[\d₹$])/g, 'over ')
+    .replace(/<\/?(?:b|i|u|s|br|p|a|em|strong|span|div|small|mark|code|h[1-6]|ul|ol|li|hr|img|script|style)\b[^<>]*>/gi, '') // HTML tags like <b>, <br/>
+    .replace(/</g, '‹').replace(/>/g, '›');
+}
+
+/** Cut to at most maxBytes of UTF-8 (YouTube's 5000 description limit counts bytes; Devanagari is 3 bytes a letter). */
+export function truncateBytes(text, maxBytes) {
+  if (Buffer.byteLength(text, 'utf8') <= maxBytes) return text;
+  let out = '';
+  for (const ch of text) { if (Buffer.byteLength(out + ch, 'utf8') > maxBytes - 3) break; out += ch; }
+  return `${out.trimEnd()}…`;
 }
 
 function ensureShortsTag(title, maxLen) {
