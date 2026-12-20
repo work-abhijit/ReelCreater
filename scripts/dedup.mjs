@@ -34,7 +34,7 @@ const ALIAS = Object.entries(BRANDS).flatMap(([brand, names]) => names.map((n) =
 
 // words that say nothing about *which* incident it was
 const GENERIC = new Set(`outage outages down crash crashed crashes fail failed failure failures error errors issue issues
-problem problems global worldwide system systems service services server servers app apps online offline hour hours
+problem problems database databases data global worldwide system systems service services server servers app apps online offline hour hours
 day days today yesterday kyun kya hua kaise kaisa why what how broke break broken breaks went goes users user million
 lakh crore people hit hits massive huge major big new latest live breaking update shorts real system design the and
 for with from into over after this that was were has have had are not but all its it's our your their one two three
@@ -56,7 +56,7 @@ export function termsOf(text) {
   const brandWords = new Set(ALIAS.flatMap(([a]) => a.split(' ')));
   return new Set(norm(text).trim().split(' ')
     .filter((w) => w.length >= 3 && !GENERIC.has(w) && !brandWords.has(w) && !/^\d+$/.test(w))
-    .map((w) => (w.length > 4 && w.endsWith('s') ? w.slice(0, -1) : w)));
+    .map((w) => (w.length > 4 && /[^ius]s$/.test(w) ? w.slice(0, -1) : w))); // routes→route, but redis/status/class stay
 }
 
 /** The text that identifies a deck: slug, hook title, impact headline and its published titles. */
