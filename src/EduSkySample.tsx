@@ -1,4 +1,5 @@
-// Reusable Crisp Sky-White isometric educational explainer scenes (5 distinct non-tech-friendly concepts).
+// Dynamic beat-by-beat Crisp Sky-White educational explainer scenes (5 videos × 5 voice-synced visual beats each).
+// Every spoken sentence swaps the hero icon, illustration, motion, and caption smoothly (~every 5–6 s).
 // Lives ONLY on feat/light-educational-theme — main / live production is completely untouched.
 import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
@@ -18,377 +19,528 @@ export type EduSkyProps = {
   durationSec?: number;
 };
 
-const SceneCanvas: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+type Beat = {
+  at: number; // 0..1 fraction of total video duration
+  tag: string;
+  accent: string;
+  headlineTop: React.ReactNode;
+  headlineBottom: React.ReactNode;
+  caption: string;
+  hi?: string;
+  visual: (local: number, fps: number, beatLen: number) => React.ReactNode;
+};
+
+/* ---------- Shared Dynamic Stage ---------- */
+const Stage: React.FC<{ beats: Beat[] }> = ({ beats }) => {
   const frame = useCurrentFrame();
-  const ox = Math.sin(frame / 72) * 18;
-  const oy = Math.cos(frame / 62) * 14;
+  const { fps, durationInFrames } = useVideoConfig();
+  const t = frame / durationInFrames;
+
+  let bi = 0;
+  for (let i = 0; i < beats.length; i++) {
+    if (t >= beats[i].at) bi = i;
+  }
+  const beat = beats[bi];
+  const beatStart = Math.round(beat.at * durationInFrames);
+  const nextStart = bi < beats.length - 1 ? Math.round(beats[bi + 1].at * durationInFrames) : durationInFrames;
+  const local = Math.max(0, frame - beatStart);
+  const beatLen = Math.max(1, nextStart - beatStart);
+
+  // Dynamic spring pop on every beat switch
+  const pop = spring({ frame: local, fps, config: { damping: 13, stiffness: 140 } });
+  const fadeOut = interpolate(local, [beatLen - 10, beatLen], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const ox = Math.sin(frame / 65) * 20;
+  const oy = Math.cos(frame / 58) * 16;
+
+  // Caption highlight
+  const capParts = beat.hi ? beat.caption.split(beat.hi) : [beat.caption];
+
   return (
     <AbsoluteFill style={{ background: 'linear-gradient(168deg, #F8FBFF 0%, #EEF4FF 48%, #F4F9FF 100%)', fontFamily: FONT, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', width: 680, height: 680, borderRadius: '50%', background: 'radial-gradient(circle, rgba(96,165,250,0.22) 0%, transparent 68%)', top: -80 + oy, right: -180 + ox, filter: 'blur(20px)' }} />
-      <div style={{ position: 'absolute', width: 560, height: 560, borderRadius: '50%', background: 'radial-gradient(circle, rgba(251,191,36,0.18) 0%, transparent 70%)', top: 580 - oy, left: -170 - ox, filter: 'blur(22px)' }} />
-      <div style={{ position: 'absolute', width: 520, height: 520, borderRadius: '50%', background: 'radial-gradient(circle, rgba(147,197,253,0.22) 0%, transparent 70%)', bottom: 240 + oy, right: -100 - ox, filter: 'blur(22px)' }} />
-      {children}
+      {/* Ambient shifting daylight watercolor orbs */}
+      <div style={{ position: 'absolute', width: 700, height: 700, borderRadius: '50%', background: `radial-gradient(circle, ${beat.accent}24 0%, transparent 68%)`, top: -90 + oy, right: -190 + ox, filter: 'blur(26px)' }} />
+      <div style={{ position: 'absolute', width: 580, height: 580, borderRadius: '50%', background: 'radial-gradient(circle, rgba(251,191,36,0.18) 0%, transparent 70%)', top: 610 - oy, left: -180 - ox, filter: 'blur(26px)' }} />
+      <div style={{ position: 'absolute', width: 540, height: 540, borderRadius: '50%', background: 'radial-gradient(circle, rgba(96,165,250,0.22) 0%, transparent 70%)', bottom: 210 + oy, right: -120 - ox, filter: 'blur(24px)' }} />
+
+      {/* Centered editorial headline (swaps dynamically with each beat — NO top HUD bar!) */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 230,
+          left: 64,
+          right: 64,
+          textAlign: 'center',
+          opacity: pop * fadeOut,
+          transform: `translateY(${(1 - pop) * 34}px)`,
+        }}
+      >
+        <div style={{ fontSize: 68, fontWeight: 900, lineHeight: 1.14, letterSpacing: '-0.03em', color: INK }}>
+          {beat.headlineTop}
+          <br />
+          {beat.headlineBottom}
+        </div>
+      </div>
+
+      {/* Hero icon / animated visual stage */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          opacity: pop * fadeOut,
+          transform: `scale(${0.86 + 0.14 * pop}) translateY(${(1 - pop) * 24}px)`,
+        }}
+      >
+        {beat.visual(local, fps, beatLen)}
+      </div>
+
+      {/* Clean floating bottom kinetic caption */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 72,
+          right: 72,
+          bottom: 295,
+          textAlign: 'center',
+          opacity: pop * fadeOut,
+          transform: `translateY(${(1 - pop) * 18}px)`,
+        }}
+      >
+        <div style={{ fontSize: 52, fontWeight: 900, lineHeight: 1.24, letterSpacing: '-0.025em', color: INK }}>
+          {beat.hi && capParts.length > 1 ? (
+            <>
+              {capParts[0]}
+              <span style={{ color: beat.accent }}>{beat.hi}</span>
+              {capParts.slice(1).join(beat.hi)}
+            </>
+          ) : (
+            beat.caption
+          )}
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };
 
-const Headline: React.FC<{ top: React.ReactNode; bottom: React.ReactNode }> = ({ top, bottom }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const s = spring({ frame, fps, config: { damping: 16, stiffness: 120 } });
+/* ---------- Reusable Crisp Hero Icon Disc ---------- */
+const HeroDisc: React.FC<{
+  cx?: number;
+  cy?: number;
+  r?: number;
+  emoji: string;
+  bg?: string;
+  ring?: string;
+  label?: string;
+  sub?: string;
+  local: number;
+  fps: number;
+  pulse?: boolean;
+}> = ({ cx = 540, cy = 960, r = 175, emoji, bg = '#FFFFFF', ring = BLUE, label, sub, local, fps, pulse = false }) => {
+  const s = spring({ frame: local, fps, config: { damping: 11, stiffness: 130 } });
+  const float = Math.sin(local / 16) * 8;
+  const rip = (local * 3.2) % 95;
   return (
-    <div style={{ position: 'absolute', top: 225, left: 60, right: 60, textAlign: 'center', opacity: s, transform: `translateY(${(1 - s) * 30}px)` }}>
-      <div style={{ fontSize: 72, fontWeight: 900, lineHeight: 1.13, letterSpacing: '-0.03em', color: INK }}>
-        {top}<br />{bottom}
-      </div>
-    </div>
+    <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>
+      <defs>
+        <filter id="hdrop" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="22" stdDeviation="20" floodColor="#1E3A8A" floodOpacity="0.16" />
+        </filter>
+      </defs>
+      {pulse && (
+        <circle cx={cx} cy={cy + float} r={r + rip} fill="none" stroke={ring} strokeWidth="7" opacity={Math.max(0, 1 - rip / 95) * 0.55} />
+      )}
+      <g transform={`translate(${cx}, ${cy + float}) scale(${0.65 + 0.35 * s})`} filter="url(#hdrop)">
+        <circle r={r} fill={bg} stroke={ring} strokeWidth="10" />
+        <text textAnchor="middle" y={r * 0.25} fontSize={r * 0.88}>{emoji}</text>
+      </g>
+      {label && (
+        <text x={cx} y={cy + r + 86 + float * 0.4} textAnchor="middle" fontSize="54" fontWeight="900" fill={INK} letterSpacing="-0.02em">
+          {label}
+        </text>
+      )}
+      {sub && (
+        <text x={cx} y={cy + r + 142 + float * 0.4} textAnchor="middle" fontSize="34" fontWeight="700" fill={ring}>
+          {sub}
+        </text>
+      )}
+    </svg>
   );
 };
 
-const CaptionBar: React.FC<{ phrases: { text: string; hi?: string; at: number }[]; totalFrames: number }> = ({ phrases, totalFrames }) => {
-  const frame = useCurrentFrame();
-  const idx = Math.max(0, phrases.reduce((acc, p, i) => (frame >= p.at * totalFrames ? i : acc), 0));
-  const cur = phrases[idx];
-  const local = frame - cur.at * totalFrames;
-  const op = interpolate(local, [0, 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const parts = cur.hi ? cur.text.split(cur.hi) : [cur.text];
-  return (
-    <div style={{ position: 'absolute', left: 72, right: 72, bottom: 290, textAlign: 'center', opacity: op, transform: `translateY(${(1 - op) * 14}px)` }}>
-      <div style={{ fontSize: 50, fontWeight: 900, lineHeight: 1.24, letterSpacing: '-0.025em', color: INK }}>
-        {cur.hi && parts.length > 1 ? (
-          <>{parts[0]}<span style={{ color: BLUE }}>{cur.hi}</span>{parts.slice(1).join(cur.hi)}</>
-        ) : cur.text}
-      </div>
-    </div>
-  );
-};
-
-/* ---------------- SCENE 1: UPI Idempotency Key (Token #42) ---------------- */
-const UpiScene: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const t = frame / durationInFrames;
-  const coinIn = spring({ frame: frame - 18, fps, config: { damping: 13, stiffness: 115 } });
-  const shieldIn = spring({ frame: frame - 75, fps, config: { damping: 12, stiffness: 110 } });
-  const bounceIn = spring({ frame: frame - Math.round(durationInFrames * 0.45), fps, config: { damping: 12, stiffness: 120 } });
-  const fl = Math.sin(frame / 24) * 6;
-  const arcP = interpolate(t, [0.1, 0.38], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const pktT = ((frame - 30) % 75) / 75;
-
-  return (
-    <>
-      <Headline top={<>2 baar paise <span style={{ color: BLUE }}>kyun nahi</span></>} bottom="kat-te on UPI?" />
+/* ---------- SCENE 1: UPI Idempotency Key (5 voice-synced beats) ---------- */
+const upiBeats: Beat[] = [
+  {
+    at: 0.0,
+    tag: 'HOOK',
+    accent: CORAL,
+    headlineTop: <>Network weak tha…</>,
+    headlineBottom: <>tumne <span style={{ color: CORAL }}>Retry</span> daba diya</>,
+    caption: 'Phir bhi 2 baar paise kyun nahi kate?',
+    hi: '2 baar',
+    visual: (local, fps) => (
+      <HeroDisc emoji="📶" ring={CORAL} bg="#FFF1F2" label="PAYMENT PENDING…" sub="RETRY PRESSED ×2" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.22,
+    tag: 'ANALOGY',
+    accent: AMBER,
+    headlineTop: <>Socho ek <span style={{ color: AMBER }}>chai ki</span></>,
+    headlineBottom: <>dukaan hai</>,
+    caption: 'Tumhe mila ek Token #42',
+    hi: 'Token #42',
+    visual: (local, fps) => (
+      <HeroDisc emoji="☕" ring={AMBER} bg="#FFFBEB" label="TOKEN #42" sub="ONE ORDER = ONE TOKEN" local={local} fps={fps} />
+    ),
+  },
+  {
+    at: 0.44,
+    tag: 'RULE',
+    accent: BLUE,
+    headlineTop: <>Dobara wahi <span style={{ color: BLUE }}>token</span></>,
+    headlineBottom: <>dikhao toh?</>,
+    caption: 'Dukaandar 2 baar paise nahi lega',
+    hi: 'nahi lega',
+    visual: (local, fps) => (
       <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>
-        <defs>
-          <filter id="sd1" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="16" floodColor="#1E3A8A" floodOpacity="0.14" />
-          </filter>
-        </defs>
-        {/* Curved flow ribbon: Token #42 -> Idempotency Shield */}
-        <path d="M 330 890 Q 540 780 735 900" fill="none" stroke={SKY} strokeWidth="8" strokeLinecap="round" strokeDasharray="14 14" pathLength={1} style={{ strokeDashoffset: 1 - arcP }} />
-        {frame >= 30 && <circle cx={330 + (735 - 330) * pktT} cy={890 + Math.sin(pktT * Math.PI) * -60} r="11" fill={BLUE} />}
-
-        {/* Duplicate bounced payment arc */}
-        <path d="M 745 1045 Q 580 1210 380 1165" fill="none" stroke={CORAL} strokeWidth="7" strokeLinecap="round" strokeDasharray="10 12" opacity={bounceIn * 0.85} />
-
-        {/* Golden Token #42 Coin */}
-        <g transform={`translate(280, ${920 + fl}) scale(${0.65 + 0.35 * coinIn})`} opacity={coinIn} filter="url(#sd1)">
-          <circle r="118" fill="#FEF3C7" stroke={AMBER} strokeWidth="10" />
-          <circle r="92" fill="#FDE68A" />
-          <text textAnchor="middle" y="-8" fontSize="34" fontWeight="800" fill="#92400E">TOKEN</text>
-          <text textAnchor="middle" y="42" fontSize="58" fontWeight="900" fill="#78350F">#42</text>
+        <g transform={`translate(330, ${940 + Math.sin(local / 16) * 7})`}>
+          <circle r="126" fill="#FEF3C7" stroke={AMBER} strokeWidth="9" />
+          <text textAnchor="middle" y="-6" fontSize="34" fontWeight="800" fill="#92400E">TOKEN</text>
+          <text textAnchor="middle" y="48" fontSize="62" fontWeight="900" fill="#78350F">#42</text>
         </g>
-
-        {/* Emerald Idempotency Shield */}
-        <g transform={`translate(760, ${925 - fl}) scale(${0.65 + 0.35 * shieldIn})`} opacity={shieldIn} filter="url(#sd1)">
-          <path d="M 0 -132 L 106 -88 L 96 34 C 88 94 46 132 0 156 C -46 132 -88 94 -96 34 L -106 -88 Z" fill="#ECFDF5" stroke={GREEN} strokeWidth="10" strokeLinejoin="round" />
-          <circle r="52" fill={GREEN} />
-          <path d="M -22 2 L -6 18 L 26 -16" fill="none" stroke="#FFFFFF" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-          <text textAnchor="middle" y="210" fontSize="30" fontWeight="900" fill={INK}>IDEMPOTENCY KEY</text>
+        <text x="540" y="965" textAnchor="middle" fontSize="68" fontWeight="900" fill={CORAL}>→</text>
+        <g transform={`translate(755, ${940 - Math.sin(local / 16) * 7})`}>
+          <circle r="126" fill="#FFFFFF" stroke={BLUE} strokeWidth="9" />
+          <text textAnchor="middle" y="34" fontSize="96">🧾</text>
         </g>
-
-        {/* Bounced badge */}
-        <g transform={`translate(390, ${1220 + fl * 0.4}) scale(${0.7 + 0.3 * bounceIn})`} opacity={bounceIn} filter="url(#sd1)">
-          <rect x="-150" y="-42" width="300" height="84" rx="42" fill="#FFF1F2" stroke={CORAL} strokeWidth="5" />
-          <text textAnchor="middle" y="12" fontSize="32" fontWeight="900" fill={CORAL}>ALREADY PAID ✓</text>
-        </g>
+        <text x="540" y="1175" textAnchor="middle" fontSize="48" fontWeight="900" fill={INK}>SAME BILL RETURNED</text>
+        <text x="540" y="1232" textAnchor="middle" fontSize="34" fontWeight="800" fill={CORAL}>NO SECOND CHARGE</text>
       </svg>
-      <CaptionBar totalFrames={durationInFrames} phrases={[
-        { text: 'Retry dabaya — phir bhi safe?', hi: 'safe?', at: 0.0 },
-        { text: 'Chai counter pe Token #42', hi: 'Token #42', at: 0.24 },
-        { text: '2nd request wapas bounce!', hi: 'bounce!', at: 0.50 },
-        { text: 'Idempotency Key: Double charge ZERO', hi: 'ZERO', at: 0.75 },
-      ]} />
-    </>
-  );
-};
+    ),
+  },
+  {
+    at: 0.66,
+    tag: 'REVEAL',
+    accent: GREEN,
+    headlineTop: <>UPI bilkul yahi</>,
+    headlineBottom: <>karta hai</>,
+    caption: 'Ise kehte hain IDEMPOTENCY KEY',
+    hi: 'IDEMPOTENCY KEY',
+    visual: (local, fps) => (
+      <HeroDisc emoji="🛡️" ring={GREEN} bg="#ECFDF5" label="IDEMPOTENCY KEY" sub="UNIQUE PAYMENT ID LOCK" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.84,
+    tag: 'RESULT',
+    accent: GREEN,
+    headlineTop: <>Double charge</>,
+    headlineBottom: <><span style={{ color: GREEN }}>ZERO ✓</span></>,
+    caption: 'Safe retries, every single time',
+    hi: 'Safe retries',
+    visual: (local, fps) => (
+      <HeroDisc emoji="✅" ring={GREEN} bg="#ECFDF5" label="₹0 EXTRA" sub="ALREADY PAID ✓" local={local} fps={fps} pulse />
+    ),
+  },
+];
 
-/* ---------------- SCENE 2: Live Rider Map (SSE / WebSockets) ---------------- */
-const MapScene: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const t = frame / durationInFrames;
-  const roadIn = interpolate(t, [0, 0.22], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const pinIn = spring({ frame: frame - 35, fps, config: { damping: 12, stiffness: 115 } });
-  const rideP = interpolate(t, [0.12, 0.92], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  // Smooth S-curve coordinates
-  const sx = 210 + rideP * 640;
-  const sy = 1040 + Math.sin(rideP * Math.PI * 2) * -130;
+/* ---------- SCENE 2: Live Rider Map (5 voice-synced beats) ---------- */
+const mapBeats: Beat[] = [
+  {
+    at: 0.0,
+    tag: 'HOOK',
+    accent: BLUE,
+    headlineTop: <>Zomato &amp; Swiggy pe</>,
+    headlineBottom: <><span style={{ color: BLUE }}>live rider</span> map</>,
+    caption: 'Har second exact turn dikhta hai',
+    hi: 'exact turn',
+    visual: (local, fps) => (
+      <HeroDisc emoji="🛵" ring={BLUE} bg="#EFF6FF" label="LIVE LOCATION" sub="SMOOTH GPS TRACKING" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.22,
+    tag: 'QUESTION',
+    accent: AMBER,
+    headlineTop: <>Phone ko yeh</>,
+    headlineBottom: <><span style={{ color: AMBER }}>kaise</span> pata chalta hai?</>,
+    caption: 'Behind the live map magic',
+    hi: 'kaise',
+    visual: (local, fps) => (
+      <HeroDisc emoji="📱" ring={AMBER} bg="#FFFBEB" label="WHERE IS MY ORDER?" sub="REAL-TIME UPDATES" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.40,
+    tag: 'BAD',
+    accent: CORAL,
+    headlineTop: <>Bar-bar server se</>,
+    headlineBottom: <><span style={{ color: CORAL }}>poochhna</span> galat hai</>,
+    caption: 'Isse app &amp; server crash!',
+    hi: 'crash!',
+    visual: (local, fps) => (
+      <HeroDisc emoji="💥" ring={CORAL} bg="#FFF1F2" label="POLLING = OVERLOAD" sub="94% EMPTY REQUESTS" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.62,
+    tag: 'FIX',
+    accent: GREEN,
+    headlineTop: <>Ek <span style={{ color: GREEN }}>open line</span></>,
+    headlineBottom: <>khol do!</>,
+    caption: 'Rider hila → update seedha push',
+    hi: 'seedha push',
+    visual: (local) => {
+      const p = (local % 75) / 75;
+      const sx = 230 + p * 610;
+      const sy = 965 + Math.sin(p * Math.PI * 2) * -105;
+      return (
+        <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>
+          <path d="M 210 965 C 380 760, 560 1160, 860 965" fill="none" stroke="#CBD5E1" strokeWidth="42" strokeLinecap="round" />
+          <path d="M 210 965 C 380 760, 560 1160, 860 965" fill="none" stroke={GREEN} strokeWidth="7" strokeDasharray="16 18" strokeLinecap="round" />
+          <circle cx={sx} cy={sy} r="46" fill={BLUE} stroke="#FFF" strokeWidth="7" />
+          <text x={sx} y={sy + 16} textAnchor="middle" fontSize="44">🛵</text>
+          <text x="865" y="990" textAnchor="middle" fontSize="92">📍</text>
+          <text x="540" y="1210" textAnchor="middle" fontSize="44" fontWeight="900" fill={GREEN}>ONE-WAY LIVE PUSH</text>
+        </svg>
+      );
+    },
+  },
+  {
+    at: 0.82,
+    tag: 'REVEAL',
+    accent: BLUE,
+    headlineTop: <>Tech mein kehte hain</>,
+    headlineBottom: <><span style={{ color: BLUE }}>SSE / WebSocket</span></>,
+    caption: 'Smooth map, low battery ✓',
+    hi: 'low battery',
+    visual: (local, fps) => (
+      <HeroDisc emoji="⚡" ring={BLUE} bg="#EFF6FF" label="SSE / WEBSOCKET" sub="ZERO EMPTY POLLS" local={local} fps={fps} pulse />
+    ),
+  },
+];
 
-  return (
-    <>
-      <Headline top={<>Live rider map <span style={{ color: BLUE }}>kaise</span></>} bottom="chalta hai?" />
+/* ---------- SCENE 3: Virtual Queue & TTL Lock (5 voice-synced beats) ---------- */
+const queueBeats: Beat[] = [
+  {
+    at: 0.0,
+    tag: 'HOOK',
+    accent: CORAL,
+    headlineTop: <>Sirf <span style={{ color: CORAL }}>500 tickets</span>,</>,
+    headlineBottom: <>2 lakh log ek saath!</>,
+    caption: 'Tatkal aur concert rush',
+    hi: '2 lakh',
+    visual: (local, fps) => (
+      <HeroDisc emoji="🎟️" ring={CORAL} bg="#FFF1F2" label="500 SEATS ONLY" sub="200,000 CLICKING NOW" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.24,
+    tag: 'QUESTION',
+    accent: AMBER,
+    headlineTop: <>1 seat 2 logon ko</>,
+    headlineBottom: <><span style={{ color: AMBER }}>kyun nahi</span> milti?</>,
+    caption: 'Double-sell kaise rokte hain?',
+    hi: 'Double-sell',
+    visual: (local, fps) => (
+      <HeroDisc emoji="💺" ring={AMBER} bg="#FFFBEB" label="SEAT A12" sub="ONE WINNER ONLY" local={local} fps={fps} />
+    ),
+  },
+  {
+    at: 0.44,
+    tag: 'STEP 1',
+    accent: BLUE,
+    headlineTop: <>Pehle sabko</>,
+    headlineBottom: <><span style={{ color: BLUE }}>waiting line</span> mein</>,
+    caption: 'Traffic smooth ho jaata hai',
+    hi: 'waiting line',
+    visual: (local) => (
       <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>
-        <defs>
-          <filter id="sd2" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="16" stdDeviation="14" floodColor="#1E3A8A" floodOpacity="0.14" />
-          </filter>
-        </defs>
-        {/* S-curve winding ribbon road */}
-        <path d="M 190 1040 C 380 780, 560 1290, 860 1040" fill="none" stroke="#CBD5E1" strokeWidth="52" strokeLinecap="round" pathLength={1} style={{ strokeDashoffset: 1 - roadIn }} />
-        <path d="M 190 1040 C 380 780, 560 1290, 860 1040" fill="none" stroke="#FFFFFF" strokeWidth="6" strokeDasharray="18 22" strokeLinecap="round" pathLength={1} style={{ strokeDashoffset: 1 - roadIn }} />
-
-        {/* Live pushed green GPS trail dots */}
-        {[0, 0.14, 0.28, 0.42, 0.56, 0.70, 0.84].map((p, i) => {
-          const on = rideP >= p;
-          const dx = 210 + p * 640;
-          const dy = 1040 + Math.sin(p * Math.PI * 2) * -130;
-          return <circle key={i} cx={dx} cy={dy} r={on ? 12 : 0} fill={GREEN} opacity={on ? 0.65 : 0} />;
-        })}
-
-        {/* Pulsing radar ripples around moving scooter */}
-        <circle cx={sx} cy={sy} r={44 + ((frame * 2.2) % 60)} fill="none" stroke={BLUE} strokeWidth="5" opacity={Math.max(0, 1 - ((frame * 2.2) % 60) / 60) * 0.55} />
-
-        {/* Moving delivery scooter bubble */}
-        <g transform={`translate(${sx}, ${sy - 14})`} filter="url(#sd2)">
-          <circle r="56" fill={BLUE} stroke="#FFFFFF" strokeWidth="8" />
-          <text textAnchor="middle" y="18" fontSize="50">🛵</text>
-        </g>
-
-        {/* Home Destination Pin */}
-        <g transform={`translate(865, 975) scale(${0.6 + 0.4 * pinIn})`} opacity={pinIn} filter="url(#sd2)">
-          <path d="M 0 -92 C -46 -92 -76 -58 -76 -16 C -76 34 0 92 0 92 C 0 92 76 34 76 -16 C 76 -58 46 -92 0 -92 Z" fill={CORAL} stroke="#FFFFFF" strokeWidth="8" />
-          <circle cy="-22" r="26" fill="#FFFFFF" />
-        </g>
-
-        {/* Clean badge floats */}
-        <g transform="translate(540, 1300)">
-          <rect x="-250" y="-42" width="500" height="84" rx="42" fill="#FFFFFF" opacity="0.95" filter="url(#sd2)" />
-          <text textAnchor="middle" y="12" fontSize="34" fontWeight="900" fill={GREEN}>OPEN STREAM: SSE / WEBSOCKET</text>
-        </g>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <g key={i} transform={`translate(${220 + i * 160}, ${950 + Math.sin(local / 14 + i) * 10})`}>
+            <circle r="56" fill={i === 4 ? BLUE : '#E2E8F0'} stroke="#FFF" strokeWidth="6" />
+            <text textAnchor="middle" y="18" fontSize="50">🧍</text>
+          </g>
+        ))}
+        <text x="540" y="1140" textAnchor="middle" fontSize="48" fontWeight="900" fill={INK}>VIRTUAL QUEUE</text>
+        <text x="540" y="1196" textAnchor="middle" fontSize="34" fontWeight="700" fill={BLUE}>FIRST COME, FIRST SERVED</text>
       </svg>
-      <CaptionBar totalFrames={durationInFrames} phrases={[
-        { text: 'Rider har second move karta hai', hi: 'har second', at: 0.0 },
-        { text: 'Bar-bar poochhna = app crash', hi: 'app crash', at: 0.25 },
-        { text: 'Ek open line — seedha live push', hi: 'live push', at: 0.52 },
-        { text: 'SSE ya WebSocket ✓', hi: 'WebSocket ✓', at: 0.78 },
-      ]} />
-    </>
-  );
-};
+    ),
+  },
+  {
+    at: 0.64,
+    tag: 'STEP 2',
+    accent: AMBER,
+    headlineTop: <>Seat pe <span style={{ color: AMBER }}>5 minute</span></>,
+    headlineBottom: <>ka timer lock</>,
+    caption: 'Payment nahi → seat agle ko',
+    hi: 'timer lock',
+    visual: (local, fps) => {
+      const sec = Math.max(240, 300 - Math.floor(local / 4));
+      const m = Math.floor(sec / 60);
+      const s = String(sec % 60).padStart(2, '0');
+      return <HeroDisc emoji="⏳" ring={AMBER} bg="#FFFBEB" label={`${m}:${s}`} sub="REDIS TTL LOCK" local={local} fps={fps} pulse />;
+    },
+  },
+  {
+    at: 0.82,
+    tag: 'REVEAL',
+    accent: GREEN,
+    headlineTop: <>Virtual Queue +</>,
+    headlineBottom: <><span style={{ color: GREEN }}>TTL Lock ✓</span></>,
+    caption: 'Oversold tickets: ZERO',
+    hi: 'ZERO',
+    visual: (local, fps) => (
+      <HeroDisc emoji="🔒" ring={GREEN} bg="#ECFDF5" label="0 DOUBLE-SOLD" sub="DATABASE SAFE ✓" local={local} fps={fps} pulse />
+    ),
+  },
+];
 
-/* ---------------- SCENE 3: Virtual Queue + 5:00 TTL Seat Lock ---------------- */
-const QueueScene: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const t = frame / durationInFrames;
-  const seatIn = spring({ frame: frame - 35, fps, config: { damping: 12, stiffness: 115 } });
-  const badgeIn = spring({ frame: frame - Math.round(durationInFrames * 0.62), fps, config: { damping: 12, stiffness: 120 } });
-  const secLeft = Math.max(0, Math.round(interpolate(t, [0.22, 0.85], [300, 180], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })));
-  const mm = String(Math.floor(secLeft / 60)).padStart(1, '0');
-  const ss = String(secLeft % 60).padStart(2, '0');
+/* ---------- SCENE 4: 4K Video Without Buffering (5 voice-synced beats) ---------- */
+const cdnBeats: Beat[] = [
+  {
+    at: 0.0,
+    tag: 'ORIGIN',
+    accent: MUTED,
+    headlineTop: <>YouTube ka main server</>,
+    headlineBottom: <><span style={{ color: BLUE }}>America</span> mein hai</>,
+    caption: '14,000 km door… 200ms delay',
+    hi: '200ms',
+    visual: (local, fps) => (
+      <HeroDisc emoji="🏭" ring={MUTED} bg="#F8FAFC" label="USA ORIGIN SERVER" sub="200ms LATENCY" local={local} fps={fps} />
+    ),
+  },
+  {
+    at: 0.22,
+    tag: 'HOOK',
+    accent: BLUE,
+    headlineTop: <>Phir India mein <span style={{ color: BLUE }}>4K</span></>,
+    headlineBottom: <>bina buffer kaise?</>,
+    caption: '1 second mein play ho jaata hai!',
+    hi: '1 second',
+    visual: (local, fps) => (
+      <HeroDisc emoji="▶️" ring={BLUE} bg="#EFF6FF" label="4K INSTANT PLAY" sub="ZERO BUFFERING" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.48,
+    tag: 'STORE',
+    accent: GREEN,
+    headlineTop: <>Popular videos pehle</>,
+    headlineBottom: <><span style={{ color: GREEN }}>paas store</span> rehte hain</>,
+    caption: 'Mumbai, Delhi, Bengaluru nodes',
+    hi: 'paas store',
+    visual: (local, fps) => (
+      <HeroDisc emoji="📍" ring={GREEN} bg="#ECFDF5" label="LOCAL EDGE CACHE" sub="12ms NEAR YOU" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.68,
+    tag: 'ANALOGY',
+    accent: AMBER,
+    headlineTop: <>Bilkul tumhari</>,
+    headlineBottom: <><span style={{ color: AMBER }}>local kirana</span> dukaan!</>,
+    caption: 'Doodh ke liye factory nahi jaate',
+    hi: 'local kirana',
+    visual: (local, fps) => (
+      <HeroDisc emoji="🏪" ring={AMBER} bg="#FFFBEB" label="LOCAL KIRANA" sub="STOCK NEAR YOUR HOME" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.84,
+    tag: 'REVEAL',
+    accent: BLUE,
+    headlineTop: <>Internet ki local dukaan</>,
+    headlineBottom: <><span style={{ color: BLUE }}>= CDN ✓</span></>,
+    caption: 'Fast, smooth, 12ms streaming',
+    hi: 'CDN ✓',
+    visual: (local, fps) => (
+      <HeroDisc emoji="⚡" ring={BLUE} bg="#EFF6FF" label="CDN" sub="CONTENT DELIVERY NETWORK" local={local} fps={fps} pulse />
+    ),
+  },
+];
 
-  return (
-    <>
-      <Headline top={<>500 seats, 2 lakh buyers —</>} bottom={<span style={{ color: BLUE }}>zero oversell?</span>} />
+/* ---------- SCENE 5: AI Context Rot (5 voice-synced beats) ---------- */
+const aiBeats: Beat[] = [
+  {
+    at: 0.0,
+    tag: 'START',
+    accent: GREEN,
+    headlineTop: <>Nayi chat mein AI</>,
+    headlineBottom: <>bilkul <span style={{ color: GREEN }}>smart</span> tha</>,
+    caption: 'Clean memory, crisp answers',
+    hi: 'smart',
+    visual: (local, fps) => (
+      <HeroDisc emoji="🤖" ring={GREEN} bg="#ECFDF5" label="100% FOCUS" sub="FRESH CONTEXT" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.18,
+    tag: 'PROBLEM',
+    accent: CORAL,
+    headlineTop: <>30 minute baad</>,
+    headlineBottom: <><span style={{ color: CORAL }}>galat jawab</span> kyun?</>,
+    caption: 'AI confuse hone lagta hai',
+    hi: 'confuse',
+    visual: (local, fps) => (
+      <HeroDisc emoji="😵‍💫" ring={CORAL} bg="#FFF1F2" label="WRONG ANSWERS" sub="CONTEXT 94% FULL" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.38,
+    tag: 'ANALOGY',
+    accent: AMBER,
+    headlineTop: <>1 important page…</>,
+    headlineBottom: <><span style={{ color: AMBER }}>500 notes</span> ke neeche!</>,
+    caption: 'Focus kho jaana natural hai',
+    hi: '500 notes',
+    visual: (local) => (
       <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>
-        <defs>
-          <filter id="sd3" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="16" stdDeviation="14" floodColor="#1E3A8A" floodOpacity="0.14" />
-          </filter>
-        </defs>
-        {/* Waiting Queue Bubbles */}
-        {[0, 1, 2, 3].map((i) => {
-          const b = Math.sin(frame / 18 + i) * 5;
+        {[0, 1, 2, 3, 4, 5].map((i) => {
+          const rot = (i - 2.5) * 9 + Math.sin(local / 18 + i) * 3;
+          const dy = Math.cos(local / 15 + i) * 8;
           return (
-            <g key={i} transform={`translate(${170 + i * 74}, ${885 + b})`} filter="url(#sd3)">
-              <circle r="30" fill={i === 3 ? BLUE : '#CBD5E1'} stroke="#FFFFFF" strokeWidth="5" />
+            <g key={i} transform={`translate(${540 + (i - 2.5) * 36}, ${930 + dy - i * 16}) rotate(${rot})`}>
+              <rect x="-130" y="-150" width="260" height="300" rx="28" fill={i === 0 ? '#FEF08A' : '#FFFFFF'} stroke={i === 0 ? AMBER : '#CBD5E1'} strokeWidth={i === 0 ? 7 : 4} opacity={i === 0 ? 1 : 0.9} />
+              <text textAnchor="middle" y="20" fontSize="64">{i === 0 ? '⭐' : '📄'}</text>
             </g>
           );
         })}
-        <text x="280" y="965" textAnchor="middle" fontSize="30" fontWeight="900" fill={MUTED}>VIRTUAL QUEUE</text>
-
-        {/* Flow arrow */}
-        <path d="M 435 885 L 555 885" stroke={BLUE} strokeWidth="8" strokeLinecap="round" strokeDasharray="12 12" />
-
-        {/* Hero Seat A12 + Golden TTL Ring */}
-        <g transform={`translate(730, 910) scale(${0.7 + 0.3 * seatIn})`} opacity={seatIn} filter="url(#sd3)">
-          <circle r="138" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="14" />
-          <circle r="138" fill="none" stroke={AMBER} strokeWidth="14" strokeDasharray={2 * Math.PI * 138} strokeDashoffset={2 * Math.PI * 138 * (1 - interpolate(t, [0.22, 0.85], [1, 0.55], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }))} strokeLinecap="round" transform="rotate(-90)" />
-          <text textAnchor="middle" y="-20" fontSize="32" fontWeight="800" fill={MUTED}>SEAT A12</text>
-          <text textAnchor="middle" y="42" fontSize="62" fontWeight="900" fill={AMBER}>{mm}:{ss}</text>
-        </g>
-
-        {/* Confirmed pill */}
-        <g transform={`translate(540, 1250) scale(${0.7 + 0.3 * badgeIn})`} opacity={badgeIn} filter="url(#sd3)">
-          <rect x="-230" y="-44" width="460" height="88" rx="44" fill="#ECFDF5" stroke={GREEN} strokeWidth="6" />
-          <text textAnchor="middle" y="13" fontSize="36" fontWeight="900" fill={GREEN}>0 DOUBLE-SOLD ✓</text>
-        </g>
+        <text x="540" y="1210" textAnchor="middle" fontSize="48" fontWeight="900" fill={INK}>BURIED UNDER NOISE</text>
       </svg>
-      <CaptionBar totalFrames={durationInFrames} phrases={[
-        { text: '500 tickets, 2 lakh buyers', hi: '2 lakh', at: 0.0 },
-        { text: 'Pehle sabko waiting line mein', hi: 'waiting line', at: 0.28 },
-        { text: 'Seat pe 5 min TTL lock', hi: 'TTL lock', at: 0.56 },
-        { text: 'Oversold tickets: ZERO ✓', hi: 'ZERO ✓', at: 0.80 },
-      ]} />
-    </>
-  );
+    ),
+  },
+  {
+    at: 0.62,
+    tag: 'REVEAL',
+    accent: CORAL,
+    headlineTop: <>Ise kehte hain</>,
+    headlineBottom: <><span style={{ color: CORAL }}>CONTEXT ROT</span></>,
+    caption: 'Zyada info = kam accuracy',
+    hi: 'CONTEXT ROT',
+    visual: (local, fps) => (
+      <HeroDisc emoji="🌀" ring={CORAL} bg="#FFF1F2" label="CONTEXT ROT" sub="MEMORY OVERLOAD" local={local} fps={fps} pulse />
+    ),
+  },
+  {
+    at: 0.80,
+    tag: 'FIX',
+    accent: GREEN,
+    headlineTop: <>Fix simple hai:</>,
+    headlineBottom: <><span style={{ color: GREEN }}>Nayi chat + summary</span></>,
+    caption: 'Sirf 3 line daalo — AI phir sharp ✓',
+    hi: 'sharp ✓',
+    visual: (local, fps) => (
+      <HeroDisc emoji="✨" ring={GREEN} bg="#ECFDF5" label="FRESH CHAT" sub="3-LINE SUMMARY ✓" local={local} fps={fps} pulse />
+    ),
+  },
+];
+
+const ALL_SCENES: Record<EduSceneId, Beat[]> = {
+  upi: upiBeats,
+  map: mapBeats,
+  queue: queueBeats,
+  cdn: cdnBeats,
+  ai: aiBeats,
 };
 
-/* ---------------- SCENE 4: 4K Video Without Buffering (CDN Kirana) ---------------- */
-const CdnScene: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const factoryIn = spring({ frame: frame - 10, fps, config: { damping: 14, stiffness: 110 } });
-  const arcP = interpolate(frame, [28, 76], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const shopIn = spring({ frame: frame - 52, fps, config: { damping: 12, stiffness: 115 } });
-  const phoneIn = spring({ frame: frame - 90, fps, config: { damping: 13, stiffness: 110 } });
-  const ff = Math.sin(frame / 28) * 5;
-  const fs = Math.sin(frame / 24 + 1.2) * 6;
-  const fp = Math.sin(frame / 22 + 2.4) * 5;
-  const pktT = ((frame - 45) % 90) / 90;
-  const mt = 1 - pktT;
-  const px = mt * mt * 250 + 2 * mt * pktT * 400 + pktT * pktT * 525;
-  const py = mt * mt * 745 + 2 * mt * pktT * 690 + pktT * pktT * 830;
-  const playPct = interpolate(frame, [105, durationInFrames - 15], [0.12, 0.9], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const ms = Math.round(interpolate(frame, [110, 155], [200, 12], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
-
-  return (
-    <>
-      <Headline top={<>4K video <span style={{ color: BLUE }}>bina buffer</span></>} bottom="kaise chalta hai?" />
-      <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>
-        <defs>
-          <linearGradient id="sg4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#1E3A8A" /><stop offset="55%" stopColor="#2563EB" /><stop offset="100%" stopColor="#F59E0B" /></linearGradient>
-          <linearGradient id="pb4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#E2E8F0" /><stop offset="100%" stopColor="#94A3B8" /></linearGradient>
-          <filter id="sd4" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" floodColor="#1E3A8A" floodOpacity="0.14" /></filter>
-        </defs>
-        {[0, 1, 2, 3].map((i) => {
-          const cyc = ((frame - (82 + i * 20)) % 80) / 80;
-          const act = frame >= 82 + i * 20;
-          return <ellipse key={i} cx={595} cy={1018} rx={(72 + cyc * 215) * 1.15} ry={(72 + cyc * 215) * 0.66} fill="none" stroke={SKY} strokeWidth={6 - cyc * 3} strokeOpacity={act ? (1 - cyc) * 0.58 : 0} transform="rotate(-18 595 1018)" />;
-        })}
-        <path d="M 250 745 Q 400 690 525 830" fill="none" stroke="#94A3B8" strokeWidth="5" strokeDasharray="10 12" strokeLinecap="round" pathLength={1} style={{ strokeDashoffset: 1 - arcP, opacity: arcP > 0.02 ? 0.8 : 0 }} />
-        {frame >= 45 && <g transform={`translate(${px}, ${py})`}><circle r="16" fill={BLUE} opacity="0.2" /><circle r="8" fill={BLUE} /></g>}
-
-        <g transform={`translate(172, ${690 + ff}) scale(${0.7 + 0.3 * factoryIn})`} opacity={factoryIn} filter="url(#sd4)">
-          <polygon points="0,78 92,30 184,78 92,126" fill="#E8EEF7" stroke="#CBD5E1" strokeWidth="3" />
-          <polygon points="28,60 84,88 84,12 28,-16" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2.5" />
-          <polygon points="84,88 148,56 148,-20 84,12" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="2.5" />
-          <polygon points="28,-16 92,-48 148,-20 84,12" fill="#F1F5F9" stroke="#94A3B8" strokeWidth="2.5" />
-          <rect x="64" y="-76" width="16" height="46" rx="4" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="2" />
-          <rect x="92" y="-66" width="16" height="42" rx="4" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="2" />
-        </g>
-        <text x="336" y={676 + ff * 0.5} opacity={factoryIn} fontSize="34" fontWeight="800" fill={INK}>USA · <tspan fill={MUTED}>200ms</tspan></text>
-
-        <g transform={`translate(435, ${892 + fs}) scale(${0.72 + 0.28 * shopIn})`} opacity={shopIn} filter="url(#sd4)">
-          <polygon points="0,98 135,28 270,98 135,168" fill="#E8F1FC" stroke="#93C5FD" strokeWidth="3.5" />
-          <polygon points="48,92 135,136 135,34 48,-10" fill="#FFF7ED" stroke="#78350F" strokeWidth="3" strokeLinejoin="round" />
-          <polygon points="135,136 222,92 222,-10 135,34" fill="#FFEDD5" stroke="#78350F" strokeWidth="3" strokeLinejoin="round" />
-          <polygon points="40,-12 135,-60 230,-12 135,36" fill="#FED7AA" stroke="#78350F" strokeWidth="3" strokeLinejoin="round" />
-          <polygon points="62,-14 135,-50 208,-14 135,22" fill="#FDE68A" stroke="#D97706" strokeWidth="2" />
-          {[0, 1, 2, 3].map((i) => <polygon key={`l${i}`} points={`${44 + i * 22},${14 + i * 11} ${66 + i * 22},${25 + i * 11} ${50 + i * 22},${56 + i * 11} ${28 + i * 22},${45 + i * 11}`} fill={i % 2 === 0 ? '#EF4444' : '#FFF'} stroke="#78350F" strokeWidth="2.2" />)}
-          {[0, 1, 2, 3].map((i) => <polygon key={`r${i}`} points={`${140 + i * 22},${54 - i * 11} ${162 + i * 22},${43 - i * 11} ${178 + i * 22},${72 - i * 11} ${156 + i * 22},${83 - i * 11}`} fill={i % 2 === 0 ? '#EF4444' : '#FFF'} stroke="#78350F" strokeWidth="2.2" />)}
-          <polygon points="62,98 98,116 98,66 62,48" fill="#BAE6FD" stroke="#78350F" strokeWidth="2.5" />
-          <polygon points="154,126 196,105 196,60 154,81" fill="#FDE68A" stroke="#78350F" strokeWidth="2.5" />
-          <polygon points="200,118 222,107 238,115 216,126" fill="#D97706" stroke="#78350F" strokeWidth="2" />
-          <polygon points="200,118 216,126 216,142 200,134" fill="#B45309" stroke="#78350F" strokeWidth="2" />
-        </g>
-        <g opacity={shopIn} transform={`translate(345, ${1142 + fs * 0.4})`}>
-          <text textAnchor="middle" fontSize="34" fontWeight="900" fill={INK}>LOCAL KIRANA</text>
-          <text textAnchor="middle" y="42" fontSize="36" fontWeight="900" fill={BLUE}><tspan fill={INK}>= </tspan>CDN</text>
-        </g>
-
-        <g transform={`translate(780, ${1140 + fp}) scale(${0.75 + 0.25 * phoneIn}) rotate(-28)`} opacity={phoneIn} filter="url(#sd4)">
-          <rect x="-132" y="-110" width="264" height="440" rx="34" fill="url(#pb4)" stroke="#334155" strokeWidth="5" />
-          <rect x="-116" y="-92" width="232" height="404" rx="22" fill="#FFF" stroke="#CBD5E1" strokeWidth="2" />
-          <rect x="-98" y="-44" width="196" height="132" rx="14" fill="url(#sg4)" />
-          <text x="0" y="38" textAnchor="middle" fontSize="56" fontWeight="900" fill="#FFF">4K ▶</text>
-          <rect x="-82" y="66" width="164" height="7" rx="4" fill="rgba(255,255,255,0.32)" />
-          <rect x="-82" y="66" width={164 * playPct} height="7" rx="4" fill="#FFF" />
-          <rect x="-98" y="108" width="156" height="14" rx="7" fill="#E2E8F0" />
-          <rect x="-98" y="136" width="110" height="12" rx="6" fill="#F1F5F9" />
-          <rect x="-98" y="166" width="196" height="62" rx="12" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="2" />
-        </g>
-        {/* Clean spacing well below the tilted phone bezel */}
-        <text x="900" y={1525 + fp * 0.4} textAnchor="middle" opacity={phoneIn} fontSize="44" fontWeight="900" fill={BLUE}>{ms}ms</text>
-      </svg>
-      <CaptionBar totalFrames={durationInFrames} phrases={[
-        { text: 'Main server America mein hai', hi: 'America', at: 0.0 },
-        { text: 'Popular videos paas ki dukaan mein', hi: 'paas ki dukaan', at: 0.35 },
-        { text: 'Local Kirana = CDN ✓', hi: 'CDN ✓', at: 0.72 },
-      ]} />
-    </>
-  );
-};
-
-/* ---------------- SCENE 5: AI Context Rot (Swirling Sticky Notes) ---------------- */
-const AiScene: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const t = frame / durationInFrames;
-  const orbIn = spring({ frame: frame - 12, fps, config: { damping: 12, stiffness: 110 } });
-  const pct = Math.round(interpolate(t, [0.1, 0.75], [28, 94], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
-  const notes = [0, 1, 2, 3, 4, 5, 6].map((i) => {
-    const ang = frame / (42 + i * 3) + (i * Math.PI * 2) / 7;
-    const rad = 185 + (i % 2) * 58;
-    return { x: 540 + Math.cos(ang) * rad, y: 950 + Math.sin(ang) * rad * 0.72, rot: (ang * 180) / Math.PI };
-  });
-
-  return (
-    <>
-      <Headline top={<>Lambi chat mein AI</>} bottom={<><span style={{ color: CORAL }}>confuse</span> kyun hota hai?</>} />
-      <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>
-        <defs>
-          <filter id="sd5" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="14" floodColor="#1E3A8A" floodOpacity="0.14" /></filter>
-        </defs>
-        {/* Swirling pastel sticky notes */}
-        {notes.map((n, i) => (
-          <g key={i} transform={`translate(${n.x}, ${n.y}) rotate(${n.rot * 0.25})`} opacity={orbIn * (i === 0 ? 1 : 0.78)} filter="url(#sd5)">
-            <rect x="-42" y="-50" width="84" height="100" rx="16" fill={i === 0 ? '#FEF08A' : '#FFFFFF'} stroke={i === 0 ? AMBER : '#CBD5E1'} strokeWidth={i === 0 ? 5 : 3} />
-            <rect x="-26" y="-22" width="52" height="8" rx="4" fill={i === 0 ? AMBER : '#CBD5E1'} />
-            <rect x="-26" y="-2" width="38" height="8" rx="4" fill={i === 0 ? '#D97706' : '#E2E8F0'} />
-          </g>
-        ))}
-
-        {/* Friendly AI Orb + Circular Context Window Gauge */}
-        <g transform={`translate(540, 950) scale(${0.7 + 0.3 * orbIn})`} opacity={orbIn} filter="url(#sd5)">
-          <circle r="132" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="14" />
-          <circle r="132" fill="none" stroke={pct > 80 ? CORAL : GREEN} strokeWidth="14" strokeDasharray={2 * Math.PI * 132} strokeDashoffset={2 * Math.PI * 132 * (1 - pct / 100)} strokeLinecap="round" transform="rotate(-90)" />
-          <circle r="92" fill="#CCFBF1" stroke="#14B8A6" strokeWidth="6" />
-          <text textAnchor="middle" y="-8" fontSize="54">🤖</text>
-          <text textAnchor="middle" y="48" fontSize="34" fontWeight="900" fill={pct > 80 ? CORAL : INK}>{pct}%</text>
-        </g>
-
-        <g transform="translate(540, 1285)" filter="url(#sd5)">
-          <rect x="-270" y="-44" width="540" height="88" rx="44" fill="#ECFDF5" stroke={GREEN} strokeWidth="6" />
-          <text textAnchor="middle" y="13" fontSize="33" fontWeight="900" fill={GREEN}>✓ FRESH CHAT + 3-LINE SUMMARY</text>
-        </g>
-      </svg>
-      <CaptionBar totalFrames={durationInFrames} phrases={[
-        { text: 'Nayi chat mein AI bilkul smart', hi: 'smart', at: 0.0 },
-        { text: '500 purane notes = CONTEXT ROT', hi: 'CONTEXT ROT', at: 0.38 },
-        { text: 'Fix: Nayi chat + summary ✓', hi: 'summary ✓', at: 0.72 },
-      ]} />
-    </>
-  );
-};
-
-export const EduSkySample: React.FC<EduSkyProps> = ({ scene }) => (
-  <SceneCanvas>
-    {scene === 'upi' && <UpiScene />}
-    {scene === 'map' && <MapScene />}
-    {scene === 'queue' && <QueueScene />}
-    {scene === 'cdn' && <CdnScene />}
-    {scene === 'ai' && <AiScene />}
-  </SceneCanvas>
-);
+export const EduSkySample: React.FC<EduSkyProps> = ({ scene }) => <Stage beats={ALL_SCENES[scene]} />;
