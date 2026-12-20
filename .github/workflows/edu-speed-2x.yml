@@ -1,0 +1,57 @@
+# Speeds up the 5 v3 videos from edu-sky-samples-4 by 2x (video setpts=0.5*PTS + audio atempo=2.0) on GitHub Actions.
+# Zero laptop compute, main / live production completely untouched.
+name: edu-speed-2x
+
+on:
+  push:
+    branches: [feat/light-educational-theme]
+    paths:
+      - ".github/workflows/edu-speed-2x.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  speed-2x:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Install full ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+
+      - name: Download edu-sky-samples-4 from private data repo
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+        run: |
+          mkdir -p in out
+          gh release download edu-sky-samples-4 --repo "$DATA_REPO" --pattern "*.mp4" --dir in
+
+      - name: Speed up all 5 videos by 2x (natural pitch preserved)
+        run: |
+          for f in in/*.mp4; do
+            base="$(basename "$f")"
+            ffmpeg -y -loglevel error -i "$f" \
+              -filter_complex "[0:v]setpts=0.5*PTS[v];[0:a]atempo=2.0[a]" \
+              -map "[v]" -map "[a]" \
+              -c:v libx264 -pix_fmt yuv420p -preset fast -crf 20 \
+              -c:a aac -ar 48000 -b:a 192k \
+              "out/${base}"
+            dur="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "out/${base}")"
+            echo "✓ ${base} -> ${dur}s"
+          done
+
+      - name: Publish 2x Release to private data repo
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          TAG="edu-sky-samples-2x-${RUN_NUMBER}"
+          gh release create "$TAG" out/*.mp4 \
+            --repo "$DATA_REPO" \
+            --title "5 Crisp Sky-White Samples (v3 · 2x Speed)" \
+            --notes "2x speed-up of edu-sky-samples-4 (natural pitch preserved via atempo=2.0)."
