@@ -2,6 +2,7 @@ import React from 'react';
 import { Composition } from 'remotion';
 import { Reel, FPS, type ReelProps } from './Reel';
 import { SkyCdnDemo, SKY_DEMO_DURATION } from './SkyCdnDemo';
+import { EduSkySample, type EduSkyProps } from './EduSkySample';
 import { totalDuration } from './timing.mjs';
 import defaultDeck from '../decks/tls-cert-expiry.json';
 import type { Deck } from './deck';
@@ -27,6 +28,16 @@ export const RemotionRoot: React.FC = () => (
       height={1920}
       fps={FPS}
       durationInFrames={SKY_DEMO_DURATION * FPS}
+    />
+    <Composition
+      id="EduSkySample"
+      component={EduSkySample}
+      width={1080}
+      height={1920}
+      fps={FPS}
+      durationInFrames={20 * FPS}
+      defaultProps={{ scene: 'upi', durationSec: 20 } satisfies EduSkyProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.max(90, Math.round((props.durationSec || 20) * FPS)) })}
     />
   </>
 );

@@ -1,0 +1,53 @@
+# Renders 5 Crisp Sky-White educational sample MP4s + PNG previews with hi-IN-SwaraNeural (-12%) voiceover
+# on GitHub Actions (zero local laptop compute), saving them privately to vars.DATA_REPO Releases.
+# Lives ONLY on feat/light-educational-theme — main / live production is completely untouched.
+name: edu-samples
+
+on:
+  push:
+    branches: [feat/light-educational-theme]
+    paths:
+      - "src/EduSkySample.tsx"
+      - "scripts/render-edu-samples.mjs"
+      - ".github/workflows/edu-samples.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-5:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Fonts + Chrome libs + ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            fonts-inter fonts-jetbrains-mono fonts-noto-core fonts-noto-color-emoji \
+            libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg
+          fc-cache -f
+
+      - run: npm ci
+
+      - name: Render 5 Crisp Sky-White voiced sample MP4s + previews
+        run: node scripts/render-edu-samples.mjs
+
+      - name: Publish 5 sample videos to private data repo Release
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          TAG="edu-sky-samples-${RUN_NUMBER}"
+          gh release create "$TAG" out/edu-samples/*.mp4 out/edu-samples/*.png \
+            --repo "$DATA_REPO" \
+            --title "5 Crisp Sky-White Educational Samples (Swara -12%)" \
+            --notes "Preview batch from feat/light-educational-theme before merging to main."
