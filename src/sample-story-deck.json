@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 2,
+  "id": "upi-retry-idempotency",
+  "theme": "sky-grid",
+  "channelHandle": "@LearnWithAbhi",
+  "hud": {
+    "series": "TECH SECRETS",
+    "tag": "SYSTEM DESIGN • 01"
+  },
+  "thumbnail": {
+    "kicker": "UPI SECRET",
+    "headline": "2 Baar Paisa Kyun Nahi Katta?",
+    "highlight": "2 Baar",
+    "stat": "₹0 EXTRA",
+    "emoji": "🛡️",
+    "accent": "emerald"
+  },
+  "beats": [
+    {
+      "duration": 4.8,
+      "accent": "coral",
+      "badge": "REAL PROBLEM",
+      "headlineTop": "Network weak tha…",
+      "headlineBottom": "tumne Retry daba diya",
+      "hi": "Retry",
+      "subs": [
+        "Network weak tha, tumne 2 baar Pay dabaya.",
+        "Phir bhi 2 baar paisa kyun nahi kata?"
+      ],
+      "voiceSubs": [
+        "नेटवर्क वीक था, तुमने 2 बार पे दबा दिया।",
+        "फिर भी 2 बार पैसा क्यों नहीं कटा?"
+      ],
+      "subHi": "2 baar",
+      "visual": {
+        "kind": "hero",
+        "emoji": "📶",
+        "label": "PAYMENT PENDING…",
+        "sub": "RETRY PRESSED ×2"
+      }
+    },
+    {
+      "duration": 4.5,
+      "accent": "amber",
+      "badge": "SIMPLE ANALOGY",
+      "headlineTop": "Socho ek chai ki",
+      "headlineBottom": "dukaan hai",
+      "hi": "chai ki",
+      "subs": [
+        "Socho ek chai ki dukaan par",
+        "tumhe mila ek Token #42."
+      ],
+      "voiceSubs": [
+        "सोचो एक चाय की दुकान पर",
+        "तुम्हें मिला एक टोकन नंबर 42."
+      ],
+      "subHi": "Token #42",
+      "visual": {
+        "kind": "hero",
+        "emoji": "☕",
+        "label": "TOKEN #42",
+        "sub": "ONE ORDER = ONE TOKEN"
+      }
+    },
+    {
+      "duration": 5.0,
+      "accent": "blue",
+      "badge": "THE RULE",
+      "headlineTop": "Dobara wahi token",
+      "headlineBottom": "dikhao toh?",
+      "hi": "wahi token",
+      "subs": [
+        "Dobara wahi token dikhao",
+        "toh dukaanwala dobara charge nahi karega."
+      ],
+      "voiceSubs": [
+        "दोबारा वही टोकन दिखाओ",
+        "तो दुकानवाला दोबारा चार्ज नहीं करेगा।"
+      ],
+      "subHi": "dobara charge",
+      "visual": {
+        "kind": "split",
+        "emoji": "🧾",
+        "label": "SAME BILL RETURNED",
+        "sub": "NO SECOND CHARGE",
+        "leftEmoji": "🎫",
+        "leftLabel": "TOKEN #42",
+        "leftSub": "SAME KEY SENT",
+        "rightEmoji": "🧾",
+        "rightLabel": "SAME RECEIPT",
+        "rightSub": "₹0 EXTRA CHARGED"
+      }
+    },
+    {
+      "duration": 5.2,
+      "accent": "violet",
+      "badge": "BEHIND THE SCENES",
+      "headlineTop": "UPI har tap pe ek",
+      "headlineBottom": "Unique Key lock karta hai",
+      "hi": "Unique Key",
+      "subs": [
+        "Har payment tap ke saath",
+        "ek unique lock backend mein save hota hai."
+      ],
+      "voiceSubs": [
+        "हर पेमेंट टैप के साथ",
+        "एक यूनीक लॉक बैकएंड में सेव होता है।"
+      ],
+      "subHi": "unique lock",
+      "visual": {
+        "kind": "cards",
+        "emoji": "🔐",
+        "label": "SERVER LOCK CHECK",
+        "items": [
+          { "tag": "TAP 1", "title": "Key #9a4f Created", "detail": "₹500 deducted once", "tone": "emerald" },
+          { "tag": "TAP 2", "title": "Same Key #9a4f Seen", "detail": "Skipped! Old receipt returned", "tone": "blue" }
+        ]
+      }
+    },
+    {
+      "duration": 4.8,
+      "accent": "emerald",
+      "badge": "THE SECRET",
+      "headlineTop": "Ise kehte hain",
+      "headlineBottom": "IDEMPOTENCY KEY",
+      "hi": "IDEMPOTENCY KEY",
+      "subs": [
+        "Ise kehte hain Idempotency Key.",
+        "Agli baar retry befikr karo!"
+      ],
+      "voiceSubs": [
+        "इसे कहते हैं आइडेम्पोटेंसी की।",
+        "अगली बार रीट्राई बेफिक्र करो!"
+      ],
+      "subHi": "Idempotency Key",
+      "visual": {
+        "kind": "verdict",
+        "emoji": "✅",
+        "label": "₹0 DOUBLE CHARGE",
+        "sub": "RETRY SAFE EVERY TIME ✓"
+      }
+    }
+  ]
+}

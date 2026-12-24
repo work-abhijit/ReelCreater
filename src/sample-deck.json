@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "tls-cert-expiry",
+  "hud": {
+    "series": "REAL OUTAGES",
+    "tag": "SYSTEM DESIGN • 01"
+  },
+  "beats": {
+    "hook": {
+      "duration": 7,
+      "badge": { "label": "BREAKING", "tone": "red" },
+      "title": "Ek cert expire. Pura system down.",
+      "rows": [
+        { "label": "api-gateway" },
+        { "label": "auth-service" },
+        { "label": "checkout-edge" }
+      ],
+      "pills": { "ok": "UP", "bad": "TLS FAIL" },
+      "counter": { "label": "BLOCKED SESSIONS", "to": 68000 },
+      "punchline": "कैसे?",
+      "subs": [
+        "Server up tha, DB bhi healthy tha.",
+        "Phir bhi 68,000 log turant block.",
+        "Wajah? Ek expired TLS cert."
+      ]
+    },
+    "stack": {
+      "duration": 7,
+      "badge": { "label": "PROBLEM", "tone": "amber" },
+      "title": "Har request ek check se guzarti hai",
+      "tiers": [
+        { "name": "Mobile App", "desc": "HTTPS handshake starts" },
+        { "name": "Edge Gateway", "desc": "Checks TLS certificate" },
+        { "name": "Core Backend", "desc": "Healthy, waiting for work" }
+      ],
+      "subs": [
+        "Har app call pehle gateway par aati hai.",
+        "Yahan TLS certificate verify hota hai."
+      ]
+    },
+    "grid": {
+      "duration": 7,
+      "badge": { "label": "ROOT CAUSE", "tone": "red" },
+      "title": "Raat 12 baje sab lock ho gaya",
+      "grid": {
+        "timestamp": "00:00:01 UTC",
+        "nodeLabel": "gw",
+        "pills": { "ok": "VALID", "bad": "EXPIRED" },
+        "caption": "cert expired across nodes"
+      },
+      "subs": [
+        "Raat 12 baje certificate expire hua.",
+        "Ek saath 18 edge nodes ne reject kiya."
+      ]
+    },
+    "cascade": {
+      "duration": 7,
+      "badge": { "label": "CASCADE", "tone": "red" },
+      "title": "Neeche se upar tak sab band",
+      "layers": [
+        { "name": "TLS Handshake", "note": "cert past expiry date" },
+        { "name": "API Gateway", "note": "drops every HTTPS call" },
+        { "name": "Mobile & Web", "note": "app shows offline error" }
+      ],
+      "subs": [
+        "Handshake fail hote hi gateway ruka.",
+        "Aur users ke liye pura app band."
+      ]
+    },
+    "impact": {
+      "duration": 7,
+      "badge": { "label": "DAMAGE", "tone": "red" },
+      "title": "Ek bhool ki keemat",
+      "headline": "SINGLE POINT OF FAILURE",
+      "metrics": [
+        { "label": "DOWNTIME", "to": 45, "unit": "min", "sub": "manual cert swap" },
+        { "label": "USERS HIT", "to": 68, "unit": "K", "sub": "sessions rejected" },
+        { "label": "LOSS", "to": 2.4, "decimals": 1, "prefix": "₹", "unit": "Cr", "sub": "orders dropped" }
+      ],
+      "footnote": "Composite scenario · numbers illustrative",
+      "subs": [
+        "Single point of failure.",
+        "45 min checkout ruka raha.",
+        "68K users block hue.",
+        "Aur ₹2.4 Cr ka nuksan hua."
+      ]
+    },
+    "fix": {
+      "duration": 7,
+      "badge": { "label": "SOLUTION", "tone": "green" },
+      "title": "Auto-rotation se bachav",
+      "primary": { "tag": "BEFORE", "name": "Manual Cert", "detail": "calendar reminder fail" },
+      "backup": { "tag": "AFTER", "name": "ACME Auto-Renew", "detail": "rotates 30 days early" },
+      "states": { "live": "MANUAL", "fail": "EXPIRED", "standby": "READY", "active": "AUTO" },
+      "note": "Automated renewal + 30-day & 7-day expiry alerts.",
+      "subs": [
+        "Manual cert ek din bhool hi jaata hai.",
+        "ACME auto-renew 30 din pehle badal deta hai.",
+        "Saath mein expiry alerts lagao."
+      ]
+    },
+    "close": {
+      "duration": 7,
+      "badge": { "label": "YOUR TURN", "tone": "amber" },
+      "title": "Ek sawaal",
+      "question": "Kabhi prod mein SSL cert expire hone se outage dekha hai?",
+      "hint": "Comments mein apna incident batao",
+      "cta": "SAVE KAR LO",
+      "subs": [
+        "Kabhi prod mein SSL cert expire dekha hai?",
+        "Save kar lo — interview mein kaam aayega."
+      ]
+    }
+  }
+}

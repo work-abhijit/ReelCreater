@@ -1,7 +1,7 @@
 // Versioned Hinglish & technical pronunciation lexicon for TTS (display captions stay completely unmutated).
 // Rewrites English tech terms/acronyms and commonly mangled Roman-Hindi words (like "band" -> "बंद")
 // into clean Devanagari spoken forms so Indian neural voices (Edge, Azure, Sarvam Bulbul) read them naturally.
-export const LEXICON_VERSION = 2;
+export const LEXICON_VERSION = 3;
 
 const EXACT = new Map([
   // Core requested tech terms & acronyms
@@ -144,6 +144,42 @@ const EXACT = new Map([
   ['load', 'लोड'],
   ['comment', 'कमेंट'],
   ['save', 'सेव'],
+  ['token', 'टोकन'],
+  ['tokens', 'टोकन्स'],
+  ['lock', 'लॉक'],
+  ['locked', 'लॉक्ड'],
+  ['payment', 'पेमेंट'],
+  ['payments', 'पेमेंट्स'],
+  ['buffer', 'बफ़र'],
+  ['buffering', 'बफ़रिंग'],
+  ['stream', 'स्ट्रीम'],
+  ['streaming', 'स्ट्रीमिंग'],
+  ['prompt', 'प्रॉम्प्ट'],
+  ['context', 'कॉन्टेक्स्ट'],
+  ['memory', 'मेमोरी'],
+  ['model', 'मॉडल'],
+  ['models', 'मॉडल्स'],
+  ['client', 'क्लाइंट'],
+  ['clients', 'क्लाइंट्स'],
+  ['cloud', 'क्लाउड'],
+  ['edge', 'एज'],
+  ['user', 'यूज़र'],
+  ['users', 'यूज़र्स'],
+  ['smart', 'स्मार्ट'],
+  ['double', 'डबल'],
+  ['charge', 'चार्ज'],
+  ['unique', 'यूनीक'],
+  ['network', 'नेटवर्क'],
+  ['weak', 'वीक'],
+  ['idempotency', 'आइडेम्पोटेंसी'],
+  ['sse', 'एस एस ई'],
+  ['websocket', 'वेबसॉकेट'],
+  ['websockets', 'वेबसॉकेट्स'],
+  ['otp', 'ओ टी पी'],
+  ['qr', 'क्यू आर'],
+  ['4k', 'फोर के'],
+  ['ai', 'ए आई'],
+  ['llm', 'एल एल एम'],
 
   // Hindi / Hinglish homographs & commonly mispronounced Roman-Hindi words
   // (Carefully omits ambiguous English words like "in", "is", "to", "on", "at", "no", "do", "or", "it", "us", "we".)
@@ -200,6 +236,7 @@ const EXACT = new Map([
   ['uske', 'उसके'],
   ['uspar', 'उसपर'],
   ['ek', 'एक'],
+  ['do', 'दो'],
   ['teen', 'तीन'],
   ['chaar', 'चार'],
   ['paanch', 'पांच'],
@@ -289,6 +326,33 @@ const EXACT = new Map([
   ['kisi', 'किसी'],
   ['sawaal', 'सवाल'],
   ['awaaz', 'आवाज़'],
+  ['paisa', 'पैसा'],
+  ['paise', 'पैसे'],
+  ['katta', 'कटता'],
+  ['katte', 'कटते'],
+  ['kata', 'कटा'],
+  ['dabaya', 'दबाया'],
+  ['dabane', 'दबाने'],
+  ['chai', 'चाय'],
+  ['dukaan', 'दुकान'],
+  ['dukaanwala', 'दुकानवाला'],
+  ['socho', 'सोचो'],
+  ['mila', 'मिला'],
+  ['dobara', 'दोबारा'],
+  ['wahi', 'वही'],
+  ['dikhao', 'दिखाओ'],
+  ['tumne', 'तुमने'],
+  ['tumhe', 'तुम्हें'],
+  ['tumhari', 'तुम्हारी'],
+  ['log', 'लोग'],
+  ['logon', 'लोगों'],
+  ['befikr', 'बेफिक्र'],
+  ['agli', 'अगली'],
+  ['baar', 'बार'],
+  ['suno', 'सुनो'],
+  ['jaante', 'जानते'],
+  ['galat', 'ग़लत'],
+  ['jawab', 'जवाब'],
 ]);
 
 /** Rewrite a single display word token into a TTS-friendly Devanagari token. */

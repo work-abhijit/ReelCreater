@@ -190,31 +190,35 @@ export function subWindows(subs, D) {
   let acc = 0;
   return w.map((x) => { const from = (acc / sum) * D; acc += x; return { from, to: (acc / sum) * D }; });
 }
+export const STORY_RULES = { minTotal: 20, maxTotal: 42, maxCps: 19 };
+export const isStoryDeck = (deck) => deck?.schemaVersion === 2 && Array.isArray(deck?.beats);
+export const beatEntries = (deck) => (isStoryDeck(deck) ? deck.beats.map((b, i) => [`b${i}`, b]) : BEAT_ORDER.map((k) => [k, deck.beats[k]]));
+
 // ---------- voiceover + karaoke subtitles ----------
 // The voiceover reads each beat's subs. A voice file (voice/<id>.json, from scripts/make-voice.mjs) has, per beat,
 // { dur, file, lines: [[t, ...] per sub line, one t per word] } with t in seconds from the beat's speech start.
 export const VOICE = { lead: 0.25, hookLead: 0.05, tail: 0.45, slack: 0.6 }; // silence before / after each beat's narration; most extra air kept
 /** Silence before a beat's narration. The hook speaks at once: the first second decides whether a Shorts viewer swipes away. */
-export const leadOf = (type) => (type === 'hook' ? VOICE.hookLead : VOICE.lead);
+export const leadOf = (type) => (type === 'hook' ? VOICE.hookLead : type === 'b0' ? 0.04 : /^b\d+$/.test(String(type)) ? 0.14 : VOICE.lead);
 export const words = (s) => String(s).trim().split(/\s+/).filter(Boolean);
 
-/** A copy of the deck paced by its narration. Each voiced beat lasts lead + speech + tail (rounded up to 0.1 s), or
- *  its planned duration if that is longer but by no more than VOICE.slack: dead air past the narration is cut.
- *  Each voiced beat also gets `voice: { lines }` (its word times), which beatTiming anchors the choreography to. */
+/** A copy of the deck paced by its narration. Supports both v1 (object beats) and v2 (array beats). */
 export function fitToVoice(deck, voice) {
   const d = JSON.parse(JSON.stringify(deck));
-  for (const k of BEAT_ORDER) {
+  const tail = isStoryDeck(d) ? 0.25 : VOICE.tail;
+  const slack = isStoryDeck(d) ? 0.35 : VOICE.slack;
+  for (const [k, b] of beatEntries(d)) {
     const v = voice?.beats?.[k];
     if (!v) continue;
-    const need = Math.ceil((leadOf(k) + v.dur + VOICE.tail) * 10 - 1e-6) / 10;
-    d.beats[k].duration = +Math.max(need, Math.min(d.beats[k].duration, need + VOICE.slack)).toFixed(1);
-    d.beats[k].voice = { lines: v.lines };
+    const lead = leadOf(k);
+    const need = Math.ceil((lead + v.dur + tail) * 10 - 1e-6) / 10;
+    b.duration = +Math.max(need, Math.min(b.duration, need + slack)).toFixed(1);
+    b.voice = { lines: v.lines };
   }
   return d;
 }
 
-/** Karaoke timeline for one beat: [{ from, to, words: [{ w, at }] }], beat-local seconds. A word is lit from `at`.
- *  With the beat's voice data the times are the narrator's; without it, words are spread across each line's window. */
+/** Karaoke timeline for one beat: [{ from, to, words: [{ w, at }] }], beat-local seconds. A word is lit from `at`. */
 export function karaoke(subs, D, vb, lead = VOICE.lead) {
   if (vb && vb.lines.length === subs.length && vb.lines.every((l, i) => l.length === words(subs[i]).length)) {
     const ts = vb.lines.map((l) => l.map((t) => t + lead));
@@ -234,11 +238,35 @@ export const subIndexAt = (wins, t) => { for (let i = 0; i < wins.length; i++) i
 export const glowAt = (glow, t) => glow.reduce((c, [at, tone]) => (t >= at ? tone : c), glow[0][1]);
 
 export const beatList = (deck) => BEAT_ORDER.map((type) => ({ type, ...deck.beats[type] }));
-export const totalDuration = (deck) => BEAT_ORDER.reduce((s, k) => s + deck.beats[k].duration, 0);
+export const totalDuration = (deck) => beatEntries(deck).reduce((s, [, b]) => s + b.duration, 0);
+
+/** Compute fractional beat start times [0, f1, f2, ...] for StoryDeck SFX sync. */
+export function storyBeatFractions(deck) {
+  const total = Math.max(0.1, totalDuration(deck));
+  let acc = 0;
+  return beatEntries(deck).map(([, b]) => { const f = +(acc / total).toFixed(4); acc += b.duration; return f; });
+}
 
 // Rules JSON Schema can't express. Returns an array of "path: message" strings.
 export function semanticErrors(deck) {
   const e = [];
+  if (isStoryDeck(deck)) {
+    const total = totalDuration(deck);
+    if (total < STORY_RULES.minTotal || total > STORY_RULES.maxTotal) {
+      e.push(`beats: total duration ${total.toFixed(1)}s must be ${STORY_RULES.minTotal}-${STORY_RULES.maxTotal}s`);
+    }
+    deck.beats.forEach((b, idx) => {
+      if (b.voiceSubs && b.voiceSubs.length !== b.subs.length) {
+        e.push(`beats[${idx}].voiceSubs: must have the same number of lines as subs (${b.subs.length})`);
+      }
+      const chars = b.subs.reduce((a, s) => a + charLen(s), 0);
+      const cps = chars / Math.max(0.5, b.duration);
+      if (cps > STORY_RULES.maxCps) {
+        e.push(`beats[${idx}].subs: ${cps.toFixed(1)} chars/s is too fast to read (max ${STORY_RULES.maxCps}); shorten lines or raise duration`);
+      }
+    });
+    return e;
+  }
   const total = totalDuration(deck);
   if (total < RULES.minTotal || total > RULES.maxTotal) e.push(`beats: total duration ${total}s must be ${RULES.minTotal}-${RULES.maxTotal}s`);
   for (const k of BEAT_ORDER) {

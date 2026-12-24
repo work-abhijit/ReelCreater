@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BEAT_ORDER, VOICE, leadOf, words } from '../src/timing.mjs';
+import { beatEntries, isStoryDeck, leadOf, words } from '../src/timing.mjs';
 import { readWav, wavBytes } from '../src/audio.mjs';
 import { LEXICON_VERSION, normalizeForTTS, tokenSpanCounts } from '../src/pronunciation.mjs';
 
@@ -25,22 +25,30 @@ const SR = 48000;
 export const DEFAULT_VOICE = 'hi-IN-SwaraNeural';
 export const DEFAULT_SARVAM_MODEL = 'bulbul:v4-flash';
 const defaultSarvamSpeaker = (model) => (model.startsWith('bulbul:v4') ? 'shubh_enhi_ads' : 'shubh');
-const SYNTH_VERSION = 7; // bump when synth/silence-trim/lexicon changes so cached clips regenerate
-const RATES = [18, 24, 30]; // crisp energetic Hinglish pace matching approved 1.5x feel (on top of hi-IN-SwaraNeural)
+const SYNTH_VERSION = 8; // bump when synth/silence-trim/lexicon changes so cached clips regenerate
+const RATES = [8, 12, 16]; // energetic, warm conversational Indian Hinglish pace without rushing
 
 // Per-beat delivery contour: [rate %, pitch %, volume %] added on top of the beat's base rate.
 export const STYLE = {
-  hook: (i, n) => (i === 0 ? [-4, -2, 2]                  // punchy, tense opening (not sluggish)
-    : i === n - 1 ? [-4, -3, 12]                           // the reveal: deliberate, lower, firm
-    : [4 + 6 * i, 2 + 2 * i, 6 + 4 * i]),                  // building momentum into the numbers
+  hook: (i, n) => (i === 0 ? [-2, 0, 4]
+    : i === n - 1 ? [-4, -2, 10]
+    : [2 + 4 * i, 1 + 2 * i, 6 + 3 * i]),
   stack: () => [0, 0, 0],
   grid: (i) => [2 * i, 2 * i, 4 * i],
-  cascade: (i) => [3 * i, 2 * i, 5 * i],                   // escalating: each line tighter and brighter
-  impact: (i) => (i === 0 ? [-2, -2, 10] : [-5, -2, 14]),  // the numbers: deliberate and firm
-  fix: (i, n) => (i === n - 1 ? [-2, 3, 10] : [0, 1, 4]),  // confident resolution
-  close: (i, n) => (i === n - 1 ? [8, 5, 14] : i === 0 ? [0, 3, 4] : [4, 2, 6]), // punchy CTA
+  cascade: (i) => [3 * i, 2 * i, 5 * i],
+  impact: (i) => (i === 0 ? [-2, -2, 10] : [-4, -2, 12]),
+  fix: (i, n) => (i === n - 1 ? [-2, 3, 10] : [0, 1, 4]),
+  close: (i, n) => (i === n - 1 ? [4, 4, 12] : i === 0 ? [0, 2, 4] : [2, 2, 6]),
+  storyHook: (i, n) => (i === 0 ? [0, 2, 6] : i === n - 1 ? [-2, 0, 10] : [2, 2, 6]),
+  storyMid: () => [0, 1, 4],
+  storyEnd: (i, n) => (i === n - 1 ? [2, 3, 10] : [0, 1, 6]),
 };
-const styleOf = (k, subs) => subs.map((_, i) => (STYLE[k] || STYLE.stack)(i, subs.length));
+const styleOf = (k, subs, lastKey = '') => {
+  if (k === 'b0') return subs.map((_, i) => STYLE.storyHook(i, subs.length));
+  if (lastKey && k === lastKey) return subs.map((_, i) => STYLE.storyEnd(i, subs.length));
+  if (/^b\d+$/.test(k)) return subs.map((_, i) => STYLE.storyMid(i, subs.length));
+  return subs.map((_, i) => (STYLE[k] || STYLE.stack)(i, subs.length));
+};
 const sgn = (x) => `${x >= 0 ? '+' : ''}${x}%`;
 
 export const voiceFile = (id) => path.join(root, 'voice', `${id}.json`);
@@ -124,8 +132,30 @@ export function alignWords(subs, bounds) {
   return { lines: subs.map((_, li) => toks.filter((x) => x.li === li).map((x) => +x.t.toFixed(3))), end };
 }
 
-/** Collapse spoken word boundaries (which may expand "API" -> "ए पी आई") onto exact original display tokens. */
-function mapSpokenToDisplayLines(origSubs, spokenSubs, bounds) {
+/** Align spoken word boundaries (including cross-script Devanagari voiceSubs) onto display tokens. */
+function mapSpokenToDisplayLines(origSubs, spokenSubs, bounds, hasVoiceSubs = false) {
+  const hasLineIds = bounds.length > 0 && bounds.every((b) => typeof b.li === 'number');
+  if (hasVoiceSubs && hasLineIds) {
+    const end = Math.max(...bounds.map((b) => b.t + b.d));
+    const lines = origSubs.map((origLine, li) => {
+      const ws = words(origLine);
+      const lb = bounds.filter((b) => b.li === li);
+      if (!ws.length) return [];
+      if (!lb.length) return ws.map(() => 0);
+      if (lb.length === ws.length) return lb.map((b) => +b.t.toFixed(3));
+      const t0 = lb[0].t;
+      const t1 = Math.max(t0 + 0.08, lb.at(-1).t + lb.at(-1).d * 0.65);
+      const weights = ws.map((w) => Math.max(1, [...w].length + 1));
+      const sum = weights.reduce((a, b) => a + b, 0);
+      let acc = 0;
+      return ws.map((_, wi) => {
+        const t = t0 + (acc / sum) * (t1 - t0);
+        acc += weights[wi];
+        return +t.toFixed(3);
+      });
+    });
+    return { lines, end };
+  }
   const aligned = alignWords(spokenSubs, bounds);
   const lines = origSubs.map((origLine, li) => {
     const spans = tokenSpanCounts(origLine);
@@ -142,7 +172,7 @@ function mapSpokenToDisplayLines(origSubs, spokenSubs, bounds) {
 }
 
 /** Estimate evenly distributed word boundaries across active audio duration (used for REST TTS without word events). */
-function estimateBounds(spokenLine, dur) {
+function estimateBounds(spokenLine, dur, li = 0) {
   const ws = words(spokenLine);
   if (!ws.length) return [];
   const weights = ws.map((w) => Math.max(1, [...w].length + 1));
@@ -150,7 +180,7 @@ function estimateBounds(spokenLine, dur) {
   let t = 0;
   return ws.map((text, i) => {
     const d = (weights[i] / totalW) * Math.max(0.1, dur);
-    const item = { t, d, text };
+    const item = { t, d, text, li };
     t += d;
     return item;
   });
@@ -192,7 +222,7 @@ async function sarvamBeat(spokenSubs, rate, styles, model, speaker) {
     const pace = Math.max(0.75, Math.min(1.4, 1 + (rate + rPct) / 100));
     for (const [si, text] of ss.entries()) {
       const r = await sarvamSynth(endPunct(text), { model, speaker, pace });
-      for (const x of r.bounds) bounds.push({ ...x, t: t + x.t });
+      for (const x of r.bounds) bounds.push({ ...x, t: t + x.t, li });
       const gap = si < ss.length - 1 ? SENT_GAP : LINE_GAP;
       parts.push([r.pcm, gap]);
       t += r.pcm.length / SR + gap;
@@ -271,7 +301,7 @@ async function edgeBeat(subs, voice, rate, styles) {
       const slice = r.pcm.slice(Math.round(a * SR), Math.round(b * SR));
       const shifted = r.bounds.map((x) => ({ ...x, t: x.t - a }));
       const cleaned = trimSilence(slice, SR, shifted, { maxSilenceSec: 0.15, keepPadSec: 0.04 });
-      for (const x of cleaned.bounds) bounds.push({ ...x, t: t + x.t });
+      for (const x of cleaned.bounds) bounds.push({ ...x, t: t + x.t, li });
       const gap = si < ss.length - 1 ? SENT_GAP : LINE_GAP;
       parts.push([cleaned.pcm, gap]);
       t += cleaned.pcm.length / SR + gap;
@@ -288,7 +318,7 @@ function fakeSynth(subs, rate) {
   const k = 1 / (1 + rate / 100), bounds = [];
   let t = 0.08;
   subs.forEach((s, li) => {
-    for (const w of words(s)) { const d = (0.09 + 0.06 * [...w].length) * k; bounds.push({ t, d, text: w }); t += d + 0.05 * k; }
+    for (const w of words(s)) { const d = (0.09 + 0.06 * [...w].length) * k; bounds.push({ t, d, text: w, li }); t += d + 0.05 * k; }
     t += 0.22 * k;
     if (li === subs.length - 1) t += 0.1;
   });
@@ -337,14 +367,19 @@ export async function makeVoice(deck, {
   const dir = path.join(root, 'public', 'voice', deck.id);
   mkdirSync(dir, { recursive: true });
 
-  for (const k of BEAT_ORDER) {
-    const b = deck.beats[k];
-    const styles = styleOf(k, b.subs);
-    const spokenSubs = b.subs.map(normalizeForTTS); // keep display captions unmutated; normalize TTS input only
-    const key = createHash('sha1').update(JSON.stringify([SYNTH_VERSION, LEXICON_VERSION, engine, voiceLabel, spokenSubs, b.duration, styles])).digest('hex').slice(0, 12);
+  const entries = beatEntries(deck);
+  const lastKey = entries.at(-1)?.[0] || '';
+  const tailPad = isStoryDeck(deck) ? 0.25 : 0.45;
+
+  for (const [k, b] of entries) {
+    const styles = styleOf(k, b.subs, lastKey);
+    const hasVoiceSubs = Array.isArray(b.voiceSubs) && b.voiceSubs.length === b.subs.length;
+    const spokenSource = hasVoiceSubs ? b.voiceSubs : b.subs;
+    const spokenSubs = spokenSource.map(normalizeForTTS);
+    const key = createHash('sha1').update(JSON.stringify([SYNTH_VERSION, LEXICON_VERSION, engine, voiceLabel, spokenSubs, b.subs, b.duration, styles])).digest('hex').slice(0, 12);
     const file = path.join(dir, `${k}.wav`), rel = path.relative(root, file).replaceAll('\\', '/');
     if (prev?.beats?.[k]?.key === key && existsSync(file)) { out.beats[k] = prev.beats[k]; log(`  ${k.padEnd(8)} reused`); continue; }
-    const budget = b.duration - leadOf(k) - VOICE.tail;
+    const budget = b.duration - leadOf(k) - tailPad;
     let best = null;
     for (const rate of RATES) {
       let synth;
@@ -367,14 +402,14 @@ export async function makeVoice(deck, {
       }
       const { pcm, bounds } = synth;
       if (!bounds.length) throw new Error(`${k}: no word timings came back from the voice`);
-      const { lines, end } = mapSpokenToDisplayLines(b.subs, spokenSubs, bounds);
+      const { lines, end } = mapSpokenToDisplayLines(b.subs, spokenSubs, bounds, hasVoiceSubs);
       const dur = Math.min(pcm.length / SR, end + 0.08);
       best = { pcm: pcm.subarray(0, Math.round(dur * SR)), dur: +dur.toFixed(3), rate, lines };
       if (dur <= budget) break;
     }
     writeFileSync(file, wavBytes(best.pcm, SR));
     out.beats[k] = { file: rel, dur: best.dur, rate: best.rate, key, lines: best.lines };
-    const over = best.dur > budget ? `  (beat stretches ${b.duration}s → ${Math.ceil((leadOf(k) + best.dur + VOICE.tail) * 10) / 10}s)` : '';
+    const over = best.dur > budget ? `  (beat stretches ${b.duration}s → ${Math.ceil((leadOf(k) + best.dur + tailPad) * 10) / 10}s)` : '';
     log(`  ${k.padEnd(8)} ${best.dur.toFixed(2)} s at +${best.rate}%${over}`);
   }
   mkdirSync(path.dirname(voiceFile(deck.id)), { recursive: true });

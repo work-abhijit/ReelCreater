@@ -1,0 +1,65 @@
+# One-click channel reset & custom Shorts thumbnail backfill:
+# Keeps top N videos by views, attaches custom 1080x1920 blueprint thumbnails via thumbnails.set,
+# optionally tightens titles, and deletes or privatizes the remaining low-performing clutter.
+name: channel-cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      keep_count:
+        description: "How many top-performing public videos to keep"
+        required: false
+        default: "5"
+      cleanup_mode:
+        description: "What to do with remaining videos (delete, private, or skip)"
+        type: choice
+        options: [delete, private, skip]
+        default: delete
+      retitle_kept:
+        description: "Tighten bloated SEO titles on kept videos to <=58 chars"
+        type: boolean
+        default: true
+      dry_run:
+        description: "Preview kept & deleted lists without changing anything on YouTube"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Fonts + Chrome libs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            fonts-inter fonts-jetbrains-mono fonts-noto-core fonts-noto-color-emoji \
+            libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 libpango-1.0-0 libcairo2
+          fc-cache -f
+
+      - run: npm ci
+
+      - name: Run YouTube channel cleanup & thumbnail backfill
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          KEEP: ${{ inputs.keep_count || '5' }}
+          MODE: ${{ inputs.cleanup_mode || 'delete' }}
+          RETITLE: ${{ inputs.retitle_kept }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          EXTRA=""
+          if [ "$RETITLE" = "true" ]; then EXTRA="$EXTRA --retitle-kept"; fi
+          if [ "$DRY_RUN" = "true" ]; then EXTRA="$EXTRA --dry-run"; fi
+          node scripts/manage-youtube.mjs --keep "$KEEP" --cleanup-mode "$MODE" $EXTRA

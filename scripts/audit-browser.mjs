@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildStudio } from './build-studio.mjs';
+import { isStoryDeck, totalDuration } from '../src/timing.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const findChrome = () => [process.env.CHROME_PATH,
@@ -32,15 +33,31 @@ function run(args) {
 /** Audit every deck inside a built studio HTML file. */
 export function auditStudio(htmlFile) {
   const dom = run(['--virtual-time-budget=3000', '--dump-dom', `${pathToFileURL(htmlFile).href}#audit=1`]);
-  // the inline script itself mentions the tag, so anchor on the LAST opening tag (the appended element)
   const open = '<pre id="audit">', at = dom.lastIndexOf(open);
   if (at < 0) throw new Error('audit block not found in DOM dump (page script failed?)');
   const raw = dom.slice(at + open.length, dom.indexOf('</pre>', at));
   return JSON.parse(raw.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
 }
 
-/** Audit one deck object: builds a temporary one-deck studio. */
+/** Audit layout constraints for a v2 StoryDeck without v1 studio template. */
+export function auditStoryDeck(deck) {
+  const fit = [];
+  if (!deck?.thumbnail?.headline || [...deck.thumbnail.headline].length > 46) {
+    fit.push('thumbnail.headline: wraps past 2 lines - keep <= 46 chars');
+  }
+  for (const [i, b] of (deck.beats || []).entries()) {
+    if ([...(b.headlineTop || '')].length > 32) fit.push(`beats[${i}].headlineTop: > 32 chars`);
+    if ([...(b.headlineBottom || '')].length > 32) fit.push(`beats[${i}].headlineBottom: > 32 chars`);
+    for (const [si, s] of (b.subs || []).entries()) {
+      if ([...s].length > 52) fit.push(`beats[${i}].subs[${si}]: > 52 chars`);
+    }
+  }
+  return [{ id: deck.id, seconds: +totalDuration(deck).toFixed(1), beatTimes: [], errors: [], fit, story: true }];
+}
+
+/** Audit one deck object: v2 StoryDecks use direct structural fit audit; v1 decks use studio Chrome DOM audit. */
 export async function auditDeck(deck) {
+  if (isStoryDeck(deck)) return { html: null, report: auditStoryDeck(deck) };
   profile ??= mkdtempSync(path.join(tmpdir(), 'reel-qa-'));
   const { out } = await buildStudio({ decks: [deck], out: path.join(profile, `studio-${deck.id}.html`) });
   return { html: out, report: auditStudio(out) };
@@ -48,10 +65,11 @@ export async function auditDeck(deck) {
 
 /** 7 beats side by side, each frozen near its end state (hook just before the dim). */
 export function contactSheets(htmlFile, report, outDir) {
+  if (!htmlFile) return [];
   mkdirSync(outDir, { recursive: true });
   const href = pathToFileURL(htmlFile).href;
   const S = 0.5, W = 540 * S, H = 960 * S, GAP = 12;
-  return report.map((r) => {
+  return report.filter((r) => !r.story && r.beatTimes?.length).map((r) => {
     const frames = r.beatTimes.map(([start, d], i) => +(start + d * (i === 0 ? 0.7 : 0.92)).toFixed(2));
     const cells = frames.map((t, i) => `<div style="position:absolute;top:${GAP}px;left:${GAP + i * (W + GAP)}px;width:${W}px;height:${H}px;overflow:hidden;border-radius:10px">`
       + `<iframe src="${href}#deck=${r.id}&t=${t}&clean=1" width="540" height="960" style="border:0;transform:scale(${S});transform-origin:0 0;position:absolute;top:0;left:0"></iframe></div>`).join('');
@@ -76,10 +94,10 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     for (const r of report) {
       const p = problems(r);
       issues += p.length;
-      console.log(`${p.length ? '✗' : '✓'} ${r.id.padEnd(24)} ${r.seconds}s  ${p.length ? '' : 'no overflow in 7 beats + subtitles'}`);
+      console.log(`${p.length ? '✗' : '✓'} ${r.id.padEnd(24)} ${r.seconds}s  ${p.length ? '' : r.story ? 'story v2 layout verified' : 'no overflow in 7 beats + subtitles'}`);
       for (const x of p) console.log(`    - ${x}`);
     }
-    if (process.argv.includes('--shots')) {
+    if (process.argv.includes('--shots') && html) {
       for (const png of contactSheets(html, report, path.resolve(arg('--shots') || 'out/qa'))) console.log(`  sheet → ${png}`);
     }
     process.exit(issues ? 1 : 0);

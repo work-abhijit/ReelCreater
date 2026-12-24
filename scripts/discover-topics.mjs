@@ -99,7 +99,9 @@ if (feedbackBlock) console.error('• loaded analytics feedback from analytics/i
 const avoidList = existing.map((d) => {
   const yt = pubState?.[d.id]?.youtube;
   const extra = yt?.title ? ` | published "${yt.title}" (${(yt.publishedAt || '').slice(0, 10)})` : '';
-  return `- ${d.id}: ${d.beats.hook.title} / ${d.beats.impact.headline}${extra}`;
+  const hook = Array.isArray(d.beats) ? (d.thumbnail?.headline || d.beats[0]?.headlineTop || '') : (d.beats?.hook?.title || '');
+  const impact = Array.isArray(d.beats) ? (d.beats.at(-1)?.visual?.label || '') : (d.beats?.impact?.headline || '');
+  return `- ${d.id}: ${hook} / ${impact}${extra}`;
 }).join('\n');
 
 console.error('• gathering live outage headlines from Google News RSS (IN+US, <72h boost) & Hacker News…');
@@ -110,16 +112,15 @@ if (!headlines.length) {
   process.exit(1);
 }
 
-const prompt = `Today is ${TODAY}. We run a viral 9:16 Hinglish YouTube Shorts & Instagram Reels series called "REAL OUTAGES" (45–55 s dark-telemetry system-design explainers targeting developers, SREs, CS students, and curious tech users in India and globally). Goal: maximize views and search discovery over the next 7 days.
+const prompt = `Today is ${TODAY}. We run a high-growth 9:16 Hinglish YouTube Shorts channel ("Learn with Abhi" — 24–36s crisp visual tech & AI explainers for Indian students, developers, and everyday smartphone/UPI users). Goal: maximize clicks, >90% watch completion, and channel growth over the next 7 days.
 
-From the LIVE news headlines below, pick EXACTLY ${ASK} DISTINCT, REAL, high-search-demand tech/cloud/AI/banking/airline/social-app outage incidents (rank #1 = highest viral potential).
-- Strongly prefer items tagged \`[FRESH <72h]\` first so twice-a-day runs always cover breaking news before falling back to older headlines.
-- Pick ONLY real outages/incidents that ALREADY HAPPENED (never future predictions or warnings).
-- Merge duplicate headlines about the same incident into ONE topic.
-- Do NOT pick both a cloud/provider outage AND a downstream customer affected by that same outage (e.g. do NOT pick both "Azure outage" and "IndiGo flights grounded by Azure outage" in the same batch — pick the single best angle and fill the other slot with a completely different incident).
-- STRICT ANTI-DUPLICATE RULE: Do NOT pick ANY topic covering the same company/incident as already-covered/published decks below (even under a different slug or angle!). If fewer than ${ASK} truly NEW real outages exist in the headlines, pick only the genuinely new ones and fill remaining slots with OTHER distinct real outages from 2025–2026:
+From the LIVE news headlines below, pick EXACTLY ${ASK} DISTINCT, REAL, high-search-demand consumer-tech / banking / AI / telecom / airline incidents (rank #1 = broadest mass appeal & search curiosity).
+- Strongly prefer items tagged \`[FRESH <72h]\` affecting MILLIONS of everyday users (UPI, Indian banks, WhatsApp, Instagram, YouTube, ChatGPT/OpenAI, Jio/Airtel, IndiGo, Apple, Google, Cloudflare).
+- REJECT obscure B2B/enterprise SaaS tools unknown to normal Indian viewers (no FreshBooks, Ivanti, AdvancedMD, CSG Forte, Moneris, etc.).
+- Pick ONLY real incidents that ALREADY HAPPENED (never future predictions).
+- Merge duplicate headlines about the same incident into ONE topic, and never pick both a cloud outage AND its customer.
+- STRICT ANTI-DUPLICATE RULE: Do NOT pick ANY topic covering the same company/incident as already-covered/published decks below:
 ${avoidList}
-- Prefer real incidents with big consumer/developer impact, clear technical root cause + cascade, and India + global appeal.
 ${feedbackBlock ? `${feedbackBlock}\n` : ''}- Keep every slug lowercase kebab-case (3-32 chars, only a-z, 0-9, and -).
 - Include 1-3 real source URLs from the list below for each topic.
 

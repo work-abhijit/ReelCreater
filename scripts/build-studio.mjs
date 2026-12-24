@@ -1,25 +1,31 @@
 #!/usr/bin/env node
-// Builds the self-contained reel-studio.html: inlines src/stage.css, src/timing.mjs, src/schema-lite.mjs,
-// the schema and every deck in decks/ into studio/template.html. Fails if any deck is invalid.
-//   node scripts/build-studio.mjs                 (DEFAULT_DECK=<id> picks the first deck shown)
-// Also exported: buildStudio({ decks, out }) so other scripts can build a one-deck studio for auditing.
+// Builds the self-contained reel-studio.html for v1 decks (inlining src/stage.css, timing.mjs, engine.mjs, audio.mjs).
+// Gracefully handles repositories with only v2 StoryDecks or empty decks/ by falling back to src/sample-deck.json.
 import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateDeck } from './validate-deck.mjs';
+import { isStoryDeck } from '../src/timing.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const r = (p) => readFile(path.join(root, p), 'utf8');
-// Inline ES modules as one classic script: drop their import lines (all lib files share one scope) and `export`.
 const strip = (s) => s.replace(/^import\s.*$/gm, '').replace(/^export\s+/gm, '');
-const safe = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c'); // never close the <script> early
+const safe = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 
 export async function loadDecks(dir = path.join(root, 'decks')) {
-  const files = (await readdir(dir)).filter((f) => f.endsWith('.json')).sort();
+  const files = existsSync(dir) ? (await readdir(dir)).filter((f) => f.endsWith('.json')).sort() : [];
+  if (!files.length) {
+    const sample = path.join(root, 'src/sample-deck.json');
+    if (existsSync(sample)) return [{ file: sample, deck: JSON.parse(await readFile(sample, 'utf8')) }];
+    return [];
+  }
   return Promise.all(files.map(async (f) => ({ file: path.join(dir, f), deck: JSON.parse(await readFile(path.join(dir, f), 'utf8')) })));
 }
 
 export async function buildStudio({ decks, out = path.join(root, 'reel-studio.html') }) {
+  const v1Decks = decks.filter((d) => !isStoryDeck(d));
+  const studioDecks = v1Decks.length ? v1Decks : [JSON.parse(await r('src/sample-deck.json'))];
   const libFiles = ['src/timing.mjs', 'src/engine.mjs', 'src/audio.mjs', 'src/schema-lite.mjs'];
   const lib = (await Promise.all(libFiles.map(r))).map(strip).join('\n');
   const schema = JSON.parse(await r('schema/reel-deck.schema.json'));
@@ -27,9 +33,9 @@ export async function buildStudio({ decks, out = path.join(root, 'reel-studio.ht
   const html = (await r('studio/template.html'))
     .replace('/*__STAGE_CSS__*/', () => css)
     .replace('/*__LIB__*/', () => lib)
-    .replace('/*__LIB_SRC__*/""', () => safe(lib)) // same code again as a string: the soundtrack worker's source
+    .replace('/*__LIB_SRC__*/""', () => safe(lib))
     .replace('/*__SCHEMA__*/null', () => safe(schema))
-    .replace('/*__DECKS__*/[]', () => safe(decks));
+    .replace('/*__DECKS__*/[]', () => safe(studioDecks));
   await writeFile(out, html);
   return { out, bytes: html.length };
 }
@@ -46,5 +52,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (bad) process.exit(1);
   decks.sort((a, b) => (a.id === first ? -1 : b.id === first ? 1 : 0));
   const { bytes } = await buildStudio({ decks });
-  console.log(`✓ reel-studio.html  (${decks.length} decks, ${(bytes / 1024).toFixed(0)} KB)`);
+  console.log(`✓ reel-studio.html  (${decks.length} deck(s), ${(bytes / 1024).toFixed(0)} KB)`);
 }

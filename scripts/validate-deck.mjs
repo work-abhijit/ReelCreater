@@ -1,38 +1,51 @@
 #!/usr/bin/env node
 // Usage: node scripts/validate-deck.mjs decks/foo.json [more.json ...]
 // Exit 0 = all valid. Exit 1 = errors printed (one per line, LLM-feedback friendly).
-// Uses Ajv (2020-12) when installed, otherwise the bundled schema-lite validator.
+// Supports both v1 (7-beat outage deck) and v2 (dynamic visual StoryDeck).
 import { readFile } from 'node:fs/promises';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { semanticErrors, totalDuration } from '../src/timing.mjs';
+import { isStoryDeck, semanticErrors, totalDuration } from '../src/timing.mjs';
 import { validateSchema } from '../src/schema-lite.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const schema = JSON.parse(await readFile(path.join(root, 'schema/reel-deck.schema.json'), 'utf8'));
+const schemaV1 = JSON.parse(await readFile(path.join(root, 'schema/reel-deck.schema.json'), 'utf8'));
+const schemaV2 = JSON.parse(await readFile(path.join(root, 'schema/story-deck.schema.json'), 'utf8'));
 
-let ajvValidate = null;
+let ajvV1 = null;
+let ajvV2 = null;
 try {
   const { default: Ajv2020 } = await import('ajv/dist/2020.js');
   const ajv = new Ajv2020({ allErrors: true, strict: true });
-  ajvValidate = ajv.compile(schema);
+  ajvV1 = ajv.compile(schemaV1);
+  ajvV2 = ajv.compile(schemaV2);
 } catch { /* Ajv not installed: fall back to schema-lite */ }
 
 export async function validateDeck(deck) {
+  const isV2 = isStoryDeck(deck) || deck?.schemaVersion === 2;
+  const schema = isV2 ? schemaV2 : schemaV1;
+  const ajvValidate = isV2 ? ajvV2 : ajvV1;
   let errors;
   if (ajvValidate) {
     errors = ajvValidate(deck) ? [] : ajvValidate.errors.map((e) => `${e.instancePath.slice(1).replaceAll('/', '.') || 'deck'}: ${e.message}${e.params?.additionalProperty ? ` "${e.params.additionalProperty}"` : ''}`);
   } else {
     errors = validateSchema(schema, deck);
   }
-  if (errors.length === 0) errors = semanticErrors(deck); // semantics assume a structurally valid deck
+  if (errors.length === 0) errors = semanticErrors(deck);
   return errors;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  // Windows shells pass "decks/*.json" through unexpanded: expand a trailing *.json ourselves.
-  const files = process.argv.slice(2).flatMap((f) => (/\*\.json$/.test(f) ? readdirSync(path.dirname(f)).filter((n) => n.endsWith('.json')).map((n) => path.join(path.dirname(f), n)) : [f]));
+  const { existsSync } = await import('node:fs');
+  let files = process.argv.slice(2).flatMap((f) => {
+    if (!/\*\.json$/.test(f)) return [f];
+    const dir = path.dirname(f);
+    return existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith('.json')).map((n) => path.join(dir, n)) : [];
+  });
+  if (!files.length && process.argv.slice(2).some((f) => /\*\.json$/.test(f))) {
+    files = ['src/sample-deck.json', 'src/sample-story-deck.json'].map((p) => path.join(root, p));
+  }
   if (!files.length) { console.error('usage: validate-deck.mjs <deck.json> ...'); process.exit(2); }
   let failed = 0;
   for (const f of files) {
@@ -41,7 +54,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     catch (e) { console.error(`✗ ${f}\n  not valid JSON: ${e.message}`); failed++; continue; }
     const errors = await validateDeck(deck);
     if (errors.length) { failed++; console.error(`✗ ${f}\n  ${errors.join('\n  ')}`); }
-    else console.log(`✓ ${f}  (${totalDuration(deck)}s, validator: ${ajvValidate ? 'ajv' : 'schema-lite'})`);
+    else console.log(`✓ ${f}  (${totalDuration(deck).toFixed(1)}s, v${deck.schemaVersion || 1}, validator: ${ajvV1 ? 'ajv' : 'schema-lite'})`);
   }
   process.exit(failed ? 1 : 0);
 }

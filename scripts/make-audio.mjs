@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes a deck's soundtrack (FFmpeg-polished voiceover if voice/<id>.json exists + sidechain-ducked music bed + cues,
+// Writes a deck's soundtrack (FFmpeg-polished voiceover if voice/<id>.json exists + sidechain-ducked bed/SFX,
 // mastered to YouTube's -14 LUFS / -1.5 dBTP standard via two-pass FFmpeg loudnorm) to public/audio/<id>.wav.
 //   node scripts/make-audio.mjs                  all decks
 //   node scripts/make-audio.mjs decks/x.json     one deck
@@ -8,8 +8,9 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { renderSoundtrack, placeVoice, activeRms, readWav, wavBytes } from '../src/audio.mjs';
-import { fitToVoice } from '../src/timing.mjs';
+import { renderSoundtrack, placeVoice, activeRms, readWav, wavBytes, speechEnvelope, db, LEVELS } from '../src/audio.mjs';
+import { buildEduSfxSamples } from '../src/edu-sfx.mjs';
+import { fitToVoice, isStoryDeck, storyBeatFractions, totalDuration } from '../src/timing.mjs';
 import { loadDecks } from './build-studio.mjs';
 import { loadVoice, loadClips, ffmpegBin } from './make-voice.mjs';
 
@@ -24,6 +25,19 @@ function fullFfmpegBin() {
   const sys = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' });
   if (sys.status === 0) return 'ffmpeg';
   return ffmpegBin();
+}
+
+function stereoWavBytes(L, R, sr) {
+  const n = L.length, bytes = n * 4, buf = new ArrayBuffer(44 + bytes), v = new DataView(buf);
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, bytes, true);
+  for (let i = 0; i < n; i++) {
+    v.setInt16(44 + i * 4, Math.round(Math.max(-1, Math.min(1, L[i])) * 32767), true);
+    v.setInt16(44 + i * 4 + 2, Math.round(Math.max(-1, Math.min(1, R[i] ?? L[i])) * 32767), true);
+  }
+  return new Uint8Array(buf);
 }
 
 /** Apply FFmpeg broadcast vocal polish chain (HPF + warmth + presence + 3:1 compressor) to a mono PCM Float32Array. */
@@ -71,23 +85,58 @@ function masterSoundtrack(inWav, outWav, targetSec) {
   return true;
 }
 
+/** Mix stereo StoryDeck audio: polished voiceover + dynamic procedural SFX & soft pad from edu-sfx.mjs. */
+function renderStoryStereo(deck, sr, placedVoice) {
+  const total = totalDuration(deck);
+  const n = Math.round(total * sr);
+  const { L: sfxL, R: sfxR } = buildEduSfxSamples(total, storyBeatFractions(deck));
+  const outL = new Float32Array(n);
+  const outR = new Float32Array(n);
+  if (placedVoice) {
+    const env = speechEnvelope(placedVoice, sr);
+    const vG = db(LEVELS.voice) / activeRms(placedVoice, sr);
+    const duck = 0.55; // gentle ducking (-7 dB) on SFX/pad while speaking so voice stays ultra-clear
+    for (let i = 0; i < n; i++) {
+      const d = 1 - duck * env[i];
+      const v = (placedVoice[i] || 0) * vG;
+      outL[i] = 0.95 * Math.tanh(((sfxL[i] || 0) * 0.42 * d + v) / 0.95);
+      outR[i] = 0.95 * Math.tanh(((sfxR[i] || 0) * 0.42 * d + v) / 0.95);
+    }
+  } else {
+    for (let i = 0; i < n; i++) {
+      outL[i] = 0.95 * Math.tanh(((sfxL[i] || 0) * 0.65) / 0.95);
+      outR[i] = 0.95 * Math.tanh(((sfxR[i] || 0) * 0.65) / 0.95);
+    }
+  }
+  return { L: outL, R: outR, total };
+}
+
 /** Renders, vocal-polishes, mixes, and masters the soundtrack. Returns { file, deck, voice, seconds, rmsDb, peakDb, activeDb, mastered }. */
 export function writeSoundtrack(deck, voice = loadVoice(deck.id)) {
   const fitted = voice ? fitToVoice(deck, voice) : deck;
   let placedVoice = voice ? placeVoice(fitted, loadClips(voice, SR), SR) : null;
   if (placedVoice) placedVoice = polishVoice(placedVoice, SR);
 
-  const rawMix = renderSoundtrack(fitted, SR, placedVoice);
-  const targetSec = rawMix.length / SR;
   const file = path.join(root, 'public', 'audio', `${deck.id}.wav`);
   mkdirSync(path.dirname(file), { recursive: true });
 
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'reel-master-'));
-  let finalSamples = rawMix;
+  let targetSec;
+  let finalSamples;
   let mastered = false;
   try {
     const rawWav = path.join(tmp, 'raw.wav');
-    writeFileSync(rawWav, wavBytes(rawMix, SR, 2)); // stereo: avoids Remotion equal-power -3 dB mono upmix drop
+    if (isStoryDeck(fitted)) {
+      const st = renderStoryStereo(fitted, SR, placedVoice);
+      targetSec = st.total;
+      finalSamples = st.L;
+      writeFileSync(rawWav, stereoWavBytes(st.L, st.R, SR));
+    } else {
+      const rawMix = renderSoundtrack(fitted, SR, placedVoice);
+      targetSec = rawMix.length / SR;
+      finalSamples = rawMix;
+      writeFileSync(rawWav, wavBytes(rawMix, SR, 2)); // stereo: avoids Remotion equal-power -3 dB mono upmix drop
+    }
     mastered = masterSoundtrack(rawWav, file, targetSec);
     if (mastered) finalSamples = readWav(readFileSync(file), SR);
     else writeFileSync(file, readFileSync(rawWav));

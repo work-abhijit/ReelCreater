@@ -2,10 +2,220 @@
   "meta": {
     "series": "REAL OUTAGES",
     "format": "9:16 telemetry explainer reel",
-    "total_topics": 60,
-    "schema_version": "1.0"
+    "total_topics": 74,
+    "schema_version": "2.0"
   },
   "topics": [
+    {
+      "id": 61,
+      "slug": "upi-double-tap-idempotency",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "UPI Double-Tap Payment Secret (Idempotency)",
+      "summary": "Why tapping Pay twice on a weak network still deducts money only once via Idempotency Keys.",
+      "simple_hook": "Chai ki dukaan par Token #42 dikhaoge toh dobara paise nahi lagenge.",
+      "reel_hook_hindi": "Network weak tha, tumne 2 baar Pay dabaya — phir bhi double paisa kyun nahi kata?",
+      "key_metrics": {
+        "retry_taps": "2x",
+        "extra_charged": "₹0"
+      },
+      "fix_summary": "Client-generated Idempotency-Key locks each payment intent in backend storage.",
+      "status": "pending"
+    },
+    {
+      "id": 62,
+      "slug": "zomato-swiggy-live-rider-map",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "Zomato & Swiggy Live Rider Map Secret",
+      "summary": "How food delivery apps stream smooth second-by-second bike locations without crashing batteries or servers.",
+      "simple_hook": "Bar-bar poochne ke bajaye ek open live pipe khol dena (SSE / WebSocket).",
+      "reel_hook_hindi": "Zomato pe rider ka scooter har second bina hang hue smooth kaise chalta hai?",
+      "key_metrics": {
+        "empty_polls_cut": "94%",
+        "battery_saved": "High"
+      },
+      "fix_summary": "One-way Server-Sent Events / WebSockets push live GPS coordinates only when the rider moves.",
+      "status": "pending"
+    },
+    {
+      "id": 63,
+      "slug": "tatkal-concert-seat-lock",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "Tatkal & Concert 1-Seat Lock Secret",
+      "summary": "How ticketing apps handle 2 lakh concurrent clicks for 500 seats without selling one seat twice.",
+      "simple_hook": "Virtual waiting line + 5 minute ka Redis TTL timer lock.",
+      "reel_hook_hindi": "500 tickets ke liye 2 lakh log ek saath — phir bhi 1 seat 2 logon ko kyun nahi milti?",
+      "key_metrics": {
+        "buyers": "2,00,000",
+        "double_sold": "0"
+      },
+      "fix_summary": "Virtual queue smooths spikes and Redis 5-minute TTL lock holds seats atomically.",
+      "status": "pending"
+    },
+    {
+      "id": 64,
+      "slug": "youtube-4k-zero-buffering-cdn",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "YouTube 4K Zero-Buffering Secret (CDN)",
+      "summary": "Why a 4K video hosted in the USA starts in under 1 second on your phone in India via edge caching.",
+      "simple_hook": "Doodh ke liye factory nahi jaate — paas ki kirana dukaan se le aate ho.",
+      "reel_hook_hindi": "YouTube ka server America mein hai, phir India mein 4K bina buffer kaise chalta hai?",
+      "key_metrics": {
+        "usa_latency": "200ms",
+        "local_edge": "12ms"
+      },
+      "fix_summary": "Content Delivery Networks (CDNs) cache popular videos in Mumbai, Delhi, and Bengaluru edge nodes.",
+      "status": "pending"
+    },
+    {
+      "id": 65,
+      "slug": "chatgpt-context-rot-dumb",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "Why ChatGPT Gets Confused in Long Chats",
+      "summary": "Why AI starts smart in a fresh chat and gives sloppy answers after 30 minutes due to Context Rot.",
+      "simple_hook": "1 zaroori sticky note 500 purane papers ke neeche dab jaata hai.",
+      "reel_hook_hindi": "Nayi chat mein AI bilkul smart tha — 30 minute baad galat jawab kyun dene lagta hai?",
+      "key_metrics": {
+        "context_full": "94%",
+        "accuracy_drop": "-41%"
+      },
+      "fix_summary": "Start a fresh chat with a crisp 3-line summary to eliminate noisy tokens.",
+      "status": "pending"
+    },
+    {
+      "id": 66,
+      "slug": "upi-payment-pending-secret",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "Why UPI Shows Payment Pending After Debit",
+      "summary": "Why money leaves your bank yet the app says Pending for minutes — and how NPCI reconciliation protects you.",
+      "simple_hook": "Do banks ke beech receipt confirm hone tak status Pending lock rehta hai.",
+      "reel_hook_hindi": "Account se paise kat gaye, par app pe Payment Pending kyun dikhta hai?",
+      "key_metrics": {
+        "callback_delay": "90s",
+        "auto_refund": "100%"
+      },
+      "fix_summary": "Async state machines + 5-minute reconciliation jobs settle or auto-refund pending txns.",
+      "status": "pending"
+    },
+    {
+      "id": 67,
+      "slug": "password-hack-database-bcrypt",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "Why Hackers Can't Read Leaked Passwords",
+      "summary": "How one-way hashing + unique random Salt keeps your actual password unreadable even after a breach.",
+      "simple_hook": "Aam ka juice nikal ke wapas aam nahi banaya ja sakta.",
+      "reel_hook_hindi": "Company ka database leak hone ke baad bhi hackers aapka password kyun nahi padh paate?",
+      "key_metrics": {
+        "hash_mode": "One-Way",
+        "salt_crack": "Years"
+      },
+      "fix_summary": "Bcrypt / Argon2 one-way hashing with unique per-user random salt stops rainbow tables.",
+      "status": "pending"
+    },
+    {
+      "id": 68,
+      "slug": "qr-code-cut-still-works",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "Why Torn QR Codes Still Scan Instantly",
+      "summary": "How Reed-Solomon error correction inside every UPI QR code lets scanners read it even when 30% is damaged.",
+      "simple_hook": "QR ke andar backup blocks chhupe hote hain jo kharab hissa bhar dete hain.",
+      "reel_hook_hindi": "Dukaan ka QR code aadha fat jaane par bhi PhonePe 0.2 second mein kaise scan kar leta hai?",
+      "key_metrics": {
+        "damage_tolerance": "30%",
+        "scan_time": "0.2s"
+      },
+      "fix_summary": "Reed-Solomon error correction embeds redundant math blocks inside the QR matrix.",
+      "status": "pending"
+    },
+    {
+      "id": 69,
+      "slug": "otp-30-second-totp-secret",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "How Authenticator Apps Work Offline (TOTP)",
+      "summary": "How Google Authenticator generates exact 6-digit codes every 30 seconds without internet.",
+      "simple_hook": "Phone aur server ke paas ek hi secret seed + ghadi ka time hota hai.",
+      "reel_hook_hindi": "Bina internet ke bhi Google Authenticator har 30 second mein sahi OTP kaise banata hai?",
+      "key_metrics": {
+        "refresh_window": "30s",
+        "internet_needed": "0 MB"
+      },
+      "fix_summary": "Time-based One-Time Password (TOTP) hashes shared secret + current 30s Unix timestamp.",
+      "status": "pending"
+    },
+    {
+      "id": 70,
+      "slug": "netflix-different-thumbnails-ai",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "Why Netflix Shows Different Posters to Everyone",
+      "summary": "How AI artwork personalization picks comedy vs action frames for the exact same movie based on what you watch.",
+      "simple_hook": "Ek hi movie ke 10 posters — jo tumhe pasand ho wahi screen pe aata hai.",
+      "reel_hook_hindi": "Netflix pe ek hi movie ka thumbnail aapke aur aapke dost ke phone mein alag kyun hota hai?",
+      "key_metrics": {
+        "variants": "10+",
+        "click_lift": "+30%"
+      },
+      "fix_summary": "Contextual bandit ML models pick the thumbnail frame matching each user's viewing taste.",
+      "status": "pending"
+    },
+    {
+      "id": 71,
+      "slug": "flipkart-sale-crash-protection",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "How Big Billion Days Survives 1 Crore Users",
+      "summary": "How e-commerce apps turn off non-critical features (Load Shedding) during mega sales so checkout stays alive.",
+      "simple_hook": "Traffic jam mein ambulance nikaalne ke liye baaki gaadiyan rok dena.",
+      "reel_hook_hindi": "Sale ke time 1 crore log ek saath aate hain — phir bhi checkout crash kyun nahi hota?",
+      "key_metrics": {
+        "shed_noncore": "40%",
+        "checkout_up": "99.95%"
+      },
+      "fix_summary": "Priority load shedding degrades recommendations/reviews while protecting cart & payment.",
+      "status": "pending"
+    },
+    {
+      "id": 72,
+      "slug": "bloom-filter-bot-shield",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "How Apps Block 50,000 Fake Bot Requests/Sec",
+      "summary": "How a tiny RAM checklist (Bloom Filter) blocks fake usernames/IDs before they ever touch the database.",
+      "simple_hook": "Gate par hi bouncer fake guest list check karke andar aane se rok deta hai.",
+      "reel_hook_hindi": "Fake bots ke attack se bhi Instagram ya Amazon ka database crash kyun nahi hota?",
+      "key_metrics": {
+        "bot_rps": "50,000/s",
+        "db_load_cut": "-98%"
+      },
+      "fix_summary": "In-memory Bloom Filter rejects nonexistent keys in O(k) time before hitting DB.",
+      "status": "pending"
+    },
+    {
+      "id": 73,
+      "slug": "ai-agent-infinite-loop-bill",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "How One Buggy AI Loop Burns ₹3 Lakh Overnight",
+      "summary": "Why autonomous AI coding/support agents can burn thousands of dollars in retry loops without token circuit breakers.",
+      "simple_hook": "Taxi ka meter chalta raha aur bot ek hi sawal 1,800 baar poochta raha.",
+      "reel_hook_hindi": "Ek chhoti si AI coding galti se raat bhar mein ₹3 lakh ka API bill kaise aa jaata hai?",
+      "key_metrics": {
+        "loop_calls": "1,850",
+        "bill_spike": "₹3.4 Lakh"
+      },
+      "fix_summary": "Hard max-step limits + token circuit breakers stop runaway agent loops instantly.",
+      "status": "pending"
+    },
+    {
+      "id": 74,
+      "slug": "truecaller-instant-caller-id",
+      "category": "Mass Tech & Everyday Systems",
+      "title": "How Truecaller Finds Unknown Names in 0.3s",
+      "summary": "How reverse phone indexing + edge caching searches billions of numbers before your phone even rings twice.",
+      "simple_hook": "Phone book nahi, seedha index number par jump — 400 crore logon mein turant naam.",
+      "reel_hook_hindi": "Anjaan number se call aate hi 0.3 second mein Truecaller naam kaise dikha deta hai?",
+      "key_metrics": {
+        "lookup_time": "300ms",
+        "numbers_indexed": "400 Cr+"
+      },
+      "fix_summary": "Sharded hash-indexed phone lookup + local edge cache returns caller identity sub-second.",
+      "status": "pending"
+    },
     {
       "id": 1,
       "slug": "context-rot-context-engineering",
@@ -290,7 +500,7 @@
         "p99_spike": "1,900ms"
       },
       "fix_summary": "Dedicated compute instances, strict Kubernetes CPU/memory limits, and workload isolation.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 20,
@@ -305,7 +515,7 @@
         "egress_bill": "$14,200"
       },
       "fix_summary": "Keep compute and storage in the same region, put a CDN in front of media, and use private VPC endpoints.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 21,
@@ -320,7 +530,7 @@
         "packet_loss": "19%"
       },
       "fix_summary": "RPKI route origin validation, strict BGP prefix filters, and multi-homed transit providers.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 22,
@@ -350,7 +560,7 @@
         "rejected_tokens": "11,300"
       },
       "fix_summary": "High-precision NTP/PTP time sync, monotonic clocks for durations, and logical/hybrid clocks for ordering.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 24,
@@ -365,7 +575,7 @@
         "warm_exec_ms": "45ms"
       },
       "fix_summary": "Slim container/bundle dependencies, provisioned concurrency for critical paths, and connection reuse.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 25,
@@ -380,7 +590,7 @@
         "restarts_in_10m": "42"
       },
       "fix_summary": "Stream large payloads instead of buffering in RAM, set realistic memory requests/limits, and tune GC.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 26,
@@ -395,7 +605,7 @@
         "disk_iops_cap": "100% (3,000)"
       },
       "fix_summary": "Provision higher IOPS volumes, optimize write-heavy indexes, and batch background disk operations.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 27,
@@ -410,7 +620,7 @@
         "sigterm_grace": "0s"
       },
       "fix_summary": "Handle SIGTERM properly, deregister from load balancer first, and drain in-flight requests before exit.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 28,
@@ -440,7 +650,7 @@
         "mttr_without_traces": "2.5 hrs"
       },
       "fix_summary": "Propagate W3C Trace Context headers across services with OpenTelemetry distributed tracing.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 30,
@@ -455,7 +665,7 @@
         "mttr_improvement": "-60%"
       },
       "fix_summary": "Controlled fault injection (latency, pod kill, zone blackhole) during business-hour GameDays.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 31,
@@ -561,7 +771,7 @@
         "p99_write_ms": "920ms"
       },
       "fix_summary": "Throttle background compaction I/O bandwidth and schedule heavy maintenance outside peak windows.",
-      "status": "pending"
+      "status": "deprioritized"
     },
     {
       "id": 38,

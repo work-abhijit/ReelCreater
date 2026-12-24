@@ -59,9 +59,15 @@ export function termsOf(text) {
     .map((w) => (w.length > 4 && /[^ius]s$/.test(w) ? w.slice(0, -1) : w))); // routes→route, but redis/status/class stay
 }
 
-/** The text that identifies a deck: slug, hook title, impact headline and its published titles. */
+/** The text that identifies a deck: slug, hook/thumbnail title, impact headline and its published titles. */
 export function deckText(deck, pub) {
-  return [deck.id.replaceAll('-', ' '), deck.beats?.hook?.title, deck.beats?.impact?.headline,
+  const hookTitle = Array.isArray(deck.beats)
+    ? [deck.thumbnail?.headline, deck.beats[0]?.headlineTop, deck.beats[0]?.headlineBottom].filter(Boolean).join(' ')
+    : deck.beats?.hook?.title;
+  const impactHead = Array.isArray(deck.beats)
+    ? deck.beats.at(-1)?.visual?.label
+    : deck.beats?.impact?.headline;
+  return [deck.id.replaceAll('-', ' '), hookTitle, impactHead,
     pub?.youtube?.title, pub?.instagram?.caption?.split('\n')[0]].filter(Boolean).join(' · ');
 }
 

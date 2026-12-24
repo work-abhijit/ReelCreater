@@ -4,14 +4,15 @@
 import './stage.css';
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { AbsoluteFill, Html5Audio, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { beatList, beatTiming, subIndexAt } from './timing.mjs';
+import { beatList, beatTiming, isStoryDeck, subIndexAt } from './timing.mjs';
 import { BUILD, headHTML, TIMED, applyTimed, glowOpacities, easeOut } from './engine.mjs';
-import type { Deck } from './deck';
+import { StoryReel } from './StoryReel';
+import type { AnyDeck, Deck, StoryDeck } from './deck';
 
 export const FPS = 30;
 /** Per-beat word times from the voiceover (scripts/make-voice.mjs); null = estimate them. */
 export type VoiceLines = Record<string, { lines: number[][] }> | null;
-export type ReelProps = { deck: Deck; voice?: VoiceLines };
+export type ReelProps = { deck: AnyDeck; voice?: VoiceLines };
 type Win = { from: number; to: number; words: { w: string; at: number }[] };
 
 const VIDEO_CSS = `
@@ -26,6 +27,13 @@ const timingOf = beatTiming as unknown as (type: string, b: unknown, vb?: unknow
 const BUILDERS = BUILD as unknown as Record<string, (b: unknown, T: Timing) => string>;
 
 export const Reel: React.FC<ReelProps> = ({ deck, voice = null }) => {
+  if (isStoryDeck(deck)) {
+    return <StoryReel deck={deck as StoryDeck} voice={voice} />;
+  }
+  return <LegacyReel deck={deck as Deck} voice={voice} />;
+};
+
+const LegacyReel: React.FC<{ deck: Deck; voice?: VoiceLines }> = ({ deck, voice = null }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;

@@ -99,33 +99,41 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
       console.warn(`⚠ ignoring unreadable meta file ${candidate}: ${e.message}`);
     }
   }
+  const isV2 = deck.schemaVersion === 2 && Array.isArray(deck.beats);
   const b = deck.beats;
+  const hookTitle = isV2 ? (deck.thumbnail?.headline || `${b[0]?.headlineTop || ''} ${b[0]?.headlineBottom || ''}`.trim()) : b.hook.title;
+  const impactLine = isV2 ? (b.at(-1)?.visual?.label || hookTitle) : b.impact.headline;
+  const fixNote = isV2 ? (b.at(-1)?.subs?.join(' ') || '') : b.fix.note;
+  const closeQuestion = isV2 ? (b[0]?.subs?.at(-1) || 'Aapka kya experience raha?') : b.close.question;
+  const closeCta = isV2 ? 'SAVE & FOLLOW' : b.close.cta;
+  const hookDur = isV2 ? (b[0]?.duration || 5) : (b.hook.duration || 6);
+
   const briefFile = briefPath || path.join(ROOT, 'out', `${deck.id}.brief.md`);
   const sourceUrls = existsSync(briefFile)
     ? [...new Set((readFileSync(briefFile, 'utf8').match(/https?:\/\/[^\s)>"']+/g) || []).slice(0, 5))]
     : [];
 
-  const rawYtTitle = ytSafe(meta.youtube?.title || `${b.hook.title} | System Design`).trim();
+  const rawYtTitle = ytSafe(meta.youtube?.title || hookTitle).trim();
   const ytTitle = ensureShortsTag(rawYtTitle, 100);
   const ytDescParts = [
-    meta.youtube?.description || `${b.impact.headline}\n\nFix: ${b.fix.note}\n\n${b.close.question}`,
+    meta.youtube?.description || `${impactLine}\n\n${fixNote}\n\n${closeQuestion}`,
     sourceUrls.length ? `\nSources:\n${sourceUrls.map((u) => `- ${u}`).join('\n')}` : '',
-    '\n#Shorts #SystemDesign #SRE #DevOps',
+    '\n#Shorts #SystemDesign #TechHindi #AI',
   ].filter(Boolean);
   const ytDescription = truncateBytes(ytSafe(ytDescParts.join('\n')), 4900);
-  const ytTags = dedupeTags([...(meta.youtube?.tags || []).map(ytSafe), 'Shorts', 'system design', 'outage', 'SRE', 'DevOps', 'backend', 'software engineering']);
+  const ytTags = dedupeTags([...(meta.youtube?.tags || []).map(ytSafe), 'Shorts', 'system design', 'tech hindi', 'AI', 'software engineering']);
 
   const igTags = dedupeHashtags(meta.instagram?.hashtags?.length ? meta.instagram.hashtags : DEFAULT_HASHTAGS).slice(0, 10);
   const igBody = meta.instagram?.caption || [
-    `${b.hook.title} 🔴`,
+    `${hookTitle}`,
     '',
-    `${b.impact.headline}. ${b.fix.note}`,
+    `${impactLine}. ${fixNote}`,
     '',
-    `❓ ${b.close.question}`,
-    `🔖 ${b.close.cta}`,
+    `❓ ${closeQuestion}`,
+    `🔖 ${closeCta}`,
   ].join('\n');
   const igCaption = `${igBody.trim()}\n\n${igTags.join(' ')}`.slice(0, 2200);
-  const defaultOffsetMs = Math.round(Math.max(1, (b.hook.duration || 6) * 0.55) * 1000);
+  const defaultOffsetMs = Math.round(Math.max(1, hookDur * 0.55) * 1000);
   const thumbOffsetMs = Number.isFinite(meta.instagram?.thumbOffsetMs) ? Math.max(0, Math.round(meta.instagram.thumbOffsetMs)) : defaultOffsetMs;
 
   return {
@@ -134,7 +142,7 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
       description: ytDescription,
       tags: ytTags,
       categoryId: String(meta.youtube?.categoryId || '28'),
-      pinnedComment: meta.youtube?.pinnedComment || `${b.close.question} 👇`,
+      pinnedComment: meta.youtube?.pinnedComment || `${closeQuestion} 👇`,
     },
     instagram: {
       caption: igCaption,

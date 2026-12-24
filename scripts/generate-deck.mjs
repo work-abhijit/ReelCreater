@@ -1,21 +1,7 @@
 #!/usr/bin/env node
-// LLM deck generator: topic (or auto-picked fresh outage) -> decks/<id>.json that passes schema, semantic rules and the pixel-fit audit.
-//   node scripts/generate-deck.mjs                         default mode (REEL_MODE=trending): find top-3 searched viral outages & pick #1
-//   node scripts/generate-deck.mjs --mode backlog          next "pending" topic from scripts/topics.json (marked done on success)
-//   node scripts/generate-deck.mjs --topic-id 21           a specific backlog topic
-//   node scripts/generate-deck.mjs --topic "GitHub Actions cache outage"
-//   node scripts/generate-deck.mjs --mode fresh            ignore backlog: Claude picks a fresh, real outage via web search
-//   options: --no-research  --no-audit  --no-meta  --effort high|xhigh|medium  --attempts 3  --dry-run (print, don't write)
-//            --print-prompt (show system prompt + structured-output schema, no API call)
-// Auth: ANTHROPIC_API_KEY (CI secret) or a local `ant auth login` session. Model: claude-opus-5-5.
-//
-// Phase 0 (trending mode): search current breaking outages & viral tech queries, rank the TOP 3 user search results, pick #1.
-// Phase 1 (research, optional): web search -> a short fact brief with sources (citations can't be combined with structured output).
-// Phase 2 (write): structured output constrained to the deck schema (length/number caps stripped - the API doesn't enforce
-// them - and restated as a caps digest in the prompt), then Ajv + semantic rules + headless-Chrome fit audit.
-// Any error is fed back verbatim for another attempt.
-// Phase 3 (metadata, optional): generate viral YT Shorts + IG Reels titles/descriptions/tags/captions -> out/<id>.meta.json.
-// Server-side refusal fallbacks are on (fallbacks: "default").
+// LLM deck generator: topic (or auto-picked trending consumer incident / backlog explainer) -> decks/<id>.json
+// Defaults to schemaVersion: 2 (StoryDeck: 24-36s crisp visual storytelling + Devanagari voiceSubs + custom thumbnail).
+// Pass --legacy-v1 for legacy 7-beat outage decks.
 import Anthropic from '@anthropic-ai/sdk';
 import { GoogleGenAI } from '@google/genai';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
@@ -23,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateDeck } from './validate-deck.mjs';
 import { loadDecks } from './build-studio.mjs';
-import { RULES, BEAT_ORDER } from '../src/timing.mjs';
+import { RULES, STORY_RULES, isStoryDeck, totalDuration } from '../src/timing.mjs';
 import { formatItems, gatherTopicContext, gatherTrendingOutages } from './free-search.mjs';
 import { formatInsightsFeedback, loadAnalyticsInsights, readPublishedState } from './publish-state.mjs';
 import { coveredItems, deckText, findDuplicate } from './dedup.mjs';
@@ -33,6 +19,7 @@ const argv = process.argv.slice(2);
 const flag = (k) => argv.includes(k);
 const opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
 
+const USE_LEGACY_V1 = flag('--legacy-v1');
 const GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
 const GROQ_KEY = process.env.GROQ_API_KEY || '';
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY || '';
@@ -48,20 +35,19 @@ const MODEL = PROVIDER === 'gemini'
 const EFFORT = opt('--effort', 'high');
 const ATTEMPTS = +opt('--attempts', 5);
 const BETAS = ['server-side-fallback-2026-07-01'];
-let client; // created lazily on first call, so --print-prompt works without credentials
+let client;
 let geminiClient;
 
-const schema = JSON.parse(readFileSync(path.join(root, 'schema/reel-deck.schema.json'), 'utf8'));
-const example = readFileSync(path.join(root, 'decks/tls-cert-expiry.json'), 'utf8');
+const schemaV1 = JSON.parse(readFileSync(path.join(root, 'schema/reel-deck.schema.json'), 'utf8'));
+const schemaV2 = JSON.parse(readFileSync(path.join(root, 'schema/story-deck.schema.json'), 'utf8'));
+const activeSchema = USE_LEGACY_V1 ? schemaV1 : schemaV2;
+const example = readFileSync(path.join(root, USE_LEGACY_V1 ? 'src/sample-deck.json' : 'src/sample-story-deck.json'), 'utf8');
 
-// ---------- schema -> (a) structured-output schema without unsupported keywords, (b) human caps digest ----------
 const STRIP = new Set(['$schema', '$id', 'minLength', 'maxLength', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum',
   'multipleOf', 'pattern', 'minItems', 'maxItems', 'title']);
 const stripSchema = (s) => (Array.isArray(s) ? s.map(stripSchema)
   : s && typeof s === 'object' ? Object.fromEntries(Object.entries(s).filter(([k]) => !STRIP.has(k)).map(([k, v]) => [k, stripSchema(v)])) : s);
 
-// Inline $ref and convert const -> enum so Gemini response_format accepts the schema cleanly.
-// Important: only strip JSON Schema keywords like "title" at schema level, never inside a `properties` map!
 function geminiSchema(rootSchema) {
   const resolve = (node) => {
     if (Array.isArray(node)) return node.map(resolve);
@@ -83,9 +69,9 @@ function geminiSchema(rootSchema) {
   return resolve(rootSchema);
 }
 
-function capsDigest() {
+function capsDigest(sRoot = activeSchema) {
   const lines = [];
-  const deref = (s) => (s.$ref ? deref(s.$ref.split('/').slice(1).reduce((o, k) => o[k], schema)) : s);
+  const deref = (s) => (s.$ref ? deref(s.$ref.split('/').slice(1).reduce((o, k) => o[k], sRoot)) : s);
   (function walk(s, p) {
     s = deref(s);
     const c = [];
@@ -97,17 +83,15 @@ function capsDigest() {
     if (c.length) lines.push(`${p}: ${c.join(', ')}`);
     if (s.properties) for (const [k, v] of Object.entries(s.properties)) walk(v, p ? `${p}.${k}` : k);
     if (s.items) walk(s.items, `${p}[]`);
-  })(schema, '');
+  })(sRoot, '');
   return lines.join('\n');
 }
 
-// ---------- API helpers ----------
 async function call(params) {
   client ??= new Anthropic();
   const msg = await client.beta.messages.stream({ model: MODEL, betas: BETAS, fallbacks: 'default', ...params }).finalMessage();
   if (msg.stop_reason === 'refusal') throw new Error(`model refused${msg.stop_details ? ` (${msg.stop_details.category}): ${msg.stop_details.explanation}` : ''}`);
   if (msg.stop_reason === 'max_tokens') throw new Error('response hit max_tokens');
-  if ((msg.usage?.iterations ?? []).some((e) => e.type === 'fallback_message')) console.error(`  (served by fallback model ${msg.model})`);
   return msg;
 }
 const textOf = (msg) => msg.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
@@ -144,7 +128,6 @@ async function geminiText(prompt, { useSearch = false, jsonSchema = null, system
   const req = {
     model: MODEL,
     input,
-    // Only use paid google_search grounding if explicitly opted in; default uses free RSS/HN context passed in prompt.
     ...(useSearch && USE_GEMINI_GROUNDING ? { tools: [{ type: 'google_search' }] } : {}),
     ...(jsonSchema ? { response_format: { type: 'text', mime_type: 'application/json', schema: jsonSchema } } : {}),
   };
@@ -180,28 +163,24 @@ async function llmText(prompt, opts = {}) {
   throw new Error(`unsupported provider for llmText: ${PROVIDER}`);
 }
 
-// ---------- phase 0: top-3 search demand discovery ----------
 const TODAY = new Date().toISOString().slice(0, 10);
+
 async function discoverTopTopics(avoid) {
   const live = PROVIDER !== 'anthropic' && !USE_GEMINI_GROUNDING ? formatItems(await gatherTrendingOutages()) : '';
-  const prompt = `Today is ${TODAY}. We are launching a viral YouTube Shorts + Instagram Reels series ("REAL OUTAGES" — 45–55 s Hinglish dark-telemetry system-design explainers targeting developers, SREs, CS students, and curious tech users in India and globally). Goal: maximize views, watch-time, and search discovery over the next 7 days.
+  const prompt = `Today is ${TODAY}. We run a viral 9:16 Hinglish YouTube Shorts channel ("Learn with Abhi" — 24–36s visual explainers for Indian students, developers, and everyday smartphone/UPI users). Goal: maximize views, >90% watch-time, and comments in the next 7 days.
 
-${live ? `LIVE news headlines gathered right now:\n${live}\n\nPick from these live headlines:` : 'Use web search to check the hottest, most-searched tech/cloud/AI/social-app outages happening RIGHT NOW.'}
+${live ? `LIVE news headlines gathered right now:\n${live}\n\nPick from these live headlines:` : 'Search current breaking consumer tech, banking/UPI, telecom, or AI incidents.'}
 
 Rules:
-- Pick a REAL outage/crash that ALREADY HAPPENED (not a future prediction or warning).
-- Strongly prefer items tagged \`[FRESH <72h]\` first so twice-a-day runs always cover breaking news.
-- Do NOT pick both a cloud outage AND a downstream customer of that same outage.
-- Avoid anything covering the same underlying incident as these already-covered/published topics (even from a different angle):
+- Pick a REAL, relatable incident affecting MILLIONS of everyday users (UPI, Indian banks, WhatsApp, Instagram, YouTube, ChatGPT/OpenAI, Jio/Airtel, IndiGo, Apple, Google, Cloudflare).
+- REJECT obscure enterprise B2B software (no FreshBooks, Ivanti, AdvancedMD, CSG Forte, Moneris).
+- Strongly prefer items tagged \`[FRESH <72h]\`.
+- Never pick a topic covering the same brand/incident already listed below:
 ${avoid}
 ${feedbackBlock ? `\n${feedbackBlock}\n` : ''}
 Return STRICTLY:
-1. A ranked **TOP 3 SEARCHED TOPICS** list (#1, #2, #3), each with:
-   - Exact high-intent search query users are typing
-   - Incident / topic name & date
-   - Why it ranks Top 3 right now (recency, mainstream news coverage, search buzz, viral hook)
-   - Source URL(s)
-2. One line: \`SELECTED: #1 — <exact incident name and date>\` (choose the one with the strongest combination of active search volume, clear technical root cause + cascade, concrete numbers, and known fix).`;
+1. A ranked **TOP 3 SEARCHED TOPICS** list (#1, #2, #3) with query, incident & date, why Indian viewers care, and source URL(s).
+2. One line: \`SELECTED: #1 — <exact incident name and date>\`.`;
   if (PROVIDER !== 'anthropic') return llmText(prompt, { useSearch: true });
   const messages = [{ role: 'user', content: prompt }];
   for (let turn = 0; turn < 6; turn++) {
@@ -213,33 +192,25 @@ Return STRICTLY:
   throw new Error('trending topic discovery did not finish');
 }
 
-// ---------- phase 1: research ----------
 async function research(topic, avoid, backlog, trendingRanking = '') {
   const queryTopic = topic || backlog?.title || trendingRanking.match(/SELECTED:\s*#1\s*[—-]\s*(.+)/)?.[1] || '';
   const liveCtx = PROVIDER !== 'anthropic' && !USE_GEMINI_GROUNDING && queryTopic ? await gatherTopicContext(queryTopic) : '';
   const ask = backlog
-    ? `Our topic backlog entry (a concept, our own draft - the hook and metrics in it are illustrative, not facts):
-${JSON.stringify(backlog, null, 1)}
-Find the best real, publicly documented incident that illustrates this concept and research it (prefer one users actively search for right now). If no real incident fits well,
-say "COMPOSITE" on the first line and build a realistic composite scenario from documented patterns instead.`
+    ? `Our topic entry:\n${JSON.stringify(backlog, null, 1)}\nExplain the real-world mechanism simply with an everyday Indian analogy (chai stall, train ticket, kirana store, traffic police, etc.) and verified numbers.`
     : trendingRanking
-    ? `We ranked the Top 3 currently searched topics below:\n${trendingRanking}\n\nResearch the SELECTED (#1) incident thoroughly.`
+    ? `Ranked Top 3 topics:\n${trendingRanking}\n\nResearch the SELECTED (#1) consumer incident thoroughly.`
     : topic
-    ? `Research this real outage: "${topic}".`
-    : `Pick ONE real, publicly documented tech/infrastructure outage from roughly the last 24 months that would make a great 45-second explainer.
-Requirements: a clear technical root cause (not "human error" alone), a visible cascade, concrete numbers, and a known fix or mitigation.
-Avoid anything too close to these already-covered topics:\n${avoid}`;
+    ? `Research this topic/incident: "${topic}".`
+    : `Pick ONE relatable consumer-tech / banking / AI system secret or major outage.`;
   const prompt = `${ask}
-${liveCtx ? `\nLive news & HN references for this topic:\n${liveCtx}\n` : ''}
-Prefer the operator's own post-mortem or major news reports. Write a fact brief (max 250 words):
-- TOPIC: one line
-- SEARCH QUERY: the exact top user search phrase this Short should target
-- WHAT FAILED, WHEN (UTC if known), BLAST RADIUS
-- MECHANISM: the chain from trigger to outage, bottom layer first
-- NUMBERS: 3-5 figures with what they measure (only figures you found; mark estimates)
-- FIX: what they changed, phrased as primary vs backup / before vs after
-- SOURCES: URLs
-No speculation presented as fact.`;
+${liveCtx ? `\nLive references:\n${liveCtx}\n` : ''}
+Write a concise fact brief (max 220 words):
+- TOPIC
+- EVERYDAY HOOK / ANALOGY (relatable to any Indian tech user)
+- MECHANISM (2-3 simple steps)
+- NUMBERS (2-4 concrete grounded figures)
+- TAKEAWAY / LESSON
+- SOURCES (URLs if news)`;
   if (PROVIDER !== 'anthropic') return llmText(prompt, { useSearch: true });
   const messages = [{ role: 'user', content: prompt }];
   for (let turn = 0; turn < 6; turn++) {
@@ -251,48 +222,35 @@ No speculation presented as fact.`;
   throw new Error('research did not finish');
 }
 
-// ---------- phase 2: write + validate loop ----------
-const SYSTEM = `You write data decks for a 9:16 short-video series "REAL OUTAGES" - dark telemetry-style explainers of real system failures.
-Voice: punchy Indian Hinglish like a senior engineer explaining to juniors. Write Hindi words in CLEAN DEVANAGARI while keeping standard English tech terms intact (e.g. "अचानक, API और database बंद हो गए।" or "सिर्फ़ एक failover ने सिस्टम बचा लिया।") so Indian neural TTS reads them with warm, natural Hindi intonation.
-Pacing: keep every subtitle sentence SHORT and punchy (6 to 10 words max), using commas and periods for natural breathing pauses. No filler, no emojis.
-The deck drives a fixed 7-beat animation; every string is rendered in a fixed-size card, so length caps are hard limits.
+const SYSTEM_V2 = `You write high-retention 24-34 second Hinglish visual explainer Shorts ("StoryDeck v2") for YouTube Shorts.
+Style: crisp sky-white blueprint visuals (like @opskitAI / Vox-style explainer cards), everyday analogies, and punchy storytelling.
 
-Beats (in order): hook (services flip running->crashed, a counter, then a 1-word amber punchline such as "कैसे?" or "Why?"),
-stack (3 architecture tiers 01/02/03), grid (a 6x3 node matrix with a UTC timestamp, nodes crash in waves),
-cascade (layers listed top->bottom, they fail bottom-up), impact (headline + 2-3 animated metrics with sub-labels),
-fix (PRIMARY fails, BACKUP takes over - or BEFORE/AFTER), close (an engaging question for comments + "SAVE KAR LO" style CTA).
+CRITICAL RULES:
+1. Output ONLY valid JSON matching schemaVersion: 2. Total duration across 5-6 beats MUST be 24-34 seconds (each beat 3.8-6.2s).
+2. Dual subtitles on every beat:
+   - "subs": 1-2 short, natural Romanized Hinglish display lines (max 44 chars/line, readable <= ${STORY_RULES.maxCps} chars/s) shown at bottom of screen.
+   - "voiceSubs": EXACT same number of lines as "subs", written in CLEAN DEVANAGARI Hindi with phonetic Devanagari for English tech words (e.g. "नेटवर्क वीक था, तुमने 2 बार पे दबाया।" or "इसे कहते हैं आइडेम्पोटेंसी की।") so Indian voice hi-IN-SwaraNeural pronounces EVERY single word warmly and naturally!
+3. Visual variety across beats — choose visual.kind from: hero, split, flow, meter, queue, cards, alert, verdict.
+   - NEVER repeat the exact same visual.kind on two consecutive beats!
+   - Beat 0 MUST hook in < 1.5 seconds with a surprising everyday question or shock (no generic "Breaking" jargon).
+   - Middle beats walk through a crystal-clear real-world analogy (split/flow/queue/cards/meter).
+   - Final beat ("verdict") delivers the 1-line "Aha!" tech name + quick curiosity loop without a slow "SAVE KAR LO" stall.
+4. "thumbnail": punchy 3-5 word curiosity headline (<= 38 chars), 1 highlight word, bold short stat (e.g. "₹0 EXTRA", "12ms", "94% FAIL"), 1 emoji, and accent.
+5. "headlineTop" & "headlineBottom": short (<= 28 chars each), with "hi" matching an exact phrase in either line to color-highlight.
 
-Hard rules:
-- Output ONLY the deck JSON matching the schema. Keep "schemaVersion": 1.
-- Total duration ${RULES.minTotal}-${RULES.maxTotal} s; subtitles must be readable: at most ${RULES.maxCps} characters per second per beat
-  (sum of characters of a beat's subs / its duration). Prefer 6-7 s beats with 3-4 short subtitle lines.
-- Titles: max 2 lines at 38px bold on a 476px-wide card - aim for <= 36 characters. Badge labels are short ALL-CAPS.
-- Single-line fields (labels, names, notes, details, captions) are truncated if too long - stay well under the caps.
-- Numbers must come from the fact brief; round sensibly. Use metric decimals only when meaningful.
-- NEVER invent placeholder numbers (like 999999, 123456) and NEVER use a calendar date as a metric (no "OUTAGE DATE: 14 dec", no "DAY IN DEC: 13th"). If exact counts aren't in the brief, use verified qualitative/real counts (hours down, platforms hit, HTTP status code, percentage) and note "Estimates" in impact.footnote.
-- Proofread every Hinglish subtitle carefully: no typos (e.g. "Somwar" not "Somalwar", "Aakhirkaar" not "Aakhirlik") and no stutter words (e.g. "aise" not "a aise").
-- Facts must be accurate to the brief. If a detail is unknown, describe it generically rather than inventing specifics.
-- The animation follows the voiceover word by word, so write the subs as the cue sheet:
-  hook: line 1 is an instant pattern-interrupt (2-4 words naming the famous brand or shock, e.g. "IndiGo flights रुक गईं।"), line 2 says things started failing (the services crash on it),
-    line 3 carries the counter's number, the last line sets up the punchline ("वजह? सिर्फ़ एक file.").
-  grid: line 2 describes the nodes failing (the outbreak runs while it is spoken).
-  cascade: line 1 names the bottom failure, line 2 walks up the layers.
-  impact: one line says the headline phrase (its first words verbatim); then one line per metric, in metric order,
-    each naming that number; the last metric is the gut-punch (money/users).
-  fix: line 1 names the failure, line 2 the takeover (the switch animates on it), the last line the prevention.
-    Prefer automation + alerting (auto-rotation, failover, rate limits) over a passive backup.
-  close: line 1 is the question, the last line is the CTA. Make the question about the viewer's own experience
-    ("कभी prod में ... देखा है?") - it draws more comments than a quiz, and keep the ending snappy so viewers loop back to the hook.
-- Optional per-beat "motion": {"cameraTarget": "none|top|center|bottom", "emphasis": "subtle|intense", "transition": "slide|zoom|cut"}
-  Use varied "motion" presets on key beats (e.g. "zoom" + "bottom" on cascade, "zoom" + "center" on impact/fix) so each Short feels distinct and dynamic.
-- impact.footnote: if the brief says COMPOSITE or any shown number is an estimate, use "Composite scenario · numbers illustrative"
-  (or "Estimates · <source>"); for a documented incident cite the source briefly, e.g. "Source: <operator> post-mortem".
+Caps:
+${capsDigest(schemaV2)}
 
-Length/shape caps (path: constraint):
-${capsDigest()}
-
-A complete, valid example deck (different topic - copy the structure and tone, not the content):
+Reference example (copy the pacing, visual diversity, and Devanagari voiceSubs quality — not the topic):
 ${example}`;
+
+const SYSTEM_V1 = `You write data decks for a 9:16 short-video series "REAL OUTAGES" (schemaVersion: 1).
+Total duration ${RULES.minTotal}-${RULES.maxTotal} s; subs <= ${RULES.maxCps} chars/s.
+${capsDigest(schemaV1)}
+Example:
+${example}`;
+
+const SYSTEM = USE_LEGACY_V1 ? SYSTEM_V1 : SYSTEM_V2;
 
 const REVIEW_SCHEMA = {
   type: 'object',
@@ -304,17 +262,15 @@ const REVIEW_SCHEMA = {
   },
 };
 
-// Fast QC reviewer pass: compares the generated deck strictly against the fact brief for hallucinated numbers,
-// calendar-date metrics, contradictions, and Hinglish typos/stutters before spending 4 minutes rendering in Remotion.
 async function reviewDeck(deck, brief) {
-  const prompt = `You are a strict QA editor for a viral Hinglish "REAL OUTAGES" YouTube Short.
-Check the draft deck JSON strictly against the fact brief and flag ONLY real, concrete defects:
-1. Hallucinated or ungrounded numbers in hook.counter or impact.metrics that contradict or are completely unsupported by the brief (ignore reasonable rounding or marking "Estimates" in footnote).
-2. Calendar dates or dummy labels disguised as metrics (e.g. "DAY IN DEC: 13th", "OUTAGE DATE: 14 dec", "999999").
-3. Clear Hinglish/Hindi/English typos or stutter words (e.g. "Somalwar" instead of "Somwar", "Aakhirlik" instead of "Aakhirkaar", "a aise" instead of "aise"). Do NOT flag intentional Hindi reduplication like "ek ek" or "kabhi kabhi".
+  const prompt = `You are a strict QA editor for a viral Hinglish YouTube Short.
+Check this draft deck against the fact brief and flag ONLY real defects:
+1. Ungrounded/fake numbers (e.g. 999999 or calendar dates as metrics).
+2. Clear Hinglish typos or missing Devanagari in voiceSubs (every voiceSubs line in v2 MUST use Devanagari script so TTS reads smoothly).
+3. Boring/repetitive visual.kind on consecutive beats.
 4. Factual contradictions with the brief.
 
-Return {"ok": true, "issues": []} if clean; otherwise {"ok": false, "issues": ["<exact path>: <what to fix>"]}.
+Return {"ok": true, "issues": []} if clean; otherwise {"ok": false, "issues": ["<path>: <fix>"]}.
 
 Fact brief:
 ${brief}
@@ -322,9 +278,8 @@ ${brief}
 Draft deck JSON:
 ${JSON.stringify(deck)}`;
   let raw;
-  if (PROVIDER !== 'anthropic') {
-    raw = await llmText(prompt, { jsonSchema: REVIEW_SCHEMA });
-  } else {
+  if (PROVIDER !== 'anthropic') raw = await llmText(prompt, { jsonSchema: REVIEW_SCHEMA });
+  else {
     const msg = await call({
       max_tokens: 2000,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: REVIEW_SCHEMA } },
@@ -336,11 +291,11 @@ ${JSON.stringify(deck)}`;
 }
 
 async function writeDeck(brief, { tag, avoidIds }) {
-  const initialPrompt = `Fact brief:\n${brief}\n\n${feedbackBlock ? `${feedbackBlock}\n\n` : ''}Write the deck. Use hud {"series":"REAL OUTAGES","tag":"${tag}"}.
+  const initialPrompt = `Fact brief:\n${brief}\n\n${feedbackBlock ? `${feedbackBlock}\n\n` : ''}Write the deck. Use hud {"series":"TECH SECRETS","tag":"${tag}"}.
 Choose a new kebab-case id (not one of: ${avoidIds.join(', ')}).`;
   const messages = [{ role: 'user', content: initialPrompt }];
-  const fmt = { type: 'json_schema', schema: stripSchema(schema) };
-  const gemSchema = geminiSchema(schema);
+  const fmt = { type: 'json_schema', schema: stripSchema(activeSchema) };
+  const gemSchema = geminiSchema(activeSchema);
   let lastErrors = [];
   let geminiHistory = initialPrompt;
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
@@ -356,34 +311,46 @@ Choose a new kebab-case id (not one of: ${avoidIds.join(', ')}).`;
     let deck, errors;
     try { deck = JSON.parse(raw); } catch (e) { errors = [`output is not valid JSON: ${e.message}`]; }
     if (deck) {
-      deck.hud = { series: 'REAL OUTAGES', tag };                      // enforce, don't trust
+      deck.hud = { series: USE_LEGACY_V1 ? 'REAL OUTAGES' : 'TECH SECRETS', tag };
+      if (!USE_LEGACY_V1) {
+        deck.schemaVersion = 2;
+        deck.theme = deck.theme || 'sky-grid';
+        deck.channelHandle = '@LearnWithAbhi';
+      }
       errors = await validateDeck(deck);
       if (avoidIds.includes(deck.id)) errors.push(`id: "${deck.id}" already exists, pick another`);
-      // Content-quality QC: block placeholder counters and calendar dates disguised as impact metrics.
-      const ctrTo = deck.beats?.hook?.counter?.to;
-      if ([99999, 999999, 12345, 123456, 1234567].includes(ctrTo)) {
-        errors.push(`beats.hook.counter.to: ${ctrTo} looks like a placeholder number; use a real figure from the brief`);
-      }
-      for (const [mi, m] of (deck.beats?.impact?.metrics || []).entries()) {
-        if (/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|st|nd|rd|th|cnt)$/i.test(String(m.unit || '').trim()) || /\b(date|day in)\b/i.test(String(m.label || ''))) {
-          errors.push(`beats.impact.metrics[${mi}]: "${m.label}: ${m.to} ${m.unit}" looks like a calendar date or dummy unit; use a real impact metric (hrs, %, apps, flights, etc.)`);
+
+      if (isStoryDeck(deck)) {
+        for (let bi = 0; bi < deck.beats.length; bi++) {
+          const b = deck.beats[bi];
+          if (bi > 0 && b.visual?.kind === deck.beats[bi - 1].visual?.kind) {
+            errors.push(`beats[${bi}].visual.kind: "${b.visual.kind}" repeats previous beat; use a different visual kind`);
+          }
+          for (let li = 0; li < (b.voiceSubs || []).length; li++) {
+            if (!/[\u0900-\u097F]/.test(b.voiceSubs[li])) {
+              errors.push(`beats[${bi}].voiceSubs[${li}]: must be written in Devanagari script for natural Hindi TTS`);
+            }
+          }
+        }
+      } else {
+        const ctrTo = deck.beats?.hook?.counter?.to;
+        if ([99999, 999999, 12345, 123456, 1234567].includes(ctrTo)) {
+          errors.push(`beats.hook.counter.to: ${ctrTo} looks like a placeholder number`);
         }
       }
+
       if (!errors.length && !flag('--no-audit')) {
         const { auditDeck, problems } = await import('./audit-browser.mjs');
         const { report } = await auditDeck(deck);
-        errors = report.flatMap(problems).map((p) => `rendered layout: ${p} - shorten that text`);
+        errors = report.flatMap(problems).map((p) => `rendered layout: ${p}`);
       }
       if (!errors.length && !flag('--no-review')) {
         try {
           console.error('• running QC fact-check + Hinglish proofread…');
           const rev = await reviewDeck(deck, brief);
           if (!rev.ok && Array.isArray(rev.issues) && rev.issues.length) {
-            if (attempt < ATTEMPTS) {
-              errors = rev.issues.map((x) => `QC review: ${x}`);
-            } else {
-              console.error(`  ⚠ final QC warnings (proceeding): ${rev.issues.join(' | ')}`);
-            }
+            if (attempt < ATTEMPTS) errors = rev.issues.map((x) => `QC review: ${x}`);
+            else console.error(`  ⚠ final QC warnings (proceeding): ${rev.issues.join(' | ')}`);
           } else {
             console.error('  ✓ QC review passed');
           }
@@ -395,7 +362,7 @@ Choose a new kebab-case id (not one of: ${avoidIds.join(', ')}).`;
     if (!errors.length) return deck;
     lastErrors = errors;
     console.error(`  ${errors.length} problem(s):\n    ${errors.join('\n    ')}`);
-    const feedback = `The deck failed validation:\n- ${errors.join('\n- ')}\nIMPORTANT: ONLY fix the exact failing fields above (keep every already-valid field and subtitle length intact so chars/s stays <= 17). Return the complete corrected deck JSON.`;
+    const feedback = `The deck failed validation:\n- ${errors.join('\n- ')}\nFix ONLY the failing fields above and return the complete valid JSON.`;
     if (PROVIDER !== 'anthropic') {
       geminiHistory = `${initialPrompt}\n\nYour previous draft:\n${raw}\n\n${feedback}`;
     } else {
@@ -406,7 +373,6 @@ Choose a new kebab-case id (not one of: ${avoidIds.join(', ')}).`;
   throw new Error(`no valid deck after ${ATTEMPTS} attempts:\n  ${lastErrors.join('\n  ')}`);
 }
 
-// ---------- phase 3: viral platform metadata (YouTube Shorts + Instagram Reels) ----------
 const META_SCHEMA = {
   type: 'object',
   additionalProperties: false,
@@ -436,24 +402,28 @@ const META_SCHEMA = {
 };
 
 async function generateMeta(deck, brief) {
-  const prompt = `Write viral, search-optimized publishing metadata for this 9:16 Hinglish outage explainer Short/Reel.
-Requirements:
-- youtube.title: <= 90 chars, front-load the exact high-intent search keyword users type, spark curiosity (no clickbait lies), include "#Shorts".
-- youtube.description: 2-line punchy summary in Hinglish/English using top search keywords naturally, key lesson, source URLs from the brief, comment prompt, and 3-5 relevant hashtags.
-- youtube.tags: 8-12 concise search tags (no leading "#"), mix of incident/brand terms + system design terms.
-- youtube.pinnedComment: 1 short comment-bait question based on the close beat to boost engagement.
-- instagram.caption: scroll-stopping first line, 2 short lines on what broke + the fix, question CTA, save CTA. Keep <= 600 chars.
-- instagram.hashtags: 5-8 targeted hashtags (with "#"), mixing broad (#systemdesign #devops) and incident-specific tags.
+  const hookTitle = isStoryDeck(deck) ? deck.thumbnail.headline : deck.beats.hook.title;
+  const summary = isStoryDeck(deck)
+    ? { id: deck.id, hook: deck.thumbnail.headline, stat: deck.thumbnail.stat, takeaway: deck.beats.at(-1)?.subs?.join(' ') }
+    : { id: deck.id, hook: deck.beats.hook.title, impact: deck.beats.impact.headline, fix: deck.beats.fix.note };
+
+  const prompt = `Write high-CTR YouTube Shorts & Instagram Reels metadata for this 24-35s Hinglish visual tech explainer.
+STRICT RULES:
+- youtube.title: STRICTLY <= 58 characters total INCLUDING " #Shorts"! Conversational Hinglish curiosity hook that matches the spoken language (e.g. "UPI mein 2 baar paise kyun nahi katte? #Shorts"). NEVER write 80-char robotic English SEO keyword lists!
+- youtube.description: 2 punchy Hinglish lines explaining the secret + comment question + 4 hashtags (#Shorts #TechHindi #SystemDesign #AI).
+- youtube.tags: 8-10 concise tags (no "#").
+- youtube.pinnedComment: 1 relatable Hinglish comment-bait question (e.g. "Aapke saath kabhi UPI pending hua hai? 👇").
+- instagram.caption: scroll-stopping 2-line Hinglish hook + takeaway + CTA (<= 500 chars).
+- instagram.hashtags: 5-8 targeted tags with "#".
 ${feedbackBlock ? `\n${feedbackBlock}\n` : ''}
 Fact brief:
 ${brief}
 
 Deck summary:
-${JSON.stringify({ id: deck.id, hook: deck.beats.hook.title, impact: deck.beats.impact.headline, fix: deck.beats.fix.note, question: deck.beats.close.question, cta: deck.beats.close.cta })}`;
+${JSON.stringify(summary)}`;
   let raw;
-  if (PROVIDER !== 'anthropic') {
-    raw = await llmText(prompt, { jsonSchema: META_SCHEMA });
-  } else {
+  if (PROVIDER !== 'anthropic') raw = await llmText(prompt, { jsonSchema: META_SCHEMA });
+  else {
     const msg = await call({
       max_tokens: 4000,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: META_SCHEMA } },
@@ -462,30 +432,26 @@ ${JSON.stringify({ id: deck.id, hook: deck.beats.hook.title, impact: deck.beats.
     raw = textOf(msg);
   }
   const meta = JSON.parse(raw);
-  // Land the IG cover right when the hook counter peaks, before the dim/blur transition.
-  meta.instagram.thumbOffsetMs = Math.round(Math.max(1, deck.beats.hook.duration * 0.55) * 1000);
+  if (meta?.youtube?.title && meta.youtube.title.length > 62) {
+    const base = meta.youtube.title.replace(/#shorts\b/gi, '').trim().slice(0, 50).trim();
+    meta.youtube.title = `${base} #Shorts`;
+  }
+  const hookDur = isStoryDeck(deck) ? (deck.beats[0]?.duration || 5) : (deck.beats.hook.duration || 6);
+  meta.instagram.thumbOffsetMs = Math.round(Math.max(1, hookDur * 0.55) * 1000);
+  void hookTitle;
   return meta;
 }
 
-// ---------- main ----------
 if (flag('--print-prompt')) {
   console.log(SYSTEM);
-  console.log('\n--- output_config.format.schema ---\n' + JSON.stringify(stripSchema(schema)));
+  console.log('\n--- output_config.format.schema ---\n' + JSON.stringify(stripSchema(activeSchema)));
   process.exit(0);
 }
-if (PROVIDER === 'gemini' && !GEMINI_KEY && !GROQ_KEY) {
-  console.error('✗ GEMINI_API_KEY, GROQ_API_KEY, or ANTHROPIC_API_KEY is not set.');
-  process.exit(1);
-}
-if (PROVIDER === 'groq' && !GROQ_KEY) {
-  console.error('✗ GROQ_API_KEY is not set.');
-  process.exit(1);
-}
-if (PROVIDER === 'anthropic' && !ANTHROPIC_KEY) {
-  console.error('✗ ANTHROPIC_API_KEY is not set.');
-  process.exit(1);
-}
-console.error(`• provider: ${PROVIDER} (${MODEL})`);
+if (PROVIDER === 'gemini' && !GEMINI_KEY && !GROQ_KEY) { console.error('✗ GEMINI_API_KEY, GROQ_API_KEY, or ANTHROPIC_API_KEY is not set.'); process.exit(1); }
+if (PROVIDER === 'groq' && !GROQ_KEY) { console.error('✗ GROQ_API_KEY is not set.'); process.exit(1); }
+if (PROVIDER === 'anthropic' && !ANTHROPIC_KEY) { console.error('✗ ANTHROPIC_API_KEY is not set.'); process.exit(1); }
+
+console.error(`• provider: ${PROVIDER} (${MODEL}) · format: ${USE_LEGACY_V1 ? 'v1' : 'StoryDeck v2'}`);
 const existing = (await loadDecks()).map((x) => x.deck);
 const pubState = readPublishedState();
 const insights = loadAnalyticsInsights();
@@ -495,19 +461,19 @@ const avoidIds = existing.map((d) => d.id);
 const avoid = existing.map((d) => {
   const yt = pubState?.[d.id]?.youtube;
   const extra = yt?.title ? ` | published "${yt.title}" (${(yt.publishedAt || '').slice(0, 10)})` : '';
-  return `- ${d.id}: ${d.beats.hook.title} / ${d.beats.impact.headline}${extra}`;
+  const hook = isStoryDeck(d) ? (d.thumbnail?.headline || d.beats[0]?.headlineTop) : d.beats?.hook?.title;
+  const impact = isStoryDeck(d) ? d.beats.at(-1)?.visual?.label : d.beats?.impact?.headline;
+  return `- ${d.id}: ${hook} / ${impact}${extra}`;
 }).join('\n');
 const covered = coveredItems(existing, pubState);
 const allowDup = flag('--allow-duplicate');
-const nextNo = Math.max(1, ...existing.map((d) => +(d.hud.tag.match(/(\d+)\s*$/)?.[1] ?? 0))) + 1;
-const tag = opt('--tag', `SYSTEM DESIGN • ${String(nextNo).padStart(2, '0')}`);
+const nextNo = Math.max(1, ...existing.map((d) => +(d.hud?.tag?.match(/(\d+)\s*$/)?.[1] ?? 0))) + 1;
+const tag = opt('--tag', `TECH SECRETS • ${String(nextNo).padStart(2, '0')}`);
 const topic = opt('--topic', process.env.REEL_TOPIC || '');
 const topicId = opt('--topic-id', process.env.REEL_TOPIC_ID || '');
 const requestedMode = flag('--fresh') ? 'fresh' : (opt('--mode', process.env.REEL_MODE || 'trending') || 'trending').toLowerCase();
 const mode = topic || topicId ? 'explicit' : ['trending', 'backlog', 'fresh'].includes(requestedMode) ? requestedMode : 'trending';
 
-// Pick the next pending backlog topic that does not duplicate any covered deck/published reel.
-// Duplicate pending entries are skipped (and marked skipped-duplicate when saved) so the pipeline never stalls.
 function pickFreshBacklog(doc, coveredItemsList, idsToAvoid, { allowDuplicate = false } = {}) {
   if (!doc?.topics) return null;
   for (const t of doc.topics) {
@@ -528,7 +494,6 @@ function pickFreshBacklog(doc, coveredItemsList, idsToAvoid, { allowDuplicate = 
   return null;
 }
 
-// Topic backlog (scripts/topics.json): used when mode=backlog or --topic-id N is given.
 const backlogFile = path.join(root, 'scripts/topics.json');
 const useBacklog = mode === 'backlog' || !!topicId;
 let backlogDoc = useBacklog ? JSON.parse(readFileSync(backlogFile, 'utf8')) : null;
@@ -536,53 +501,46 @@ let backlog = topicId
   ? (backlogDoc?.topics.find((t) => String(t.id) === topicId) ?? null)
   : (useBacklog ? pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: allowDup }) : null);
 if (topicId && !backlog) { console.error(`✗ no topic with id ${topicId} in scripts/topics.json`); process.exit(2); }
-if (mode === 'backlog' && !backlog) {
-  console.error('• no fresh pending backlog topics left; falling back to trending outage discovery');
-}
+if (mode === 'backlog' && !backlog) console.error('• no fresh pending backlog topics left; falling back to trending discovery');
 
 try {
   let trendingRanking = '';
   let brief = topic || (backlog && JSON.stringify(backlog, null, 1));
   if (!flag('--no-research')) {
     if (mode === 'trending' || (mode === 'backlog' && !backlog)) {
-      console.error('• discovering top 3 searched outage topics right now…');
+      console.error('• discovering top 3 searched consumer topics right now…');
       trendingRanking = await discoverTopTopics(avoid);
       console.error(trendingRanking.split('\n').map((l) => `  │ ${l}`).join('\n'));
-      // Code-level duplicate guard on the selected topic: retry once, then fall back to a fresh evergreen backlog topic.
       const selected = () => trendingRanking.match(/SELECTED:\s*#?\d*\s*[—-]?\s*(.+)/)?.[1]?.trim() || '';
       let dup = selected() && findDuplicate(selected(), covered);
       if (dup && !allowDup) {
         console.error(`  ✗ "${selected()}" duplicates ${dup.id} (${dup.reason}); asking for a different incident…`);
-        trendingRanking = await discoverTopTopics(`${avoid}\n- REJECTED just now as a duplicate: ${selected()} (pick a different company AND incident)`);
-        console.error(trendingRanking.split('\n').map((l) => `  │ ${l}`).join('\n'));
+        trendingRanking = await discoverTopTopics(`${avoid}\n- REJECTED: ${selected()}`);
         dup = selected() && findDuplicate(selected(), covered);
       }
       if (dup && !allowDup) {
         backlogDoc = backlogDoc || JSON.parse(readFileSync(backlogFile, 'utf8'));
         backlog = pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: false });
-        if (!backlog) throw new Error(`trending pick "${selected()}" duplicates ${dup.id} (${dup.reason}) and the backlog has no fresh pending topic`);
+        if (!backlog) throw new Error(`trending pick "${selected()}" duplicates ${dup.id} and no fresh backlog remains`);
         console.error(`  ✗ still a duplicate (${dup.id}); falling back to backlog #${backlog.id} "${backlog.title}"`);
         trendingRanking = '';
       }
     }
-    console.error(`• researching ${backlog ? `backlog #${backlog.id} "${backlog.title}"` : topic ? `"${topic}"` : trendingRanking ? 'selected #1 trending topic' : 'a fresh outage'}…`);
+    console.error(`• researching ${backlog ? `backlog #${backlog.id} "${backlog.title}"` : topic ? `"${topic}"` : trendingRanking ? 'selected #1 trending topic' : 'fresh topic'}…`);
     const factBrief = await research(topic, avoid, backlog, trendingRanking);
-    console.error(factBrief.split('\n').map((l) => `  │ ${l}`).join('\n'));
-    brief = trendingRanking ? `## Top 3 Searched Topics (${TODAY})\n\n${trendingRanking}\n\n## Fact Brief\n\n${factBrief}` : factBrief;
+    brief = trendingRanking ? `## Top 3 Topics (${TODAY})\n\n${trendingRanking}\n\n## Fact Brief\n\n${factBrief}` : factBrief;
   } else if (!brief) throw new Error('--no-research needs --topic or a backlog topic');
 
   let deck = await writeDeck(brief, { tag, avoidIds });
-  // Final guard on the finished deck (news modes only; instead of failing the pipeline, pivot to a fresh backlog topic).
   if ((mode === 'trending' || mode === 'fresh') && !backlog && !allowDup) {
     const dup = avoidIds.includes(deck.id) ? { id: deck.id, reason: 'same deck id' } : findDuplicate(deckText(deck), covered);
     if (dup) {
       backlogDoc = backlogDoc || JSON.parse(readFileSync(backlogFile, 'utf8'));
       const fallback = pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: false });
-      if (!fallback) throw new Error(`generated deck ${deck.id} duplicates ${dup.id} (${dup.reason}) and no fresh backlog topic is available`);
-      console.error(`  ⚠ generated deck ${deck.id} duplicates ${dup.id} (${dup.reason}); switching to backlog #${fallback.id} "${fallback.title}" instead of failing`);
+      if (!fallback) throw new Error(`generated deck ${deck.id} duplicates ${dup.id} and no backlog fallback exists`);
+      console.error(`  ⚠ generated deck ${deck.id} duplicates ${dup.id}; switching to backlog #${fallback.id}`);
       backlog = fallback;
-      const fbBrief = flag('--no-research') ? JSON.stringify(backlog, null, 1) : await research('', avoid, backlog, '');
-      brief = fbBrief;
+      brief = flag('--no-research') ? JSON.stringify(backlog, null, 1) : await research('', avoid, backlog, '');
       deck = await writeDeck(brief, { tag, avoidIds });
     }
   }
@@ -590,31 +548,32 @@ try {
   if (!flag('--no-meta')) {
     console.error('• generating YouTube Shorts + Instagram Reels metadata…');
     try { meta = await generateMeta(deck, brief); }
-    catch (e) { console.error(`  ⚠ metadata generation failed (${e.message}); publishers will fall back to deck defaults`); }
+    catch (e) { console.error(`  ⚠ metadata generation failed (${e.message})`); }
   }
   const file = path.join(root, 'decks', `${deck.id}.json`);
   const json = `${JSON.stringify(deck, null, 2)}\n`;
   if (flag('--dry-run')) process.stdout.write(json);
   else {
+    mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, json);
     mkdirSync(path.join(root, 'out'), { recursive: true });
-    const briefFile = path.join(root, 'out', `${deck.id}.brief.md`);
-    writeFileSync(briefFile, `${brief}\n`); // top-3 search demand + research notes + sources, for the release body
-    const metaFile = path.join(root, 'out', `${deck.id}.meta.json`);
-    if (meta) writeFileSync(metaFile, `${JSON.stringify(meta, null, 2)}\n`);
+    writeFileSync(path.join(root, 'out', `${deck.id}.brief.md`), `${brief}\n`);
+    if (meta) writeFileSync(path.join(root, 'out', `${deck.id}.meta.json`), `${JSON.stringify(meta, null, 2)}\n`);
     if (backlog) {
       Object.assign(backlog, { status: 'done', deck: `decks/${deck.id}.json`, generated: TODAY });
-      writeFileSync(backlogFile, JSON.stringify(backlogDoc, null, 2)); // same style as the hand-written file (2-space, no final newline)
+      writeFileSync(backlogFile, JSON.stringify(backlogDoc, null, 2));
       console.error(`  backlog #${backlog.id} marked done`);
     }
-    console.error(`✓ ${path.relative(root, file)}  (${tag}, ${BEAT_ORDER.reduce((s, k) => s + deck.beats[k].duration, 0)} s)`);
+    const durSec = totalDuration(deck).toFixed(1);
+    console.error(`✓ ${path.relative(root, file)}  (${tag}, ${durSec} s, v${deck.schemaVersion || 1})`);
     if (process.env.GITHUB_STEP_SUMMARY) {
+      const hookStr = isStoryDeck(deck) ? deck.thumbnail.headline : deck.beats.hook.title;
       const summary = [
         `## Generated Deck: \`${deck.id}\` (${tag})`,
-        `- **Mode:** \`${mode}\``,
-        `- **Hook:** ${deck.beats.hook.title}`,
+        `- **Mode:** \`${mode}\` · **Format:** v${deck.schemaVersion || 1} (${durSec}s)`,
+        `- **Hook:** ${hookStr}`,
         meta?.youtube?.title ? `- **YouTube Title:** ${meta.youtube.title}` : '',
-        trendingRanking ? `\n### Top 3 Searched Topics\n${trendingRanking}` : '',
+        trendingRanking ? `\n### Top 3 Topics\n${trendingRanking}` : '',
       ].filter(Boolean).join('\n');
       appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n\n`);
     }

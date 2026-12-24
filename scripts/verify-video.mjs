@@ -30,7 +30,7 @@ const video = arg('--video');
 if (!video) { console.error('usage: verify-video.mjs --video out/x.mp4 [--require-audio]'); process.exit(2); }
 if (!existsSync(video)) { console.error(`✗ video not found: ${video}`); process.exit(1); }
 
-const minDur = +arg('--min-dur', '35');
+const minDur = +arg('--min-dur', '20');
 const maxDur = +arg('--max-dur', '60');
 const requireAudio = flag('--require-audio');
 const sizeBytes = statSync(video).size;

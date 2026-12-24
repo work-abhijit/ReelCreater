@@ -35,10 +35,12 @@ export function classifyCategory(text) {
 
 /** Classify hook style from the deck hook beat (falls back to title heuristics). */
 export function classifyHookStyle(deck, title = '') {
-  const hook = deck?.beats?.hook;
-  if (hook?.counter?.to && Number(hook.counter.to) > 0) return 'numeric-counter';
-  const text = `${hook?.title || ''} ${title}`.trim();
-  if (/\?|कैसे|kyun|why|what broke/i.test(text)) return 'question';
+  const isV2 = Array.isArray(deck?.beats);
+  const hook = isV2 ? deck.beats[0] : deck?.beats?.hook;
+  if (!isV2 && hook?.counter?.to && Number(hook.counter.to) > 0) return 'numeric-counter';
+  const hookText = isV2 ? `${deck?.thumbnail?.headline || ''} ${hook?.headlineTop || ''} ${hook?.headlineBottom || ''}` : (hook?.title || '');
+  const text = `${hookText} ${title}`.trim();
+  if (/\?|कैसे|kyun|kaise|why|what broke/i.test(text)) return 'question';
   if (/\b(breaking|outage|down|crash|failed)\b/i.test(text)) return 'breaking-news';
   return 'statement';
 }
@@ -157,8 +159,10 @@ export function buildInsights({
     const likeRate = v.views > 0 ? v.likes / v.views : 0;
     const commentRate = v.views > 0 ? v.comments / v.views : 0;
     const engagementRate = v.views > 0 ? (v.likes + v.comments * 3) / v.views : 0;
-    const durationSec = v.durationSec || (deck ? Object.values(deck.beats || {}).reduce((s, b) => s + Number(b?.duration || 0), 0) : 0);
-    const category = classifyCategory(`${v.title} ${deck?.beats?.hook?.title || ''} ${deck?.id || ''}`);
+    const beatsArr = deck ? (Array.isArray(deck.beats) ? deck.beats : Object.values(deck.beats || {})) : [];
+    const durationSec = v.durationSec || beatsArr.reduce((s, b) => s + Number(b?.duration || 0), 0);
+    const hookTitle = Array.isArray(deck?.beats) ? (deck.thumbnail?.headline || deck.beats[0]?.headlineTop || '') : (deck?.beats?.hook?.title || '');
+    const category = classifyCategory(`${v.title} ${hookTitle} ${deck?.id || ''}`);
     const hookStyle = classifyHookStyle(deck, v.title);
     const durationBucket = classifyDurationBucket(durationSec);
     const slotIst = istSlotLabel(v.publishedAt);

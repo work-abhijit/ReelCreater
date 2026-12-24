@@ -6,7 +6,7 @@
 //   red   = failure -> Am7 pad, heartbeat kick and hats get loud
 //   amber = suspense / question -> Fmaj7 pad
 // It fades in over the first beat and out over the last 1.5 s; the kick drops out before the end.
-import { beatList, beatTiming, sfxEvents, rng, leadOf } from './timing.mjs';
+import { beatList, beatEntries, beatTiming, sfxEvents, rng, leadOf, totalDuration, isStoryDeck } from './timing.mjs';
 import { glowOpacities } from './engine.mjs';
 
 // [freq, startOffset, dur, wave, vol, endFreq?]: oscillator with exponential pitch glide, 6 ms attack, exponential decay
@@ -132,8 +132,8 @@ export const LEVELS = {
   duck: -10,          // extra sidechain ducking while the narrator speaks (-32 dBFS under voice)
   cuePeak: -6,        // subtle UI transition cues so speech stays clear on phone speakers
 };
-const db = (x) => Math.pow(10, x / 20);
-const rms = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * a[i]; return Math.sqrt(s / Math.max(1, a.length)); };
+export const db = (x) => Math.pow(10, x / 20);
+export const rms = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * a[i]; return Math.sqrt(s / Math.max(1, a.length)); };
 
 /** RMS over only the "speaking" 20 ms blocks (within 30 dB of the loudest block). */
 export function activeRms(a, sr) {
@@ -144,7 +144,7 @@ export function activeRms(a, sr) {
 }
 
 /** 0..1 "voice is speaking" envelope: 10 ms gate, 30 ms attack, 350 ms release. */
-function speechEnvelope(v, sr) {
+export function speechEnvelope(v, sr) {
   const B = Math.round(sr * 0.01), env = new Float32Array(v.length);
   const thr = activeRms(v, sr) * db(-24), up = 1 - Math.exp(-0.01 / 0.03), down = 1 - Math.exp(-0.01 / 0.35);
   let e = 0;
@@ -159,6 +159,7 @@ function speechEnvelope(v, sr) {
 /** Cue track alone (every sfxEvents cue), unscaled. */
 function renderCues(deck, sr, n) {
   const out = new Float32Array(n);
+  if (isStoryDeck(deck)) return out;
   const fx = Object.fromEntries(Object.entries(SFX_RECIPES).map(([k, r]) => [k, renderTones(r, sr)]));
   for (const [at, kind] of sfxEvents(deck)) {
     const s = fx[kind], i0 = Math.round(at * sr), g = SFX_GAIN[kind];
@@ -167,12 +168,18 @@ function renderCues(deck, sr, n) {
   return out;
 }
 
-/** Full soundtrack, mono Float32 at `sr`, soft-limited to 0.95. Deterministic: same input, same samples.
- *  voice: optional Float32Array at `sr`, already placed on the deck's timeline (see placeVoice). When present,
- *  the bed sits lower and ducks while the narrator speaks. */
+/** Full soundtrack, mono Float32 at `sr`, soft-limited to 0.95. Deterministic: same input, same samples. */
 export function renderSoundtrack(deck, sr = 48000, voice = null) {
-  const total = beatList(deck).reduce((s, b) => s + b.duration, 0);
+  const total = totalDuration(deck);
   const n = Math.round(total * sr);
+  if (isStoryDeck(deck)) {
+    const mix = new Float32Array(n);
+    if (voice) {
+      const vG = db(LEVELS.voice) / activeRms(voice, sr);
+      for (let i = 0; i < n; i++) mix[i] = 0.95 * Math.tanh(((voice[i] || 0) * vG) / 0.95);
+    }
+    return mix;
+  }
   const bed = renderBed(deck, sr, total), cues = renderCues(deck, sr, n);
   const bedG = db(voice ? LEVELS.bedUnderVoice : LEVELS.bedAlone) / rms(bed);
   let cuePk = 0; for (let i = 0; i < n; i++) cuePk = Math.max(cuePk, Math.abs(cues[i]));
@@ -188,13 +195,13 @@ export function renderSoundtrack(deck, sr = 48000, voice = null) {
   return mix;
 }
 
-/** Put each beat's narration on the timeline: beat start + leadOf(beat). clips: { [beatType]: Float32Array at sr }. */
+/** Put each beat's narration on the timeline: beat start + leadOf(beat). clips: { [beatKey]: Float32Array at sr }. */
 export function placeVoice(deck, clips, sr) {
-  const n = Math.round(beatList(deck).reduce((s, b) => s + b.duration, 0) * sr), out = new Float32Array(n);
+  const n = Math.round(totalDuration(deck) * sr), out = new Float32Array(n);
   let start = 0;
-  for (const b of beatList(deck)) {
-    const c = clips[b.type];
-    if (c) { const i0 = Math.round((start + leadOf(b.type)) * sr); for (let j = 0; j < c.length && i0 + j < n; j++) out[i0 + j] += c[j]; }
+  for (const [k, b] of beatEntries(deck)) {
+    const c = clips[k];
+    if (c) { const i0 = Math.round((start + leadOf(k)) * sr); for (let j = 0; j < c.length && i0 + j < n; j++) out[i0 + j] += c[j]; }
     start += b.duration;
   }
   return out;

@@ -1,41 +1,28 @@
-# Automated 3-video-per-run pipeline (3 runs/day x 3 videos = 9 Shorts/day):
-#   Each scheduled run produces 3 sequential slots (max-parallel: 1, fail-fast: false):
-#     - slot 1: trending  (1 Real Outage)
-#     - slot 2: backlog   (evergreen System Design / AI / Databases / Payments)
-#     - slot 3: backlog   (evergreen System Design / AI / Databases / Payments)
-#   All data, decks, published.json, topics.json, and Releases live in the PRIVATE repo (vars.DATA_REPO).
-#   Zero intermediate artifacts are uploaded to the public repo.
-#
-# Note: 9 YouTube uploads/day = 14,400 units/day (above default 10,000/day YouTube Data API quota).
-#       Request a quota increase in Google Cloud Console before relying on all 9 uploads succeeding daily.
-#
-# Required secrets for generation: GEMINI_API_KEY (or GROQ_API_KEY / ANTHROPIC_API_KEY), DATA_REPO_TOKEN
-# Optional secrets:
-#   - SARVAM_API_KEY / AZURE_SPEECH_KEY + AZURE_SPEECH_REGION (TTS fallbacks for keyless Edge TTS)
-#   - YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN        (YouTube Shorts upload)
-#   - IG_USER_ID, IG_ACCESS_TOKEN                             (Instagram Reels upload)
+# Algorithm-safe 2/day StoryReel pipeline (13:00 IST & 20:00 IST):
+#   - 13:00 IST (07:30 UTC): backlog  (mass-appeal Hinglish visual Tech/AI explainers)
+#   - 20:00 IST (14:30 UTC): trending (major consumer app/bank/AI incident, auto-falling back to backlog)
+# Renders 24-36s StoryDeck v2 MP4 + custom 1080x1920 Shorts thumbnail and publishes cleanly within quota.
 name: reel
 
 on:
   schedule:
-    - cron: "17 2 * * *"              # Daily ~07:47 IST (3 videos: 1 outage + 2 backlog)
-    - cron: "17 8 * * *"              # Daily ~13:47 IST (3 videos: 1 outage + 2 backlog)
-    - cron: "17 14 * * *"             # Daily ~19:47 IST (3 videos: 1 outage + 2 backlog)
+    - cron: "30 7 * * *"              # Daily 13:00 IST (1 high-retention visual explainer)
+    - cron: "30 14 * * *"             # Daily 20:00 IST (1 trending consumer incident or explainer)
   workflow_dispatch:
     inputs:
       mode:
-        description: "mixed (1 outage + 2 backlog), or 3 of a single mode"
+        description: "backlog (visual explainers), trending (consumer news), or fresh"
         type: choice
-        options: [mixed, trending, backlog, fresh]
-        default: mixed
+        options: [backlog, trending, fresh]
+        default: backlog
       topic:
-        description: "Free-text override (runs 1 slot only)"
+        description: "Free-text override"
         required: false
       topic_id:
-        description: "Backlog topic id from scripts/topics.json (runs 1 slot only)"
+        description: "Backlog topic id from scripts/topics.json"
         required: false
       deck:
-        description: "Render an existing deck instead (runs 1 slot only)"
+        description: "Render an existing deck instead"
         required: false
       publish_youtube:
         description: "Upload to YouTube Shorts"
@@ -51,7 +38,7 @@ on:
         type: boolean
         default: false
       require_voice:
-        description: "Fail render if voiceover synthesis fails (prevents silent reels)"
+        description: "Fail render if voiceover synthesis fails"
         type: boolean
         default: true
 
@@ -69,19 +56,24 @@ jobs:
     outputs:
       slots: ${{ steps.p.outputs.slots }}
     steps:
-      - name: Build slot matrix
+      - name: Build single algorithm-safe slot
         id: p
         env:
           EVENT: ${{ github.event_name }}
-          MODE: ${{ inputs.mode || 'mixed' }}
+          SCHEDULE: ${{ github.event.schedule }}
+          MODE: ${{ inputs.mode || 'backlog' }}
           HAS_OVERRIDE: ${{ inputs.deck != '' || inputs.topic != '' || inputs.topic_id != '' }}
         run: |
           if [ "$HAS_OVERRIDE" = "true" ]; then
             SLOTS='[{"slot":1,"mode":"explicit"}]'
-          elif [ "$EVENT" = "schedule" ] || [ "$MODE" = "mixed" ]; then
-            SLOTS='[{"slot":1,"mode":"trending"},{"slot":2,"mode":"backlog"},{"slot":3,"mode":"backlog"}]'
+          elif [ "$EVENT" = "schedule" ]; then
+            if [ "$SCHEDULE" = "30 14 * * *" ]; then
+              SLOTS='[{"slot":1,"mode":"trending"}]'
+            else
+              SLOTS='[{"slot":1,"mode":"backlog"}]'
+            fi
           else
-            SLOTS="[{\"slot\":1,\"mode\":\"${MODE}\"},{\"slot\":2,\"mode\":\"${MODE}\"},{\"slot\":3,\"mode\":\"${MODE}\"}]"
+            SLOTS="[{\"slot\":1,\"mode\":\"${MODE}\"}]"
           fi
           echo "slots=$SLOTS" >> "$GITHUB_OUTPUT"
 
@@ -123,7 +115,17 @@ jobs:
           [ -d _data/analytics ] && mkdir -p analytics && cp -r _data/analytics/. analytics/ 2>/dev/null || true
           [ -d _data/decks ] && mkdir -p decks && cp -r _data/decks/. decks/ 2>/dev/null || true
           [ -f _data/published.json ] && cp _data/published.json published.json || true
-          [ -f _data/scripts/topics.json ] && mkdir -p scripts && cp _data/scripts/topics.json scripts/topics.json || true
+          # Merge new high-CTR topic statuses cleanly while preserving done statuses from _data
+          if [ -f _data/scripts/topics.json ]; then
+            node -e "
+              const fs = require('fs');
+              const pub = JSON.parse(fs.readFileSync('scripts/topics.json', 'utf8'));
+              const priv = JSON.parse(fs.readFileSync('_data/scripts/topics.json', 'utf8'));
+              const doneMap = new Map((priv.topics || []).filter(t => t.status === 'done' || t.status === 'skipped-duplicate').map(t => [t.slug, t]));
+              pub.topics = (pub.topics || []).map(t => doneMap.has(t.slug) ? { ...t, ...doneMap.get(t.slug) } : t);
+              fs.writeFileSync('scripts/topics.json', JSON.stringify(pub, null, 2));
+            "
+          fi
 
       - uses: actions/setup-node@v7
         with:
@@ -157,7 +159,7 @@ jobs:
           REEL_TOPIC_ID: ${{ inputs.topic_id }}
         run: |
           if [ -z "$GEMINI_API_KEY" ] && [ -z "$GROQ_API_KEY" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::error::Set GEMINI_API_KEY, GROQ_API_KEY, or ANTHROPIC_API_KEY in repo Settings -> Secrets, or re-run with inputs.deck."
+            echo "::error::Set GEMINI_API_KEY, GROQ_API_KEY, or ANTHROPIC_API_KEY in repo Settings -> Secrets."
             exit 1
           fi
           node scripts/generate-deck.mjs --provider auto
@@ -173,14 +175,14 @@ jobs:
           echo "deck=$DECK" >> "$GITHUB_OUTPUT"
           echo "id=$ID" >> "$GITHUB_OUTPUT"
 
-      - name: Validate + pixel-fit audit
+      - name: Validate + layout QA
         env:
           DECK: ${{ steps.d.outputs.deck }}
         run: |
           node scripts/validate-deck.mjs "$DECK"
           node scripts/audit-browser.mjs --deck "$DECK" --shots out/qa
 
-      - name: Rebuild studio with the new deck
+      - name: Rebuild studio
         run: node scripts/build-studio.mjs
 
       - name: Commit generated deck to private data repo
@@ -215,7 +217,7 @@ jobs:
           restore-keys: |
             voice-${{ steps.d.outputs.id }}-
 
-      - name: Render MP4 (1080x1920 H.264/AAC)
+      - name: Render MP4 + Custom Thumbnail (1080x1920)
         env:
           DECK: ${{ steps.d.outputs.deck }}
           ID: ${{ steps.d.outputs.id }}
@@ -231,7 +233,7 @@ jobs:
           if [ "$REQUIRE_VOICE" = "true" ]; then
             EXTRA="--require-voice"
           fi
-          node scripts/render-reel.mjs --deck "$DECK" --out "out/${ID}.mp4" --stills out/stills --concurrency 2 $EXTRA
+          node scripts/render-reel.mjs --deck "$DECK" --out "out/${ID}.mp4" --thumb "out/${ID}-thumb.jpg" --stills out/stills --concurrency 2 $EXTRA
 
       - name: Video QA gate (ffprobe + loudness)
         env:
@@ -249,13 +251,13 @@ jobs:
           TAG="reel-${ID}-${RUN_NUMBER}-s${SLOT}"
           NOTES="out/${ID}.brief.md"
           test -f "$NOTES" || echo "Rendered from ${DECK}" > "$NOTES"
-          ASSETS=("out/${ID}.mp4" out/stills/"${ID}"-*.png)
+          ASSETS=("out/${ID}.mp4" "out/${ID}-thumb.jpg" out/stills/"${ID}"-*.png)
           if [ -f "out/${ID}.meta.json" ]; then
             ASSETS+=("out/${ID}.meta.json")
           fi
           gh release create "$TAG" "${ASSETS[@]}" --repo "$DATA_REPO" --title "$ID" --notes-file "$NOTES"
 
-      - name: Publish to YouTube Shorts
+      - name: Publish to YouTube Shorts + Apply Custom Thumbnail
         if: github.event_name == 'schedule' || (inputs.publish_youtube != 'skip' && inputs.publish_youtube != '')
         continue-on-error: true
         env:
@@ -276,6 +278,7 @@ jobs:
           node scripts/publish-youtube.mjs \
             --deck "$DECK" \
             --video "out/${ID}.mp4" \
+            --thumb "out/${ID}-thumb.jpg" \
             --meta "out/${ID}.meta.json" \
             --privacy "$PRIVACY" \
             --patch "out/yt-patch.json" \
@@ -309,7 +312,7 @@ jobs:
           ID: ${{ steps.d.outputs.id }}
         run: |
           node -e "
-            const fs = require('fs'), path = require('path');
+            const fs = require('fs');
             const files = ['out/yt-patch.json', 'out/ig-patch.json'].filter(f => fs.existsSync(f));
             if (!files.length) process.exit(0);
             const stateFile = '_data/published.json';

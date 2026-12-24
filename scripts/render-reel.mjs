@@ -1,32 +1,25 @@
 #!/usr/bin/env node
-// Deck JSON -> 1080x1920 30 fps H.264/AAC MP4 (+ optional per-beat QA stills).
-//   node scripts/render-reel.mjs --deck decks/x.json [--out out/x.mp4] [--stills out/stills] [--concurrency 4]
-//     --stills-only        skip the video, only write the 7 per-beat stills
-//     --at 3.1,4.6         also write stills at these absolute times (mid-transition checks)
-//     --frames 0-89        encode only a frame range (quick codec test)
-// Validates the deck first (schema + semantic rules), then makes the voiceover and writes the soundtrack
-// (voice + ducked music bed + cues) to public/audio/. Flags: --fake-voice, --no-voice.
+// Deck JSON -> 1080x1920 30 fps H.264/AAC MP4 (+ optional stills and custom 9:16 thumbnail).
+//   node scripts/render-reel.mjs --deck decks/x.json [--out out/x.mp4] [--stills out/stills] [--thumb out/x-thumb.jpg] [--concurrency 4]
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { validateDeck } from './validate-deck.mjs';
-import { BEAT_ORDER } from '../src/timing.mjs';
+import { beatEntries, isStoryDeck, totalDuration } from '../src/timing.mjs';
 import { writeSoundtrack, describe } from './make-audio.mjs';
 import { makeVoice, loadVoice, defaultEngine } from './make-voice.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const deckFile = arg('--deck');
-if (!deckFile) { console.error('usage: render-reel.mjs --deck decks/x.json [--out out/x.mp4] [--stills dir]'); process.exit(2); }
+if (!deckFile) { console.error('usage: render-reel.mjs --deck decks/x.json [--out out/x.mp4] [--stills dir] [--thumb out/x-thumb.jpg]'); process.exit(2); }
 
 const deck = JSON.parse(readFileSync(deckFile, 'utf8'));
 const errors = await validateDeck(deck);
 if (errors.length) { console.error(`✗ ${deckFile}\n  ${errors.join('\n  ')}`); process.exit(1); }
-// Voiceover: Edge Read Aloud by default (no key), Azure when its secrets are set, --voice-engine to choose,
-// --fake-voice for an offline placeholder (pipeline tests only), --no-voice for music + cues only.
-// If narration fails (offline, rate-limited), the last good voice for this deck is used, else music + cues only.
+
 let voice = null;
 if (!process.argv.includes('--no-voice')) {
   const engine = process.argv.includes('--fake-voice') ? 'fake' : arg('--voice-engine', defaultEngine());
@@ -40,11 +33,13 @@ if (!process.argv.includes('--no-voice')) {
 }
 if (!voice) console.log('• no voiceover: music + cues only');
 if (voice?.fake) console.log('⚠ FAKE placeholder voice: do not publish this render');
-const snd = writeSoundtrack(deck, voice); // public/audio/<id>.wav, must exist before bundle() copies public/
+
+const snd = writeSoundtrack(deck, voice);
 console.log(`• soundtrack ${path.relative(root, snd.file)}  ${describe(snd)}`);
-const fitted = snd.deck; // beats stretched where the narration runs long
-const total = BEAT_ORDER.reduce((s, k) => s + fitted.beats[k].duration, 0);
-if (voice && total > 58) console.log(`⚠ narration makes the reel ${total.toFixed(1)} s (target ≤ 58): shorten the subs`);
+const fitted = snd.deck;
+const total = totalDuration(fitted);
+if (voice && !isStoryDeck(fitted) && total > 58) console.log(`⚠ narration makes the reel ${total.toFixed(1)} s (target ≤ 58): shorten the subs`);
+if (voice && isStoryDeck(fitted) && total > 42) console.log(`⚠ narration makes the StoryReel ${total.toFixed(1)} s (target ≤ 42): shorten subs`);
 
 const out = path.resolve(arg('--out', `out/${deck.id}.mp4`));
 mkdirSync(path.dirname(out), { recursive: true });
@@ -57,11 +52,11 @@ console.log(`• ${composition.width}x${composition.height} @ ${composition.fps}
 
 if (!process.argv.includes('--stills-only')) {
   let lastPct = -10;
-  const frames = arg('--frames'); // e.g. 0-89 for a quick encode test
+  const frames = arg('--frames');
   await renderMedia({
     composition, serveUrl, inputProps, outputLocation: out,
     codec: 'h264', audioCodec: 'aac', audioBitrate: '192k', pixelFormat: 'yuv420p', crf: 18,
-    colorSpace: 'bt709', // limited-range BT.709 tags: what Instagram/YouTube/players expect
+    colorSpace: 'bt709',
     imageFormat: 'jpeg', jpegQuality: 95,
     frameRange: frames ? frames.split('-').map(Number) : null,
     concurrency: arg('--concurrency') ? +arg('--concurrency') : null,
@@ -70,18 +65,53 @@ if (!process.argv.includes('--stills-only')) {
   console.log(`✓ ${path.relative(process.cwd(), out)}`);
 }
 
+const thumbOut = arg('--thumb');
+if (thumbOut) {
+  const thumbProps = isStoryDeck(fitted) && fitted.thumbnail
+    ? {
+        kicker: fitted.thumbnail.kicker,
+        headline: fitted.thumbnail.headline,
+        highlight: fitted.thumbnail.highlight || '',
+        stat: fitted.thumbnail.stat,
+        emoji: fitted.thumbnail.emoji,
+        accent: fitted.thumbnail.accent || 'blue',
+        handle: fitted.channelHandle || '@LearnWithAbhi',
+      }
+    : {
+        kicker: fitted.beats?.hook?.badge?.label || 'SYSTEM SECRET',
+        headline: fitted.beats?.hook?.title || fitted.id,
+        highlight: '',
+        stat: fitted.beats?.hook?.counter ? `${fitted.beats.hook.counter.to}` : 'EXPLAINED',
+        emoji: '⚡',
+        accent: 'coral',
+        handle: '@LearnWithAbhi',
+      };
+  const thumbComp = await selectComposition({ serveUrl, id: 'StoryThumbnail', inputProps: thumbProps });
+  const thumbAbs = path.resolve(thumbOut);
+  mkdirSync(path.dirname(thumbAbs), { recursive: true });
+  await renderStill({
+    composition: thumbComp,
+    serveUrl,
+    inputProps: thumbProps,
+    output: thumbAbs,
+    imageFormat: thumbAbs.endsWith('.png') ? 'png' : 'jpeg',
+    jpegQuality: 92,
+  });
+  console.log(`✓ thumbnail → ${path.relative(process.cwd(), thumbAbs)}`);
+}
+
 const stillsDir = arg('--stills');
 if (stillsDir) {
   mkdirSync(stillsDir, { recursive: true });
   let start = 0;
-  const extra = (arg('--at') || '').split(',').filter(Boolean).map(Number); // extra absolute times, e.g. mid-transition
+  const extra = (arg('--at') || '').split(',').filter(Boolean).map(Number);
   for (const t of extra) {
     const output = path.join(stillsDir, `${deck.id}-t${t.toFixed(2)}.png`);
     await renderStill({ composition, serveUrl, inputProps, output, frame: Math.round(t * composition.fps), imageFormat: 'png' });
     console.log(`  still → ${output}`);
   }
-  for (const [n, k] of BEAT_ORDER.entries()) {
-    const d = fitted.beats[k].duration, at = start + d * (n === 0 ? 0.7 : 0.92); // same freeze points as the contact sheets
+  for (const [n, [k, b]] of beatEntries(fitted).entries()) {
+    const d = b.duration, at = start + d * (n === 0 ? 0.55 : 0.72);
     const output = path.join(stillsDir, `${deck.id}-${n + 1}-${k}.png`);
     await renderStill({ composition, serveUrl, inputProps, output, frame: Math.round(at * composition.fps), imageFormat: 'png' });
     console.log(`  still → ${output}`);

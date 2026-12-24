@@ -7,10 +7,10 @@
 //   YT_SYNTHETIC_MEDIA (optional "true" if you want containsSyntheticMedia set).
 // Note: Keep your Google Cloud OAuth consent screen in "Production" (Testing tokens expire in 7 days),
 //   and note that unverified OAuth apps may have API uploads locked to "private" until audited by Google.
-import { createReadStream, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import {
-  appendSummary, fetchWithRetry, getPublishedRecord, loadMeta, recordPublished, setOutput,
+  appendSummary, fetchWithRetry, getPublishedRecord, loadMeta, recordPublished, setOutput, sleep,
 } from './publish-state.mjs';
 
 const argv = process.argv.slice(2);
@@ -19,15 +19,14 @@ const arg = (k, d = null) => { const i = argv.indexOf(k); return i >= 0 ? argv[i
 
 const { YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN } = process.env;
 const PRIVACY = arg('--privacy', process.env.YT_PRIVACY || 'public');
-// --publish-at: upload as private and let YouTube make it public at that time (spaces out batch uploads).
-// A time that is not at least 10 minutes ahead is ignored and the video goes out now with --privacy.
 const PUBLISH_AT_RAW = arg('--publish-at', process.env.YT_PUBLISH_AT || null);
 const PUBLISH_AT = PUBLISH_AT_RAW && Date.parse(PUBLISH_AT_RAW) > Date.now() + 10 * 60e3 ? new Date(PUBLISH_AT_RAW).toISOString() : null;
 if (PUBLISH_AT_RAW && !PUBLISH_AT) console.warn(`⚠ --publish-at "${PUBLISH_AT_RAW}" is not a future time; publishing now`);
 const STATE_FILE = arg('--state');
 const PATCH_FILE = arg('--patch');
+const THUMB_FILE = arg('--thumb');
 
-async function getAccessToken() {
+export async function getAccessToken() {
   const params = new URLSearchParams({
     client_id: YT_CLIENT_ID,
     client_secret: YT_CLIENT_SECRET,
@@ -44,6 +43,48 @@ async function getAccessToken() {
     throw new Error(`YouTube OAuth refresh failed (${res.status}): ${JSON.stringify(body)}`);
   }
   return body.access_token;
+}
+
+/** Poll processingDetails until YouTube finishes processing the Short (required before thumbnails.set). */
+export async function waitForProcessing(videoId, accessToken, maxWaitMs = 90000) {
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    const res = await fetchWithRetry(
+      `https://www.googleapis.com/youtube/v3/videos?part=processingDetails&id=${encodeURIComponent(videoId)}`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+      { label: 'youtube processingDetails' },
+    );
+    const data = await res.json().catch(() => ({}));
+    const status = data.items?.[0]?.processingDetails?.processingStatus;
+    if (status === 'succeeded') return true;
+    if (status === 'failed' || status === 'terminated') return false;
+    await sleep(5000);
+  }
+  return false;
+}
+
+/** Upload custom JPEG/PNG thumbnail via YouTube Data API v3 thumbnails.set (50 quota units). */
+export async function uploadThumbnail(videoId, thumbPath, accessToken) {
+  const bytes = readFileSync(thumbPath);
+  const mime = thumbPath.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+  const res = await fetchWithRetry(
+    `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': mime,
+        'Content-Length': String(bytes.length),
+      },
+      body: bytes,
+    },
+    { retries: 3, delayMs: 4000, label: 'youtube thumbnails.set' },
+  );
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(`thumbnails.set (${res.status}): ${JSON.stringify(body).slice(0, 220)}`);
+  }
+  return body;
 }
 
 if (flag('--check-token')) {
@@ -66,7 +107,7 @@ if (flag('--check-token')) {
 const deckFile = arg('--deck');
 const video = arg('--video');
 if (!deckFile || (!video && !flag('--dry-run'))) {
-  console.error('usage: publish-youtube.mjs --deck decks/x.json --video out/x.mp4 [--meta out/x.meta.json] [--privacy unlisted] [--dry-run]');
+  console.error('usage: publish-youtube.mjs --deck decks/x.json --video out/x.mp4 [--thumb out/x-thumb.jpg] [--meta out/x.meta.json] [--privacy unlisted] [--dry-run]');
   process.exit(2);
 }
 if (!['private', 'unlisted', 'public'].includes(PRIVACY)) {
@@ -154,8 +195,22 @@ if (!uploadRes.ok || !body.id) {
 const url = `https://youtube.com/shorts/${body.id}`;
 const actualPrivacy = body.status?.privacyStatus || status.privacyStatus;
 
-// Optional: post the generated engagement question as a top-level comment.
-// (YouTube Data API v3 has no pin endpoint; pinning is Studio-only. Requires youtube.force-ssl scope.)
+// Step 3: wait briefly for video processing and upload custom Shorts thumbnail if provided
+let thumbApplied = false;
+if (THUMB_FILE && existsSync(THUMB_FILE)) {
+  try {
+    console.log('• waiting for YouTube video processing to attach custom thumbnail…');
+    const ready = await waitForProcessing(body.id, accessToken, 90000);
+    if (!ready) console.warn('⚠ video still processing after 90s; attempting thumbnails.set anyway');
+    await uploadThumbnail(body.id, THUMB_FILE, accessToken);
+    thumbApplied = true;
+    console.log(`✓ custom Shorts thumbnail set (${THUMB_FILE})`);
+  } catch (e) {
+    console.warn(`⚠ custom thumbnail skipped (${e.message})`);
+  }
+}
+
+// Step 4: optional engagement question comment
 let commentId = null;
 if (PUBLISH_AT && process.env.YT_AUTO_COMMENT !== 'false' && meta.youtube.pinnedComment) {
   console.log('• auto-comment skipped: the video stays private until its scheduled time');
@@ -193,6 +248,7 @@ recordPublished(deck.id, 'youtube', {
   url,
   privacy: actualPrivacy,
   title: meta.youtube.title,
+  thumbApplied,
   ...(PUBLISH_AT ? { publishAt: PUBLISH_AT } : {}),
   ...(commentId ? { commentId } : {}),
 }, {
@@ -203,4 +259,4 @@ setOutput('id', body.id);
 setOutput('url', url);
 setOutput('privacy', actualPrivacy);
 console.log(`✓ uploaded YouTube Short ${body.id} (${actualPrivacy})  ${url}`);
-appendSummary(`### YouTube Short\n- **URL:** ${url}\n- **Title:** ${meta.youtube.title}\n- **Privacy:** \`${actualPrivacy}\`${PUBLISH_AT ? ` (goes public ${PUBLISH_AT})` : ''}${commentId ? `\n- **Comment ID:** \`${commentId}\`` : ''}`);
+appendSummary(`### YouTube Short\n- **URL:** ${url}\n- **Title:** ${meta.youtube.title}\n- **Privacy:** \`${actualPrivacy}\`${PUBLISH_AT ? ` (goes public ${PUBLISH_AT})` : ''}${thumbApplied ? '\n- **Thumbnail:** custom 9:16 applied' : ''}${commentId ? `\n- **Comment ID:** \`${commentId}\`` : ''}`);

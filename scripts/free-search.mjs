@@ -71,14 +71,14 @@ function ageHours(dateStr) {
   return Math.max(0, (Date.now() - ms) / 3600000);
 }
 
-/** Gather fresh trending outage headlines (India + Global + HN), boosting <72h incidents first. */
+/** Gather fresh trending outage & viral consumer-tech headlines (India + Global + HN), boosting <72h incidents first. */
 export async function gatherTrendingOutages() {
   const [inFresh, usFresh, inBroad, usBroad, hnNews] = await Promise.all([
-    searchGoogleNews('(Azure OR AWS OR Cloudflare OR Meta OR WhatsApp OR Instagram OR IndiGo OR UPI OR bank OR Microsoft OR Apple OR Google) outage when:3d', { hl: 'en-IN', gl: 'IN', ceid: 'IN:en', max: 12 }),
-    searchGoogleNews('(cloud OR Azure OR AWS OR Cloudflare OR OpenAI OR GitHub OR Microsoft OR Meta OR Apple) outage when:3d', { hl: 'en-US', gl: 'US', ceid: 'US:en', max: 12 }),
-    searchGoogleNews('(Azure OR AWS OR Cloudflare OR Meta OR WhatsApp OR Instagram OR IndiGo OR UPI OR bank OR Microsoft) outage when:14d', { hl: 'en-IN', gl: 'IN', ceid: 'IN:en', max: 12 }),
-    searchGoogleNews('(cloud OR Azure OR AWS OR Cloudflare OR OpenAI OR GitHub OR Microsoft OR Meta) outage when:14d', { hl: 'en-US', gl: 'US', ceid: 'US:en', max: 12 }),
-    searchHackerNews('outage', 15),
+    searchGoogleNews('(UPI OR SBI OR HDFC OR ICICI OR Kotak OR Paytm OR PhonePe OR WhatsApp OR Instagram OR YouTube OR IndiGo OR Jio OR Airtel OR Zomato OR Swiggy OR ChatGPT) (outage OR down OR issue OR crash) when:3d', { hl: 'en-IN', gl: 'IN', ceid: 'IN:en', max: 12 }),
+    searchGoogleNews('(OpenAI OR ChatGPT OR Claude OR Gemini OR WhatsApp OR Instagram OR YouTube OR Apple OR Cloudflare OR Google OR Meta) (outage OR down) when:3d', { hl: 'en-US', gl: 'US', ceid: 'US:en', max: 12 }),
+    searchGoogleNews('(UPI OR banking OR WhatsApp OR Instagram OR YouTube OR IndiGo OR Jio OR Flipkart OR Amazon) outage when:10d', { hl: 'en-IN', gl: 'IN', ceid: 'IN:en', max: 10 }),
+    searchGoogleNews('(OpenAI OR ChatGPT OR Cloudflare OR WhatsApp OR Instagram OR Apple OR Google) outage when:10d', { hl: 'en-US', gl: 'US', ceid: 'US:en', max: 10 }),
+    searchHackerNews('outage OR postmortem', 12),
   ]);
   const all = [...inFresh, ...usFresh, ...inBroad, ...usBroad, ...hnNews];
   const seen = new Set();

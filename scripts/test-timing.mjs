@@ -26,7 +26,15 @@ ok('glowOpacities: fades in from dark, cross-fades in 0.8 s, never leaves [0,1]'
   for (let t = 0; t < 12; t += 0.1) for (const v of Object.values(glowOpacities(ev, t))) assert.ok(v >= 0 && v <= 1);
 });
 
-for (const { file, deck } of await loadDecks()) {
+import { readFile } from 'node:fs/promises';
+import { isStoryDeck, storyBeatFractions } from '../src/timing.mjs';
+import { buildEduSfxSamples } from '../src/edu-sfx.mjs';
+
+const loaded = await loadDecks();
+const v1Loaded = loaded.filter(({ deck }) => !isStoryDeck(deck));
+const v1List = v1Loaded.length ? v1Loaded : [{ file: 'src/sample-deck.json', deck: JSON.parse(await readFile(new URL('../src/sample-deck.json', import.meta.url), 'utf8')) }];
+
+for (const { file, deck } of v1List) {
   ok(`${deck.id}: sound cues sorted, inside the reel, same-kind gaps ≥ 60 ms`, () => {
     const ev = sfxEvents(deck), total = totalDuration(deck), last = {};
     assert.ok(ev.length > 20, `only ${ev.length} cues`);
@@ -42,7 +50,7 @@ for (const { file, deck } of await loadDecks()) {
     for (const k of BEAT_ORDER) {
       const b = deck.beats[k], html = BUILD[k](b, beatTiming(k, b));
       for (const m of html.matchAll(/data-(?:at|flip|heal|dim|cs)="([^"]+)"/g)) {
-        assert.ok(+m[1] >= (k === 'hook' ? -0.5 : 0) && +m[1] < b.duration, `${k}: ${m[0]} outside 0..${b.duration}`); // hook rows may already be arriving on frame 0
+        assert.ok(+m[1] >= (k === 'hook' ? -0.5 : 0) && +m[1] < b.duration, `${k}: ${m[0]} outside 0..${b.duration}`);
       }
       const w = subWindows(b.subs, b.duration);
       assert.equal(w.at(-1).to.toFixed(6), b.duration.toFixed(6));
@@ -63,10 +71,22 @@ for (const { file, deck } of await loadDecks()) {
   void file;
 }
 
+const storySample = JSON.parse(await readFile(new URL('../src/sample-story-deck.json', import.meta.url), 'utf8'));
+ok('StoryDeck v2: beat fractions, fitToVoice, and stereo edu-sfx synthesis stay synchronized', () => {
+  const fracs = storyBeatFractions(storySample);
+  assert.equal(fracs.length, storySample.beats.length);
+  assert.equal(fracs[0], 0);
+  const { L, R } = buildEduSfxSamples(totalDuration(storySample), fracs);
+  assert.ok(L.length > 48000 * 15 && L.length === R.length);
+  const fakeVoice = { beats: Object.fromEntries(storySample.beats.map((b, i) => [`b${i}`, { dur: 2.5, lines: b.subs.map((s) => words(s).map((_, j) => j * 0.2)) }])) };
+  const fitted = fitToVoice(storySample, fakeVoice);
+  assert.ok(totalDuration(fitted) < totalDuration(storySample), 'tight voice trims extra slack');
+});
+
 const dB = (x) => 20 * Math.log10(x);
 const peakOf = (s) => s.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 const rmsOf = (s) => Math.sqrt(s.reduce((a, v) => a + v * v, 0) / s.length);
-const [{ deck: d0 }] = await loadDecks();
+const [{ deck: d0 }] = v1List;
 const SR = 16000;
 
 ok('soundtrack without voice: right length, loud enough for a phone, limiter keeps peaks under 0 dBFS', () => {

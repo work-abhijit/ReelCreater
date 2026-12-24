@@ -133,8 +133,8 @@ function putSoftPad(L, R, totalSec) {
   }
 }
 
-/** Build a complete stereo 48 kHz 16-bit PCM WAV buffer synced to the 5 beat transitions. */
-export function buildEduSfxWav(totalSec, beatFractions = [0, 0.22, 0.44, 0.66, 0.84]) {
+/** Build raw stereo Float32Array SFX + gentle daylight ambient pad synced to beat transitions. */
+export function buildEduSfxSamples(totalSec, beatFractions = [0, 0.22, 0.44, 0.66, 0.84]) {
   const samples = Math.ceil(totalSec * SR);
   const L = new Float32Array(samples);
   const R = new Float32Array(samples);
@@ -144,27 +144,32 @@ export function buildEduSfxWav(totalSec, beatFractions = [0, 0.22, 0.44, 0.66, 0
   beatFractions.forEach((frac, idx) => {
     const t = frac * totalSec;
     if (idx === 0) {
-      // Opening punchy hook combo (like reference 0.2–1.4s hits)
-      putPop(L, R, 0.08, 0.28, 620, 210, 0.14, 0);
-      putSparkle(L, R, 0.22, 0.11);
-      putThud(L, R, 0.12, 0.16);
+      putPop(L, R, 0.06, 0.28, 620, 210, 0.14, 0);
+      putSparkle(L, R, 0.18, 0.10);
+      putThud(L, R, 0.10, 0.16);
     } else if (idx === beatFractions.length - 1) {
-      // Final resolution beat
       putWhoosh(L, R, Math.max(0, t - 0.12), 0.16, 0.34, 100 + idx, 1);
       putDing(L, R, t + 0.05, 0.18);
-      putSparkle(L, R, t + 0.18, 0.10, [1567.98, 2093, 2637]);
+      putSparkle(L, R, t + 0.16, 0.09, [1567.98, 2093, 2637]);
     } else {
       putWhoosh(L, R, Math.max(0, t - 0.12), 0.15, 0.32, 20 + idx * 17, idx % 2 === 0 ? 1 : -1);
       putPop(L, R, t + 0.04, 0.24, 520 + idx * 35, 195, 0.13, idx % 2 === 0 ? -0.15 : 0.15);
       putSparkle(L, R, t + 0.14, 0.08);
-      if (idx === 3) {
-        putThud(L, R, t + 0.06, 0.18);
-        putTrail(L, R, t + 0.25, Math.min(2.6, totalSec * 0.14), 0.042);
+      if (idx === beatFractions.length - 2) {
+        putThud(L, R, t + 0.06, 0.17);
+        putTrail(L, R, t + 0.22, Math.min(2.2, totalSec * 0.12), 0.04);
       }
     }
   });
 
-  // Soft peak limiter at -2 dBFS so SFX never clips
+  return { L, R };
+}
+
+/** Build a complete stereo 48 kHz 16-bit PCM WAV buffer synced to the beat transitions. */
+export function buildEduSfxWav(totalSec, beatFractions = [0, 0.22, 0.44, 0.66, 0.84]) {
+  const { L, R } = buildEduSfxSamples(totalSec, beatFractions);
+  const samples = L.length;
+
   let peak = 0;
   for (let i = 0; i < samples; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
   const scale = peak > 0.78 ? 0.78 / peak : 1;
@@ -175,8 +180,8 @@ export function buildEduSfxWav(totalSec, beatFractions = [0, 0.22, 0.44, 0.66, 0
   buf.write('WAVE', 8);
   buf.write('fmt ', 12);
   buf.writeUInt32LE(16, 16);
-  buf.writeUInt16LE(1, 20); // PCM
-  buf.writeUInt16LE(2, 22); // stereo
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(2, 22);
   buf.writeUInt32LE(SR, 24);
   buf.writeUInt32LE(SR * 4, 28);
   buf.writeUInt16LE(4, 32);

@@ -1,14 +1,15 @@
 import React from 'react';
-import { Composition } from 'remotion';
+import { Composition, Still } from 'remotion';
 import { Reel, FPS, type ReelProps } from './Reel';
+import { StoryThumbnail, type ThumbnailProps } from './Thumbnail';
 import { SkyCdnDemo, SKY_DEMO_DURATION } from './SkyCdnDemo';
 import { EduSkySample, type EduSkyProps } from './EduSkySample';
 import { totalDuration } from './timing.mjs';
-import defaultDeck from '../decks/tls-cert-expiry.json';
-import type { Deck } from './deck';
+import defaultDeck from './sample-story-deck.json';
+import type { StoryDeck } from './deck';
 
-// 1080x1920 output; the stage is designed at 540x960 and scaled 2x, so text stays vector-sharp.
-// The deck arrives as input props: `--props=props.json` ({"deck": {...}}) or renderMedia({ inputProps }).
+const sampleStory = defaultDeck as StoryDeck;
+
 export const RemotionRoot: React.FC = () => (
   <>
     <Composition
@@ -17,9 +18,26 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
       fps={FPS}
-      durationInFrames={Math.round(totalDuration(defaultDeck) * FPS)}
-      defaultProps={{ deck: defaultDeck as Deck, voice: null } satisfies ReelProps}
+      durationInFrames={Math.round(totalDuration(sampleStory) * FPS)}
+      defaultProps={{ deck: sampleStory, voice: null } satisfies ReelProps}
       calculateMetadata={({ props }) => ({ durationInFrames: Math.round(totalDuration(props.deck) * FPS) })}
+    />
+    <Still
+      id="StoryThumbnail"
+      component={StoryThumbnail}
+      width={1080}
+      height={1920}
+      defaultProps={
+        {
+          kicker: sampleStory.thumbnail.kicker,
+          headline: sampleStory.thumbnail.headline,
+          highlight: sampleStory.thumbnail.highlight,
+          stat: sampleStory.thumbnail.stat,
+          emoji: sampleStory.thumbnail.emoji,
+          accent: sampleStory.thumbnail.accent,
+          handle: sampleStory.channelHandle || '@LearnWithAbhi',
+        } satisfies ThumbnailProps
+      }
     />
     <Composition
       id="SkyCdnDemo"

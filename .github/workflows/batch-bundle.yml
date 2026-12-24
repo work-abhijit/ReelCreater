@@ -18,9 +18,9 @@ on:
         options: [gemini-trending, decks]
         default: gemini-trending
       count:
-        description: "How many trending topics to generate (max 5/day for YT quota)"
+        description: "How many trending topics to generate (default 2, max 5/day)"
         required: false
-        default: "5"
+        default: "2"
       decks:
         description: 'Only used when mode=decks: JSON array of deck paths'
         required: false
@@ -185,9 +185,9 @@ jobs:
           TOPIC: ${{ matrix.item.topic }}
           RANK: ${{ matrix.item.rank }}
         run: |
-          BASE_NO="$(node -e "const fs=require('fs'); const max=Math.max(1,...fs.readdirSync('decks').filter(f=>f.endsWith('.json')).map(f=>+(JSON.parse(fs.readFileSync('decks/'+f,'utf8')).hud.tag.match(/(\d+)\s*$/)?.[1]||0))); console.log(max);")"
+          BASE_NO="$(node -e "const fs=require('fs'); const max=Math.max(1,...fs.readdirSync('decks').filter(f=>f.endsWith('.json')).map(f=>+(JSON.parse(fs.readFileSync('decks/'+f,'utf8')).hud?.tag?.match(/(\d+)\s*$/)?.[1]||0))); console.log(max);")"
           EP="$(printf '%02d' $((BASE_NO + RANK)))"
-          TAG="SYSTEM DESIGN • ${EP}"
+          TAG="TECH SECRETS • ${EP}"
           node scripts/generate-deck.mjs --topic "$TOPIC" --provider auto --tag "$TAG"
 
       - name: Pick deck & run schema + pixel-fit QC
@@ -225,7 +225,7 @@ jobs:
           restore-keys: |
             voice-${{ steps.d.outputs.id }}-
 
-      - name: Render MP4 (1080x1920 H.264/AAC)
+      - name: Render MP4 + Custom Thumbnail (1080x1920 H.264/AAC)
         env:
           DECK: ${{ steps.d.outputs.deck }}
           ID: ${{ steps.d.outputs.id }}
@@ -241,9 +241,9 @@ jobs:
           if [ "$REQUIRE_VOICE" = "true" ]; then
             EXTRA="--require-voice"
           fi
-          node scripts/render-reel.mjs --deck "$DECK" --out "out/${ID}.mp4" --stills out/stills --concurrency 2 $EXTRA
+          node scripts/render-reel.mjs --deck "$DECK" --out "out/${ID}.mp4" --thumb "out/${ID}-thumb.jpg" --stills out/stills --concurrency 2 $EXTRA
 
-      - name: Video QC gate (ffprobe + loudness)
+      - name: Video QA gate (ffprobe + loudness)
         env:
           ID: ${{ steps.d.outputs.id }}
         run: node scripts/verify-video.mjs --video "out/${ID}.mp4" --require-audio
@@ -254,7 +254,8 @@ jobs:
           name: bundle-video-${{ steps.d.outputs.id }}
           path: |
             out/${{ steps.d.outputs.id }}.mp4
-            out/stills/${{ steps.d.outputs.id }}-1-hook.png
+            out/${{ steps.d.outputs.id }}-thumb.jpg
+            out/stills/${{ steps.d.outputs.id }}-1-*.png
           retention-days: 1
 
       - name: Publish to YouTube Shorts
@@ -276,8 +277,6 @@ jobs:
           if [ "$FORCE" = "true" ]; then
             EXTRA="--force"
           fi
-          # Space public uploads out: several Shorts in the same half hour compete for the same first viewers.
-          # Rank 1 goes public now; rank N is scheduled (N-1) x SPACE_HOURS later (uploaded private + publishAt).
           if [ "$PRIVACY" = "public" ] && [ "${RANK:-1}" -gt 1 ] && awk "BEGIN{exit !($SPACE_HOURS > 0)}"; then
             OFFSET_MIN="$(awk "BEGIN{printf \"%d\", ($RANK - 1) * $SPACE_HOURS * 60}")"
             PUBLISH_AT="$(date -u -d "+${OFFSET_MIN} minutes" +%Y-%m-%dT%H:%M:00Z)"
@@ -287,6 +286,7 @@ jobs:
           node scripts/publish-youtube.mjs \
             --deck "$DECK" \
             --video "out/${ID}.mp4" \
+            --thumb "out/${ID}-thumb.jpg" \
             --meta "out/${ID}.meta.json" \
             --privacy "$PRIVACY" \
             --patch "out/${ID}-yt-patch.json" \
