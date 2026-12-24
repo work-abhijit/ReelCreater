@@ -35,7 +35,7 @@ export const RemotionRoot: React.FC = () => (
           stat: sampleStory.thumbnail.stat,
           emoji: sampleStory.thumbnail.emoji,
           accent: sampleStory.thumbnail.accent,
-          handle: sampleStory.channelHandle || '@LearnWithAbhi',
+          handle: sampleStory.channelHandle || '@TechDecoded30s',
         } satisfies ThumbnailProps
       }
     />

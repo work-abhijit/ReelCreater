@@ -37,7 +37,7 @@ export const StoryThumbnail: React.FC<ThumbnailProps> = ({
   stat,
   emoji,
   accent = 'blue',
-  handle = '@LearnWithAbhi',
+  handle = '@TechDecoded30s',
 }) => {
   const pal = ACCENT_COLORS[accent] || ACCENT_COLORS.blue;
   const neon = BRIGHT_ACCENTS[accent] || BRIGHT_ACCENTS.blue;

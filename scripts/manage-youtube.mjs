@@ -158,7 +158,7 @@ if (UPDATE_THUMBS && keepList.length) {
     try {
       const spec = buildThumbnailSpec(v.title);
       const outPath = path.join(thumbDir, `${v.id}.jpg`);
-      await renderThumbnail({ ...spec, handle: '@LearnWithAbhi' }, outPath, serveUrl);
+      await renderThumbnail({ ...spec, handle: '@TechDecoded30s' }, outPath, serveUrl);
       await uploadThumbnail(v.id, outPath, accessToken);
       thumbsOk++;
       console.log(`  ✓ thumbnail set for ${v.id} (${spec.kicker}: ${spec.headline})`);

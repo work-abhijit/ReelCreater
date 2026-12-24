@@ -46,7 +46,7 @@ if (import.meta.url === `file://${path.resolve(process.argv[1])}` || import.meta
         stat: deck.thumbnail.stat,
         emoji: deck.thumbnail.emoji,
         accent: deck.thumbnail.accent || 'blue',
-        handle: deck.channelHandle || '@LearnWithAbhi',
+        handle: deck.channelHandle || '@TechDecoded30s',
       };
     } else {
       props = {
@@ -56,7 +56,7 @@ if (import.meta.url === `file://${path.resolve(process.argv[1])}` || import.meta
         stat: deck.beats?.hook?.counter ? `${deck.beats.hook.counter.to}` : 'EXPLAINED',
         emoji: '⚡',
         accent: 'coral',
-        handle: '@LearnWithAbhi',
+        handle: '@TechDecoded30s',
       };
     }
   } else {
@@ -67,7 +67,7 @@ if (import.meta.url === `file://${path.resolve(process.argv[1])}` || import.meta
       stat: arg('--stat', 'EXPLAINED'),
       emoji: arg('--emoji', '⚡'),
       accent: arg('--accent', 'blue'),
-      handle: arg('--handle', '@LearnWithAbhi'),
+      handle: arg('--handle', '@TechDecoded30s'),
     };
   }
   const abs = await renderThumbnail(props, out);

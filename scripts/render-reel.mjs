@@ -75,7 +75,7 @@ if (thumbOut) {
         stat: fitted.thumbnail.stat,
         emoji: fitted.thumbnail.emoji,
         accent: fitted.thumbnail.accent || 'blue',
-        handle: fitted.channelHandle || '@LearnWithAbhi',
+        handle: fitted.channelHandle || '@TechDecoded30s',
       }
     : {
         kicker: fitted.beats?.hook?.badge?.label || 'SYSTEM SECRET',
@@ -84,7 +84,7 @@ if (thumbOut) {
         stat: fitted.beats?.hook?.counter ? `${fitted.beats.hook.counter.to}` : 'EXPLAINED',
         emoji: '⚡',
         accent: 'coral',
-        handle: '@LearnWithAbhi',
+        handle: '@TechDecoded30s',
       };
   const thumbComp = await selectComposition({ serveUrl, id: 'StoryThumbnail', inputProps: thumbProps });
   const thumbAbs = path.resolve(thumbOut);

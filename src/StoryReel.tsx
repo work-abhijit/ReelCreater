@@ -637,7 +637,7 @@ export const StoryReel: React.FC<StoryReelProps> = ({ deck, voice = null }) => {
           <span style={{ width: 12, height: 12, borderRadius: '50%', background: accentStyle.main }} />
           {cur.b.badge}
         </span>
-        <span style={{ color: accentStyle.main }}>{deck.channelHandle || '@LearnWithAbhi'}</span>
+        <span style={{ color: accentStyle.main }}>{deck.channelHandle || '@TechDecoded30s'}</span>
       </div>
 
       {/* Giant 2-line editorial headline */}

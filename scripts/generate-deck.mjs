@@ -315,7 +315,7 @@ Choose a new kebab-case id (not one of: ${avoidIds.join(', ')}).`;
       if (!USE_LEGACY_V1) {
         deck.schemaVersion = 2;
         deck.theme = deck.theme || 'sky-grid';
-        deck.channelHandle = '@LearnWithAbhi';
+        deck.channelHandle = '@TechDecoded30s';
       }
       errors = await validateDeck(deck);
       if (avoidIds.includes(deck.id)) errors.push(`id: "${deck.id}" already exists, pick another`);
