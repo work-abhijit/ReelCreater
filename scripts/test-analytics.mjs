@@ -38,8 +38,10 @@ test('classifyHookStyle detects counter vs question vs breaking news', () => {
 });
 
 test('classifyDurationBucket splits target pacing bands', () => {
-  assert.equal(classifyDurationBucket(45), '<48s');
-  assert.equal(classifyDurationBucket(50), '48-52s');
+  assert.equal(classifyDurationBucket(24), '<=25s');
+  assert.equal(classifyDurationBucket(29), '26-32s');
+  assert.equal(classifyDurationBucket(38), '33-42s');
+  assert.equal(classifyDurationBucket(50), '43-52s');
   assert.equal(classifyDurationBucket(55), '>52s');
 });
 
@@ -98,6 +100,8 @@ test('buildInsights computes deltaViews, excludes unlisted from rankings, and ap
   assert.match(fb, /Channel Performance Feedback/);
   assert.match(fb, /Bank of Baroda UPI outage/);
   assert.match(report, /\+400/);
+  assert.ok(Array.isArray(insights.buckets.themes));
+  assert.ok(Array.isArray(insights.buckets.versions));
 });
 
 test('extractTitleSignals detects question, Hinglish, number/code, and length buckets', () => {

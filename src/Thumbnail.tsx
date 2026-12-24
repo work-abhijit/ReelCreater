@@ -44,12 +44,16 @@ export const StoryThumbnail: React.FC<ThumbnailProps> = ({
   const variant = hashStr(`${kicker}:${headline}`) % 4;
 
   const renderHeadline = (hiColor: string, pillHighlight = false) => {
-    if (!highlight || !highlight.trim()) return headline;
-    const idx = headline.toLowerCase().indexOf(highlight.toLowerCase());
+    let target = (highlight || '').trim();
+    if (!target || headline.toLowerCase().indexOf(target.toLowerCase()) < 0) {
+      const toks = headline.replace(/[?!.,]+$/g, '').split(/\s+/).filter(Boolean);
+      target = toks.find((w) => /\d/.test(w)) || toks[toks.length - 1] || '';
+    }
+    const idx = target ? headline.toLowerCase().indexOf(target.toLowerCase()) : -1;
     if (idx < 0) return headline;
     const before = headline.slice(0, idx);
-    const match = headline.slice(idx, idx + highlight.length);
-    const after = headline.slice(idx + highlight.length);
+    const match = headline.slice(idx, idx + target.length);
+    const after = headline.slice(idx + target.length);
     return (
       <>
         {before}

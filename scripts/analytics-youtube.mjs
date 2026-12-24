@@ -24,11 +24,11 @@ export function parseIsoDurationSec(iso) {
 /** Map a title/deck text to a coarse topic archetype for performance grouping. */
 export function classifyCategory(text) {
   const s = String(text || '').toLowerCase();
-  if (/\b(bank|upi|payment|paytm|baroda|hdfc|icici|sbi|visa|stripe|checkout|fintech|double[- ]spend|idempotenc)\b/.test(s)) return 'banking-payments';
-  if (/\b(indigo|airline|flight|airport|telecom|jio|airtel|verizon|at&t|power grid|blackout|grid|rail|train)\b/.test(s)) return 'infra-realworld';
-  if (/\b(ai\b|llm|agent|openai|chatgpt|claude|gemini|gpu|inference|context rot|rag|prompt injection|workflow|pipedream)\b/.test(s)) return 'ai-automation';
-  if (/\b(meta|instagram|whatsapp|facebook|youtube|apple|icloud|google|twitter|x\.com|spotify|netflix|discord|slack)\b/.test(s)) return 'consumer-app';
-  if (/\b(icloud|auth|oauth|login|password|tls|ssl|cert|security|breach|503|ddos|hack)\b/.test(s)) return 'security-auth';
+  if (/\b(bank|upi|payment|paytm|baroda|hdfc|icici|sbi|visa|stripe|checkout|fintech|double[- ]spend|idempotenc|cibil|credit card|autopay)\b/.test(s)) return 'banking-payments';
+  if (/\b(indigo|airline|flight|airport|telecom|jio|airtel|verizon|at&t|power grid|blackout|grid|rail|train|irctc|tatkal|fastag|gnss|metro|zepto|blinkit|zomato|swiggy|ondc|dark[- ]store)\b/.test(s)) return 'infra-realworld';
+  if (/\b(ai\b|llm|agent|openai|chatgpt|claude|gemini|gpu|inference|context rot|rag|prompt injection|workflow|pipedream|deepfake|diffusion|npu|whisper)\b/.test(s)) return 'ai-automation';
+  if (/\b(meta|instagram|whatsapp|facebook|youtube|apple|icloud|google|twitter|x\.com|spotify|netflix|discord|slack|truecaller|maps|smart tv)\b/.test(s)) return 'consumer-app';
+  if (/\b(icloud|auth|oauth|login|password|tls|ssl|cert|security|breach|503|ddos|hack|scam|phish|passkey|esim|sim[- ]swap|aadhaar|digilocker|quishing|incognito|2fa|totp)\b/.test(s)) return 'security-auth';
   if (/\b(azure|aws|gcp|cloud|cloudflare|bgp|dns|rpki|cdn|kubernetes|k8s|docker|redis|kafka|database|postgres|cache|retry|webhook|oom)\b/.test(s)) return 'cloud-systems';
   return 'evergreen-system';
 }
@@ -56,11 +56,13 @@ export function extractTitleSignals(title = '') {
   return { hasQuestion, hasHinglish, hasNumber, titleLenBucket };
 }
 
-/** Classify duration into tuning buckets for Shorts pacing. */
+/** Classify duration into tuning buckets for StoryDeck v2 (20-42s) and legacy v1 Shorts. */
 export function classifyDurationBucket(sec) {
   if (!sec || sec <= 0) return 'unknown';
-  if (sec < 48) return '<48s';
-  if (sec <= 52) return '48-52s';
+  if (sec <= 25) return '<=25s';
+  if (sec <= 32) return '26-32s';
+  if (sec <= 42) return '33-42s';
+  if (sec <= 52) return '43-52s';
   return '>52s';
 }
 
@@ -167,6 +169,8 @@ export function buildInsights({
     const durationBucket = classifyDurationBucket(durationSec);
     const slotIst = istSlotLabel(v.publishedAt);
     const signals = extractTitleSignals(v.title);
+    const theme = deck?.theme || (Array.isArray(deck?.beats) ? 'sky-grid' : 'unknown');
+    const schemaVersion = deck ? (Array.isArray(deck?.beats) ? 'v2-story' : 'v1-legacy') : 'unknown';
     return {
       id: v.id,
       deckId: linked?.deckId || null,
@@ -188,6 +192,8 @@ export function buildInsights({
       category,
       hookStyle,
       slotIst,
+      theme,
+      schemaVersion,
       signals,
     };
   });
@@ -216,6 +222,8 @@ export function buildInsights({
   const hookBuckets = summarizeBuckets(rankedPublic, (v) => v.hookStyle);
   const slotBuckets = summarizeBuckets(rankedPublic, (v) => v.slotIst);
   const durationBuckets = summarizeBuckets(rankedPublic, (v) => v.durationBucket);
+  const themeBuckets = summarizeBuckets(rankedPublic, (v) => v.theme);
+  const versionBuckets = summarizeBuckets(rankedPublic, (v) => v.schemaVersion);
 
   const signalCompare = (label, pred) => {
     const yes = rankedPublic.filter(pred);
@@ -239,6 +247,7 @@ export function buildInsights({
   const bestHooks = hookBuckets.filter((b) => b.count >= MIN_BUCKET_SIZE).slice(0, 1);
   const bestSlots = slotBuckets.filter((b) => b.count >= MIN_BUCKET_SIZE).slice(0, 1);
   const bestDurations = durationBuckets.filter((b) => b.count >= MIN_BUCKET_SIZE).slice(0, 1);
+  const bestThemes = themeBuckets.filter((b) => b.count >= MIN_BUCKET_SIZE).slice(0, 2);
 
   const promptSummary = [];
   if (topVideos.length) {
@@ -257,6 +266,9 @@ export function buildInsights({
   }
   if (bestHooks.length) {
     promptSummary.push(`Best hook style: ${bestHooks[0].key} (avg ${bestHooks[0].avgViews} views).`);
+  }
+  if (bestThemes.length) {
+    promptSummary.push(`Top visual theme(s): ${bestThemes.map((b) => `${b.key} (avg ${b.avgViews} views)`).join(', ')}.`);
   }
   if (bestDurations.length) {
     promptSummary.push(`Target duration bucket: ${bestDurations[0].key} (avg ${bestDurations[0].avgViews} views).`);
@@ -277,7 +289,7 @@ export function buildInsights({
   }
   promptSummary.push('Reach rule: never repeat a recently covered brand/incident — fresh topics consistently outperform duplicate follow-ups.');
   if (rankedPublic.length < 5) {
-    promptSummary.push(`Sample size is still small (${rankedPublic.length} public Shorts) — keep exploring diverse outage categories while doubling down on strong early hooks.`);
+    promptSummary.push(`Sample size is still small (${rankedPublic.length} public Shorts) — keep exploring diverse tech, AI, and fintech topics while doubling down on strong early hooks.`);
   }
 
   // Update rolling 90-day daily snapshot log (one snapshot per UTC day).
@@ -343,12 +355,15 @@ export function buildInsights({
       hooks: hookBuckets,
       slots: slotBuckets,
       durations: durationBuckets,
+      themes: themeBuckets,
+      versions: versionBuckets,
       titleLengths: titleLenBuckets,
     },
     reachSignals,
     bestCategories,
     avoidCategories,
     bestHooks,
+    bestThemes,
     bestSlots,
     bestDurations,
     promptSummary,

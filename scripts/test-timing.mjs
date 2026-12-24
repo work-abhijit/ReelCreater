@@ -2,7 +2,7 @@
 // Invariants of the shared timing/engine/audio code, checked on every deck: sound cues, glow fades, builder markup,
 // karaoke word timing, and the soundtrack mix (levels, limiter, voice fitting and ducking).
 import assert from 'node:assert/strict';
-import { sfxEvents, totalDuration, beatTiming, BEAT_ORDER, GRID, subWindows, karaoke, words, fitToVoice, VOICE, leadOf } from '../src/timing.mjs';
+import { sfxEvents, totalDuration, beatTiming, BEAT_ORDER, GRID, subWindows, karaoke, words, fitToVoice, sanitizeStoryDeck, VOICE, leadOf } from '../src/timing.mjs';
 import { renderSoundtrack, activeRms, placeVoice } from '../src/audio.mjs';
 import { BUILD, glowOpacities, easeOut } from '../src/engine.mjs';
 import { loadDecks } from './build-studio.mjs';
@@ -206,6 +206,22 @@ ok('trimSilence removes dead silence >0.15s and shifts word bounds accurately', 
   const res = trimSilence(pcm, sr, [{ t: 0.5, d: 0.4, text: 'hello' }], { maxSilenceSec: 0.15, keepPadSec: 0.04 });
   assert.ok(res.pcm.length / sr < 1.15 && res.pcm.length / sr > 1.0, `trimmed len ${res.pcm.length / sr}s`);
   assert.ok(res.bounds[0].t <= 0.06, `shifted start ${res.bounds[0].t}s`);
+});
+
+ok('sanitizeStoryDeck fixes missing thumbnail highlight, x% meter prefix, missing subHi, and theme', () => {
+  const raw = {
+    schemaVersion: 2,
+    id: 'test-sanitizer',
+    thumbnail: { kicker: 'TEST', headline: 'Samaan Pehle Ready Kyun?', highlight: '10 MIN', stat: '90s', emoji: '⚡', accent: 'emerald' },
+    beats: [
+      { duration: 4.5, accent: 'blue', badge: 'HOOK', headlineTop: 'A', headlineBottom: 'B', hi: 'speed', subs: ['Speed 94% fast hai'], voiceSubs: ['स्पीड 94% फास्ट है'], visual: { kind: 'meter', emoji: '🔋', label: 'SAVE', metricPrefix: 'x', metricUnit: '% LESS', metricTo: 94 } },
+    ],
+  };
+  const fixed = sanitizeStoryDeck(raw, { recentThemes: ['sky-grid'] });
+  assert.ok(['midnight-pro', 'cream-grid', 'mint-grid'].includes(fixed.theme), `unexpected theme ${fixed.theme}`);
+  assert.ok(fixed.thumbnail.headline.toLowerCase().includes(fixed.thumbnail.highlight.toLowerCase()), `highlight "${fixed.thumbnail.highlight}" not in headline`);
+  assert.equal(fixed.beats[0].visual.metricPrefix, '');
+  assert.ok(fixed.beats[0].subHi && fixed.beats[0].subHi.length > 0, 'subHi auto-filled');
 });
 console.log(`\n${n} checks passed`);
 

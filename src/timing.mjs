@@ -290,3 +290,49 @@ export function semanticErrors(deck) {
   }
   return e;
 }
+
+const STORY_THEMES = ['midnight-pro', 'sky-grid', 'cream-grid', 'mint-grid'];
+
+/**
+ * Deterministic post-LLM StoryDeck v2 sanitizer:
+ * 1. Ensures thumbnail.highlight is an actual substring of thumbnail.headline (picks strongest number/word if missing).
+ * 2. Strips redundant metricPrefix "x" when metricUnit already contains "%".
+ * 3. Fills missing beat.subHi from beat.hi or the most salient keyword in beat.subs so karaoke highlights pop.
+ * 4. Ensures deck.theme rotates cleanly across the 4 visual themes.
+ */
+export function sanitizeStoryDeck(deck, { recentThemes = [] } = {}) {
+  if (!isStoryDeck(deck)) return deck;
+  const d = JSON.parse(JSON.stringify(deck));
+  if (!d.theme || !STORY_THEMES.includes(d.theme)) {
+    const fallbackPool = STORY_THEMES.filter((t) => t !== recentThemes[0]);
+    let h = 0;
+    for (const ch of String(d.id || 'story')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    d.theme = fallbackPool[h % fallbackPool.length] || 'midnight-pro';
+  }
+  if (d.thumbnail && typeof d.thumbnail.headline === 'string') {
+    const hl = d.thumbnail.headline;
+    const hi = String(d.thumbnail.highlight || '').trim();
+    if (!hi || !hl.toLowerCase().includes(hi.toLowerCase())) {
+      const tokens = hl.replace(/[?!.,]+$/g, '').split(/\s+/).filter(Boolean);
+      const numTok = tokens.find((w) => /\d/.test(w));
+      const bestTok = numTok || [...tokens].sort((a, b) => b.length - a.length)[0] || '';
+      d.thumbnail.highlight = bestTok.slice(0, 24);
+    }
+  }
+  for (const b of d.beats || []) {
+    if (b.visual?.kind === 'meter' && String(b.visual.metricUnit || '').includes('%') && String(b.visual.metricPrefix || '').toLowerCase() === 'x') {
+      b.visual.metricPrefix = '';
+    }
+    if (!b.subHi || !String(b.subHi).trim()) {
+      const subText = (b.subs || []).join(' ');
+      const subWords = subText.split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
+      const hiWords = String(b.hi || '').split(/\s+/).filter(Boolean);
+      const matchHi = hiWords.find((hw) => subWords.some((sw) => sw.toLowerCase() === hw.toLowerCase()));
+      const numSub = subWords.find((sw) => /\d/.test(sw));
+      const longSub = [...subWords].sort((a, b2) => b2.length - a.length)[0];
+      const pick = matchHi || numSub || (longSub && longSub.length >= 4 ? longSub : subWords[0]) || '';
+      if (pick) b.subHi = pick.slice(0, 24);
+    }
+  }
+  return d;
+}

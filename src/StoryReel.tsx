@@ -563,7 +563,7 @@ export const StoryReel: React.FC<StoryReelProps> = ({ deck, voice = null }) => {
 
   const si = subIndexAt(cur.wins, lt);
   const win = cur.wins[si];
-  const subHi = cur.b.subHi ? cur.b.subHi.toLowerCase() : '';
+  const subHi = (cur.b.subHi || cur.b.hi || '').toLowerCase();
   const subParts = words(cur.b.subs[si] || '');
 
   const isDark = deck.theme === 'midnight-pro';

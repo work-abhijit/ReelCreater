@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateDeck } from './validate-deck.mjs';
 import { loadDecks } from './build-studio.mjs';
-import { RULES, STORY_RULES, isStoryDeck, totalDuration } from '../src/timing.mjs';
+import { RULES, STORY_RULES, isStoryDeck, sanitizeStoryDeck, totalDuration } from '../src/timing.mjs';
 import { formatItems, gatherTopicContext, gatherTrendingOutages } from './free-search.mjs';
 import { formatInsightsFeedback, loadAnalyticsInsights, readPublishedState } from './publish-state.mjs';
 import { coveredItems, deckText, findDuplicate } from './dedup.mjs';
@@ -314,8 +314,8 @@ Choose a new kebab-case id (not one of: ${avoidIds.join(', ')}).`;
       deck.hud = { series: USE_LEGACY_V1 ? 'REAL OUTAGES' : 'TECH SECRETS', tag };
       if (!USE_LEGACY_V1) {
         deck.schemaVersion = 2;
-        deck.theme = deck.theme || 'sky-grid';
         deck.channelHandle = '@TechDecoded30s';
+        deck = sanitizeStoryDeck(deck);
       }
       errors = await validateDeck(deck);
       if (avoidIds.includes(deck.id)) errors.push(`id: "${deck.id}" already exists, pick another`);
