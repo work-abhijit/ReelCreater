@@ -215,6 +215,19 @@ export function fitToVoice(deck, voice) {
     b.duration = +Math.max(need, Math.min(b.duration, need + slack)).toFixed(1);
     b.voice = { lines: v.lines };
   }
+  if (isStoryDeck(d) && d.beats.length) {
+    const minTotal = 20.5;
+    let total = totalDuration(d);
+    if (total < minTotal) {
+      const extra = (minTotal - total) / d.beats.length;
+      for (const b of d.beats) b.duration = +(b.duration + extra).toFixed(1);
+      total = totalDuration(d);
+      if (total < minTotal) {
+        const last = d.beats[d.beats.length - 1];
+        last.duration = +(last.duration + (minTotal - total)).toFixed(1);
+      }
+    }
+  }
   return d;
 }
 

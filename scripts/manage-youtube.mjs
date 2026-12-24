@@ -16,7 +16,8 @@ const argv = process.argv.slice(2);
 const flag = (k) => argv.includes(k);
 const arg = (k, d = null) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
 
-const KEEP_COUNT = Math.max(0, +arg('--keep', '5') || 5);
+const rawKeep = Number(arg('--keep', '5'));
+const KEEP_COUNT = Math.max(0, Number.isFinite(rawKeep) ? rawKeep : 5);
 const CLEANUP_MODE = (arg('--cleanup-mode', 'delete') || 'delete').toLowerCase();
 const UPDATE_THUMBS = !flag('--no-thumbs');
 const RETITLE_KEPT = flag('--retitle-kept');

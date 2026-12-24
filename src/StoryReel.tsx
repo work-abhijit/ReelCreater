@@ -628,8 +628,8 @@ export const StoryReel: React.FC<StoryReelProps> = ({ deck, voice = null }) => {
         style={{
           position: 'absolute',
           left: 64,
-          right: 112,
-          bottom: 300,
+          right: 136,
+          bottom: 380,
           textAlign: 'center',
           opacity: fadeOut,
         }}
