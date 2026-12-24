@@ -67,7 +67,7 @@ jobs:
           if [ "$HAS_OVERRIDE" = "true" ]; then
             SLOTS='[{"slot":1,"mode":"explicit"}]'
           elif [ "$EVENT" = "schedule" ]; then
-            if [ "$SCHEDULE" = "30 14 * * *" ]; then
+            if [ "$SCHEDULE" = "0 11 * * *" ] || [ "$SCHEDULE" = "30 16 * * *" ]; then
               SLOTS='[{"slot":1,"mode":"trending"}]'
             else
               SLOTS='[{"slot":1,"mode":"backlog"}]'
