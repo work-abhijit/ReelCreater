@@ -2,10 +2,761 @@
   "meta": {
     "series": "REAL OUTAGES",
     "format": "9:16 telemetry explainer reel",
-    "total_topics": 74,
-    "schema_version": "2.0"
+    "total_topics": 124,
+    "schema_version": "2.0",
+    "refreshed_at": "2026-12-24"
   },
   "topics": [
+    {
+      "id": 101,
+      "slug": "upi-circle-delegate-pay",
+      "category": "UPI & Fintech",
+      "title": "UPI Circle Family Limit Secret",
+      "summary": "How NPCI UPI Circle lets parents approve kids or elders payments with cryptographic spend caps.",
+      "simple_hook": "Ghar ke chhote kharchon ke liye locked ₹5,000 wallet token.",
+      "reel_hook_hindi": "Bina bank account diye mummy-papa ke phone se UPI kaise chalta hai?",
+      "key_metrics": {
+        "monthly_cap": "₹15,000",
+        "auth_mode": "PIN / Bio"
+      },
+      "fix_summary": "Delegated JWT-style sub-limits enforced at NPCI switch before debit.",
+      "status": "pending"
+    },
+    {
+      "id": 102,
+      "slug": "upi-lite-offline-pinless",
+      "category": "UPI & Fintech",
+      "title": "UPI Lite Bina PIN Payment Trick",
+      "summary": "Why small ₹500 UPI Lite payments finish in 0.4s without hitting your core bank server.",
+      "simple_hook": "Chhoti chillar ke liye alag purse, main tijori ko touch kiye bina.",
+      "reel_hook_hindi": "Bina UPI PIN daale 1 second mein ₹500 kaise pay ho jaata hai?",
+      "key_metrics": {
+        "speed": "0.4s",
+        "pinless_limit": "₹1,000"
+      },
+      "fix_summary": "On-device NPCI common-library wallet skips core bank CBS round-trip.",
+      "status": "pending"
+    },
+    {
+      "id": 103,
+      "slug": "deepfake-voice-scam-shield",
+      "category": "AI & Security",
+      "title": "AI Voice Clone Scam Detection",
+      "summary": "How modern banking apps spot fake AI-cloned relatives asking for urgent OTPs or UPI.",
+      "simple_hook": "Asli aawaz aur AI clone mein micro-breath aur frequency ka farq.",
+      "reel_hook_hindi": "AI ne mummy ki aawaz copy ki — par bank ne scam kaise pakad liya?",
+      "key_metrics": {
+        "detect_ms": "180ms",
+        "accuracy": "96%"
+      },
+      "fix_summary": "Spectral liveness + micro-pause analysis flags synthetic vocoder artifacts.",
+      "status": "pending"
+    },
+    {
+      "id": 104,
+      "slug": "whatsapp-screen-share-fraud",
+      "category": "Cyber Safety",
+      "title": "WhatsApp Screen-Share OTP Trap",
+      "summary": "How scammers steal banking OTPs in seconds during fake support video calls and how OS masks them.",
+      "simple_hook": "Screen mirror karte hi bank SMS aur overlay blur ho jaate hain.",
+      "reel_hook_hindi": "Fake customer care video call pe bina OTP bataye account khali kaise hota hai?",
+      "key_metrics": {
+        "risk_window": "8 sec",
+        "fix": "FLAG_SECURE"
+      },
+      "fix_summary": "Android FLAG_SECURE and call-time notification redaction block screen capture.",
+      "status": "pending"
+    },
+    {
+      "id": 105,
+      "slug": "blinkit-zepto-10min-dark-store",
+      "category": "Quick Commerce",
+      "title": "10-Minute Delivery Dark Store Algo",
+      "summary": "How Zepto and Blinkit predict what you will order before you even open the app.",
+      "simple_hook": "Har 2 km pe mini-warehouse aur AI demand heatmaps.",
+      "reel_hook_hindi": "Order dabane se pehle hi 10 minute mein saman ghar kaise pahunchta hai?",
+      "key_metrics": {
+        "dark_store_radius": "2 km",
+        "pack_time": "90s"
+      },
+      "fix_summary": "Hyperlocal micro-fulfillment + predictive pre-stocking cuts pick-pack under 2 min.",
+      "status": "pending"
+    },
+    {
+      "id": 106,
+      "slug": "gnss-satellite-highway-toll",
+      "category": "India Tech",
+      "title": "Satellite Highway Toll (GNSS) Tech",
+      "summary": "How satellite-based tolling charges exact kilometers driven without stopping at FASTag plazas.",
+      "simple_hook": "Toll barrier gayab — gaadi ka GPS distance seedha wallet se kat-ta hai.",
+      "reel_hook_hindi": "Bina FASTag plaza ruke highway pe exact km ka toll kaise kat-ta hai?",
+      "key_metrics": {
+        "plaza_wait": "0 sec",
+        "precision": "1.5m"
+      },
+      "fix_summary": "OBU GNSS coordinates snap to NHAI highway geofences for per-km billing.",
+      "status": "pending"
+    },
+    {
+      "id": 107,
+      "slug": "chatgpt-voice-latency-secret",
+      "category": "AI & Tech",
+      "title": "Real-Time AI Voice 300ms Secret",
+      "summary": "Why new voice AI answers with human-like 300ms latency instead of 4-second robot pauses.",
+      "simple_hook": "Speech-to-text hata ke seedha audio-to-audio neural stream.",
+      "reel_hook_hindi": "AI ab insaan ki tarah turant jawab kaise deta hai bina soche?",
+      "key_metrics": {
+        "latency": "320ms",
+        "pipeline": "End-to-End"
+      },
+      "fix_summary": "Native multimodal audio tokens bypass separate ASR → LLM → TTS hops.",
+      "status": "pending"
+    },
+    {
+      "id": 108,
+      "slug": "youtube-shorts-500-view-jail",
+      "category": "Creator Tech",
+      "title": "YouTube Shorts 500-View Test Secret",
+      "summary": "How the Shorts algorithm tests every new video on a seed batch of 300-500 viewers first.",
+      "simple_hook": "Pehle 3 second ka swipe-away rate agla 10,000 push decide karta hai.",
+      "reel_hook_hindi": "Tumhara Short 400 views pe aake achanak kyun ruk jaata hai?",
+      "key_metrics": {
+        "seed_batch": "400 views",
+        "stay_target": "70%+"
+      },
+      "fix_summary": "Early retention and viewed-vs-swiped ratio gate promotion to wider tiers.",
+      "status": "pending"
+    },
+    {
+      "id": 109,
+      "slug": "iphone-80-percent-charge-limit",
+      "category": "Smartphones",
+      "title": "Phone 80% Charge Limit Science",
+      "summary": "Why lithium-ion batteries age 2x faster between 80% and 100% voltage stress.",
+      "simple_hook": "Aakhri 20% bharne mein battery cells par double pressure padta hai.",
+      "reel_hook_hindi": "Phone ko 80% pe rokne se battery 2 saal zyada kaise chalti hai?",
+      "key_metrics": {
+        "cycle_gain": "2.1x",
+        "stress_zone": "85-100%"
+      },
+      "fix_summary": "Capping charge voltage at ~4.15V prevents cathode oxidation and heat.",
+      "status": "pending"
+    },
+    {
+      "id": 110,
+      "slug": "airtel-jio-spam-ai-filter",
+      "category": "Telecom & AI",
+      "title": "Telecom AI Spam Call Blocker",
+      "summary": "How Indian telecom networks flag fake loan and KYC calls in real time at the tower level.",
+      "simple_hook": "Call ring hone se pehle hi 200ms mein pattern check.",
+      "reel_hook_hindi": "Bina Truecaller install kiye phone pe Suspect Spam likha kaise aata hai?",
+      "key_metrics": {
+        "scan_time": "150ms",
+        "blocked_daily": "10 Cr+"
+      },
+      "fix_summary": "Network-level graph ML scores SIM burst velocity and call duration.",
+      "status": "pending"
+    },
+    {
+      "id": 111,
+      "slug": "passkeys-killing-passwords",
+      "category": "Cyber Safety",
+      "title": "Passkeys: Password-Free Login Tech",
+      "summary": "Why FaceID/fingerprint passkeys cannot be phished even on a fake lookalike website.",
+      "simple_hook": "Domain-locked cryptographic key — fake site pe unlock hi nahi hoti.",
+      "reel_hook_hindi": "Bina password yaad rakhe FaceID se har website pe safe login kaise hota hai?",
+      "key_metrics": {
+        "phish_rate": "0%",
+        "standard": "FIDO2"
+      },
+      "fix_summary": "Asymmetric WebAuthn keypairs bind signatures strictly to the verified origin.",
+      "status": "pending"
+    },
+    {
+      "id": 112,
+      "slug": "upi-autopay-mandate-trap",
+      "category": "UPI & Fintech",
+      "title": "UPI Autopay Hidden Mandate Control",
+      "summary": "How ₹1 trial mandates quietly turn into ₹999 monthly debits and how NPCI pause/revoke works.",
+      "simple_hook": "Trial ke naam pe ek recurring token ban jaata hai.",
+      "reel_hook_hindi": "₹1 ka trial liya tha — agle mahine ₹999 automatic kaise kat gaye?",
+      "key_metrics": {
+        "pre_alert": "24 hr",
+        "revoke": "1-tap"
+      },
+      "fix_summary": "e-Mandate tokens stay active until revoked in UPI app Autopay settings.",
+      "status": "pending"
+    },
+    {
+      "id": 113,
+      "slug": "irctc-tatkal-bot-captcha-shield",
+      "category": "India Tech",
+      "title": "IRCTC Tatkal Anti-Bot Tech",
+      "summary": "How railway servers detect automated Chrome scripts at 10:00 AM sharp using behavior signals.",
+      "simple_hook": "Mouse movement aur typing rhythm se insaan aur bot pakde jaate hain.",
+      "reel_hook_hindi": "Subah 10 baje Tatkal mein bot scripts ko IRCTC kaise block karta hai?",
+      "key_metrics": {
+        "peak_req": "12L+/min",
+        "bot_block": "Telemetry"
+      },
+      "fix_summary": "Behavioral biometrics + device fingerprinting throttle headless click bursts.",
+      "status": "pending"
+    },
+    {
+      "id": 114,
+      "slug": "digilocker-qr-fake-doc-check",
+      "category": "India Tech",
+      "title": "DigiLocker QR Digital Signature",
+      "summary": "Why a PDF screenshot is rejected at airports while a DigiLocker QR verifies offline in 1 second.",
+      "simple_hook": "Photo edit ho sakti hai, par issuer ka cryptographic sign nahi.",
+      "reel_hook_hindi": "Airport pe PDF screenshot mana kyun karte hain par DigiLocker chal jaata hai?",
+      "key_metrics": {
+        "verify_mode": "Offline RSA",
+        "tamper_risk": "0%"
+      },
+      "fix_summary": "Embedded PKI digital signature validates issuer authenticity without internet.",
+      "status": "pending"
+    },
+    {
+      "id": 115,
+      "slug": "instagram-trial-reels-algo",
+      "category": "Creator Tech",
+      "title": "Instagram Trial Reels Cold Test",
+      "summary": "How Trial Reels test your video exclusively on non-followers before touching your main grid.",
+      "simple_hook": "Pehle anjaan logon pe test, pass hua toh sabko dikhega.",
+      "reel_hook_hindi": "Naye creators ke Reels pe zero followers hoke bhi lakhon views kaise aate hain?",
+      "key_metrics": {
+        "test_pool": "Non-followers",
+        "metric": "3s Hold"
+      },
+      "fix_summary": "Isolated non-follower seed testing decouples reach from follower count.",
+      "status": "pending"
+    },
+    {
+      "id": 116,
+      "slug": "esim-sim-swap-protection",
+      "category": "Cyber Safety",
+      "title": "eSIM vs Physical SIM Swap Scam",
+      "summary": "How thieves port your physical SIM to steal OTPs and why carrier lock + eSIM stops it.",
+      "simple_hook": "SIM nikal ke dusre phone mein daalna ab itna aasaan nahi.",
+      "reel_hook_hindi": "Tumhara phone network achanak No Service hua aur bank khali — kaise?",
+      "key_metrics": {
+        "lock_window": "24 hr SMS",
+        "defense": "SIM PIN"
+      },
+      "fix_summary": "Carrier porting freezes + hardware-bound eSIM profiles block instant swaps.",
+      "status": "pending"
+    },
+    {
+      "id": 117,
+      "slug": "google-maps-live-traffic-crowds",
+      "category": "Everyday Tech",
+      "title": "Google Maps Red Traffic Algo",
+      "summary": "How anonymous phone speed pings predict a traffic jam 15 minutes before you reach it.",
+      "simple_hook": "Aage chal rahe 50 phones ki slow speed laal line bana deti hai.",
+      "reel_hook_hindi": "Google Maps ko pehle se kaise pata chalta hai ki aage jam laga hai?",
+      "key_metrics": {
+        "update_freq": "2-5s",
+        "source": "Fleet Pings"
+      },
+      "fix_summary": "Aggregated anonymized GPS velocity vectors + historical road graphs.",
+      "status": "pending"
+    },
+    {
+      "id": 118,
+      "slug": "quick-heal-qr-quishing-scam",
+      "category": "Cyber Safety",
+      "title": "Fake QR Code (Quishing) Scam",
+      "summary": "Why scanning a random parking or parcel QR can open a debit-collect request instead of paying.",
+      "simple_hook": "Pay aur Collect request mein sirf ek button ka farq hota hai.",
+      "reel_hook_hindi": "QR scan karte hi paise milne ke bajaye account se kat kaise jaate hain?",
+      "key_metrics": {
+        "scam_type": "Collect Req",
+        "rule": "No PIN to Get"
+      },
+      "fix_summary": "UPI never requires entering PIN to receive money; malicious QRs trigger pay intents.",
+      "status": "pending"
+    },
+    {
+      "id": 119,
+      "slug": "on-device-ai-npu-chip",
+      "category": "Smartphones",
+      "title": "Phone NPU Chip vs Cloud AI",
+      "summary": "Why 2026 phones run live call translation and photo edits offline without sending data to cloud.",
+      "simple_hook": "Phone ke andar AI ke liye alag brain chip (NPU) lagi hoti hai.",
+      "reel_hook_hindi": "Bina internet ke phone photo se log gayab aur live translate kaise karta hai?",
+      "key_metrics": {
+        "chip": "NPU",
+        "privacy": "100% Local"
+      },
+      "fix_summary": "Quantized INT4/INT8 models execute matrix math directly on dedicated NPU cores.",
+      "status": "pending"
+    },
+    {
+      "id": 120,
+      "slug": "netflix-4k-wifi-adaptive-abr",
+      "category": "Everyday Tech",
+      "title": "Why Video Turns Blurry for 2s (ABR)",
+      "summary": "How YouTube and Netflix switch video chunks mid-second when Wi-Fi dips so playback never buffers.",
+      "simple_hook": "Video ko 2-second ke chhote tukdon mein tod ke quality swap hoti hai.",
+      "reel_hook_hindi": "Network slow hote hi video blur ho jaata hai par rukta kyun nahi?",
+      "key_metrics": {
+        "chunk_sec": "2-4s",
+        "algo": "ABR"
+      },
+      "fix_summary": "Adaptive Bitrate Streaming picks lower-res segments dynamically on bandwidth drop.",
+      "status": "pending"
+    },
+    {
+      "id": 121,
+      "slug": "credit-card-tap-nfc-token",
+      "category": "UPI & Fintech",
+      "title": "Tap-to-Pay NFC Token Security",
+      "summary": "Why tapping your card or phone at a POS machine never shares your real 16-digit card number.",
+      "simple_hook": "Har tap pe ek temporary fake token number banta hai.",
+      "reel_hook_hindi": "Bina PIN ke ₹5,000 Tap-to-Pay safe kaise hai? Card number leak kyun nahi hota?",
+      "key_metrics": {
+        "range": "4 cm",
+        "token": "EMV Dynamic"
+      },
+      "fix_summary": "EMV contactless generates a one-time cryptographic cryptogram per tap.",
+      "status": "pending"
+    },
+    {
+      "id": 122,
+      "slug": "ai-search-rag-citations",
+      "category": "AI & Tech",
+      "title": "How AI Search Stops Hallucinations (RAG)",
+      "summary": "Why modern AI search reads live web pages first before answering instead of guessing from memory.",
+      "simple_hook": "Exam mein open-book dekh ke jawab likhna = RAG.",
+      "reel_hook_hindi": "AI pehle galat jawab deta tha, par ab live links ke saath sahi kaise bolta hai?",
+      "key_metrics": {
+        "method": "RAG",
+        "grounding": "Live Index"
+      },
+      "fix_summary": "Retrieval-Augmented Generation injects verified snippets into the prompt context.",
+      "status": "pending"
+    },
+    {
+      "id": 123,
+      "slug": "public-wifi-mitm-https-lock",
+      "category": "Cyber Safety",
+      "title": "Airport/Cafe Free Wi-Fi Risk",
+      "summary": "What hackers on free station Wi-Fi can actually see vs what HTTPS padlock encrypts.",
+      "simple_hook": "URL ka naam dikh sakta hai, par password aur chat locked rehti hai.",
+      "reel_hook_hindi": "Railway station ya cafe ka free Wi-Fi use karne se kya sach mein hack hota hai?",
+      "key_metrics": {
+        "encryption": "TLS 1.3",
+        "risk": "Fake Portal"
+      },
+      "fix_summary": "TLS encrypts payloads end-to-end; danger comes from spoofed captive portals.",
+      "status": "pending"
+    },
+    {
+      "id": 124,
+      "slug": "android-find-my-offline-mesh",
+      "category": "Smartphones",
+      "title": "Switched-Off Phone Tracking Mesh",
+      "summary": "How lost phones ping nearby strangers phones via Bluetooth beacons even without SIM or Wi-Fi.",
+      "simple_hook": "Aas-paas ke lakhon phones chupchap location relay kar dete hain.",
+      "reel_hook_hindi": "Switch off ya bina SIM ke bhi chori hua phone track kaise ho jaata hai?",
+      "key_metrics": {
+        "beacon": "BLE",
+        "network": "Crowd Mesh"
+      },
+      "fix_summary": "Encrypted Bluetooth Low Energy beacons relay locations via nearby devices.",
+      "status": "pending"
+    },
+    {
+      "id": 125,
+      "slug": "fast-charging-dual-cell-tech",
+      "category": "Smartphones",
+      "title": "100W Fast Charging Safe Kaise Hai?",
+      "summary": "How phones split the battery into two cells and use GaN bricks so 0-100% happens in 25 minutes.",
+      "simple_hook": "Ek tanki bharne ke bajaye do chhoti tankiyan ek saath bharti hain.",
+      "reel_hook_hindi": "100W charger se 20 minute mein phone full charge hoke bhi phat-ta kyun nahi?",
+      "key_metrics": {
+        "cells": "Dual 2x",
+        "temp_cap": "42°C"
+      },
+      "fix_summary": "Dual-cell series charging halves current per cell while thermal sensors throttle peaks.",
+      "status": "pending"
+    },
+    {
+      "id": 126,
+      "slug": "aadhaar-masked-biometric-lock",
+      "category": "India Tech",
+      "title": "Aadhaar Biometric Lock Trick",
+      "summary": "Why keeping Aadhaar biometrics locked in mAadhaar stops unauthorized AEPS fingerprint withdrawals.",
+      "simple_hook": "Thumbprint copy hone par bhi lock laga ho toh paisa nahi nikal sakta.",
+      "reel_hook_hindi": "Bina OTP ke sirf anguthe se bank khali hone se kaise bachein?",
+      "key_metrics": {
+        "defense": "Bio Lock",
+        "cost": "Free"
+      },
+      "fix_summary": "UIDAI biometric lock rejects AEPS fingerprint auth until explicitly unlocked.",
+      "status": "pending"
+    },
+    {
+      "id": 127,
+      "slug": "truecaller-crowd-directory-how",
+      "category": "Everyday Tech",
+      "title": "Unknown Number Naam Kaise Aata Hai?",
+      "summary": "How caller ID apps match unknown numbers in 0.2s using indexed contact graphs and spam reports.",
+      "simple_hook": "Ek number jitne zyada phones mein save, utna fast naam dikhta hai.",
+      "reel_hook_hindi": "Anjaan number se call aate hi screen pe naam kaise aa jaata hai?",
+      "key_metrics": {
+        "lookup_ms": "180ms",
+        "index": "Graph Cache"
+      },
+      "fix_summary": "Distributed key-value caches serve normalized E.164 caller labels in <200ms.",
+      "status": "pending"
+    },
+    {
+      "id": 128,
+      "slug": "airline-dynamic-ticket-pricing",
+      "category": "Everyday Tech",
+      "title": "Flight Ticket Price Jump Secret",
+      "summary": "Why flight fares jump ₹1,500 in 10 minutes via seat-bucket inventory, not just your cookies.",
+      "simple_hook": "Sasti 10 seats bikte hi agla mehenga bucket khul jaata hai.",
+      "reel_hook_hindi": "Abhi flight ₹4,500 ki thi — 5 minute baad ₹6,200 ki kaise ho gayi?",
+      "key_metrics": {
+        "buckets": "Fare Class",
+        "trigger": "Seat Count"
+      },
+      "fix_summary": "Airline revenue systems auto-close lower fare classes as remaining inventory drops.",
+      "status": "pending"
+    },
+    {
+      "id": 129,
+      "slug": "metro-qr-gate-speed-algo",
+      "category": "India Tech",
+      "title": "Metro QR Gate 0.3s Scan Tech",
+      "summary": "How Delhi/Mumbai Metro gates validate thousands of WhatsApp QR tickets per hour without lag.",
+      "simple_hook": "Gate local public-key se QR turant check karta hai, internet wait bina.",
+      "reel_hook_hindi": "Bheed mein bhi Metro ka QR gate 0.3 second mein turant kaise khul jaata hai?",
+      "key_metrics": {
+        "gate_ms": "280ms",
+        "check": "Local Key"
+      },
+      "fix_summary": "Offline ECDSA signature validation inside turnstile controllers eliminates API latency.",
+      "status": "pending"
+    },
+    {
+      "id": 130,
+      "slug": "browser-incognito-myth-reality",
+      "category": "Cyber Safety",
+      "title": "Incognito Mode Sach Mein Private Hai?",
+      "summary": "What Incognito actually hides (local history) vs what your ISP, Wi-Fi router, and sites still see.",
+      "simple_hook": "Sirf tumhare phone ki history nahi bachti, baaki sab dikhta hai.",
+      "reel_hook_hindi": "Incognito mein search karne se kya sach mein koi track nahi kar sakta?",
+      "key_metrics": {
+        "hides": "Local History",
+        "visible_to": "ISP / Wi-Fi"
+      },
+      "fix_summary": "Private browsing wipes local cookies/history only; network DNS and IP remain visible.",
+      "status": "pending"
+    },
+    {
+      "id": 131,
+      "slug": "spotify-ai-recommend-taste",
+      "category": "Everyday Tech",
+      "title": "Spotify/Reels Mood Samajhne Ka Algo",
+      "summary": "How recommendation engines know your mood within 3 skips using collaborative filtering.",
+      "simple_hook": "Jo gaane tum 5 second mein skip karte ho, wahi algo ko sab batate hain.",
+      "reel_hook_hindi": "Reels aur Spotify ko tumhara mood bina bole kaise samajh aa jaata hai?",
+      "key_metrics": {
+        "signal": "Skip <5s",
+        "engine": "Vector Match"
+      },
+      "fix_summary": "Embedding vectors cluster users by micro-dwell time and skip velocity.",
+      "status": "pending"
+    },
+    {
+      "id": 132,
+      "slug": "upi-global-singapore-uae-fx",
+      "category": "UPI & Fintech",
+      "title": "Foreign Mein UPI Kaise Chalta Hai?",
+      "summary": "How Indian tourists scan PayNow/QR in Singapore, UAE, and France and pay directly in Rupees.",
+      "simple_hook": "Live forex convert hoke seedha Indian bank se ₹ debit hota hai.",
+      "reel_hook_hindi": "Dubai aur Singapore mein bina dollar liye Indian UPI app kaise chalta hai?",
+      "key_metrics": {
+        "fx_mode": "Real-time",
+        "fee": "Zero Card"
+      },
+      "fix_summary": "NPCI International links UPI switches with partner instant-payment rails abroad.",
+      "status": "pending"
+    },
+    {
+      "id": 133,
+      "slug": "ssd-vs-hdd-phone-ufs-speed",
+      "category": "Smartphones",
+      "title": "Purana Phone Slow Kyun Hota Hai?",
+      "summary": "Why filling 95% storage kills phone speed by starving flash controller wear-leveling blocks.",
+      "simple_hook": "Khali jagah na ho toh phone ko har file likhne mein 5x mehnat lagti hai.",
+      "reel_hook_hindi": "Phone ki storage 95% full hote hi camera aur apps itne slow kyun ho jaate hain?",
+      "key_metrics": {
+        "keep_free": "15-20%",
+        "cause": "Write Amp"
+      },
+      "fix_summary": "Full NAND flash triggers constant garbage collection and write amplification.",
+      "status": "pending"
+    },
+    {
+      "id": 134,
+      "slug": "deep-link-app-open-magic",
+      "category": "Everyday Tech",
+      "title": "Link Dabate Hi Seedha App Kaise Khulta Hai?",
+      "summary": "How clicking a product link opens Amazon/Swiggy directly on that exact item page.",
+      "simple_hook": "Browser ke bajaye OS verified domain file dekh ke app khol deta hai.",
+      "reel_hook_hindi": "WhatsApp pe link dabate hi Chrome ke bajaye seedha Amazon page kaise khulta hai?",
+      "key_metrics": {
+        "protocol": "App Links",
+        "verify": "assetlinks"
+      },
+      "fix_summary": "Android App Links & iOS Universal Links verify domain-to-app JSON manifests.",
+      "status": "pending"
+    },
+    {
+      "id": 135,
+      "slug": "ai-photo-upscale-diffusion",
+      "category": "AI & Tech",
+      "title": "Blur Photo HD Kaise Hoti Hai AI Se?",
+      "summary": "Why AI photo enhancers do not find lost pixels — they hallucinate realistic textures from training.",
+      "simple_hook": "AI khoye hue pixels dhoondhta nahi, naye realistic pixels banata hai.",
+      "reel_hook_hindi": "Purani blur photo AI se ek second mein DSLR HD kaise ban jaati hai?",
+      "key_metrics": {
+        "method": "Diffusion",
+        "scale": "4x"
+      },
+      "fix_summary": "Super-resolution diffusion models synthesize plausible high-frequency skin/edge detail.",
+      "status": "pending"
+    },
+    {
+      "id": 136,
+      "slug": "two-factor-sms-vs-authenticator",
+      "category": "Cyber Safety",
+      "title": "SMS OTP vs Authenticator App",
+      "summary": "Why hackers can intercept SMS OTPs via SIM swap while an offline TOTP app stays locked to your phone.",
+      "simple_hook": "Authenticator har 30 second mein bina network ke naya code banata hai.",
+      "reel_hook_hindi": "SMS OTP se zyada safe Authenticator App kyun maana jaata hai?",
+      "key_metrics": {
+        "totp_cycle": "30 sec",
+        "sim_risk": "0%"
+      },
+      "fix_summary": "Time-based One-Time Passwords compute HMAC-SHA1 locally from shared seed + clock.",
+      "status": "pending"
+    },
+    {
+      "id": 137,
+      "slug": "cloud-gaming-no-gpu-stream",
+      "category": "Everyday Tech",
+      "title": "Bina Gaming PC Heavy Game Kaise Chalta Hai?",
+      "summary": "How cloud gaming runs GTA/Cyberpunk on a remote GPU and streams 60fps video to your phone.",
+      "simple_hook": "Game tumhare phone pe nahi, dur server pe chal raha hota hai.",
+      "reel_hook_hindi": "Saste phone pe bhi console jaise heavy games bina install kiye kaise chalte hain?",
+      "key_metrics": {
+        "fps": "60 fps",
+        "stream": "WebRTC"
+      },
+      "fix_summary": "Remote GPU renders frames and streams ultra-low-latency H.264/AV1 over WebRTC.",
+      "status": "pending"
+    },
+    {
+      "id": 138,
+      "slug": "ondc-vs-food-apps-price-diff",
+      "category": "India Tech",
+      "title": "ONDC Pe Khana Sasta Kyun Milta Hai?",
+      "summary": "How India open-network ONDC separates discovery apps from restaurant billing to cut 25% commissions.",
+      "simple_hook": "Bich ka 30% platform commission hat-te hi bill neeche aa jaata hai.",
+      "reel_hook_hindi": "Ek hi restaurant ka khana ONDC pe 20% sasta aur baaki apps pe mehenga kyun?",
+      "key_metrics": {
+        "commission_cut": "~20%",
+        "model": "Open Protocol"
+      },
+      "fix_summary": "Beckn protocol lets any buyer app connect directly to seller-side logistics.",
+      "status": "pending"
+    },
+    {
+      "id": 139,
+      "slug": "gps-blue-dot-triangulation",
+      "category": "Everyday Tech",
+      "title": "GPS Bina Internet Bhi Location Kaise Batata Hai?",
+      "summary": "How 4 space satellites broadcast atomic time signals so your phone computes exact coordinates offline.",
+      "simple_hook": "4 satellites ke time difference se phone apni jagah math se nikalta hai.",
+      "reel_hook_hindi": "Flight mode ya bina network ke bhi Maps pe blue dot kaise chalta hai?",
+      "key_metrics": {
+        "satellites": "4+ Lock",
+        "network": "0 KB"
+      },
+      "fix_summary": "Passive trilateration measures nanosecond time-of-flight from GNSS satellites.",
+      "status": "pending"
+    },
+    {
+      "id": 140,
+      "slug": "spam-link-shortener-trap",
+      "category": "Cyber Safety",
+      "title": "Short Link (bit.ly) Scam Trap",
+      "summary": "How fake prize and challan SMS hide phishing domains behind innocent-looking short URLs.",
+      "simple_hook": "Short link ke peeche asli website ka naam chhupa hota hai.",
+      "reel_hook_hindi": "SMS mein aaye chhote link pe click karte hi fake bank page kaise khul jaata hai?",
+      "key_metrics": {
+        "risk": "URL Mask",
+        "tip": "Check Domain"
+      },
+      "fix_summary": "HTTP 301 redirects forward short slugs to lookalike phishing domains.",
+      "status": "pending"
+    },
+    {
+      "id": 141,
+      "slug": "phone-water-eject-speaker-sound",
+      "category": "Smartphones",
+      "title": "Sound Baja Ke Phone Se Paani Kaise Nikalta Hai?",
+      "summary": "How a 165Hz low-frequency sine wave vibrates speaker membranes hard enough to push water droplets out.",
+      "simple_hook": "Speaker ki tez thartharahat paani ki boondon ko bahar phenk deti hai.",
+      "reel_hook_hindi": "Bheegne ke baad ek aawaz bajate hi speaker se paani kaise bahar aa jaata hai?",
+      "key_metrics": {
+        "freq": "165 Hz",
+        "physics": "Resonance"
+      },
+      "fix_summary": "Resonant low-frequency oscillation overcomes water surface tension in mesh.",
+      "status": "pending"
+    },
+    {
+      "id": 142,
+      "slug": "captcha-tick-box-not-robot",
+      "category": "Cyber Safety",
+      "title": "I Am Not A Robot Tick Kaise Pehchanta Hai?",
+      "summary": "Why clicking a simple checkbox checks your mouse curve, scroll timing, and browser history.",
+      "simple_hook": "Seedhi line mein 1ms click = bot; halka teda mouse = insaan.",
+      "reel_hook_hindi": "Sirf ek tick box dabane se website ko kaise pata chalta hai ki tum robot nahi ho?",
+      "key_metrics": {
+        "signals": "Mouse + TLS",
+        "time": "200ms"
+      },
+      "fix_summary": "Risk scoring analyzes cursor jitter, browser entropy, and interaction timing.",
+      "status": "pending"
+    },
+    {
+      "id": 143,
+      "slug": "dark-mode-amoled-battery-save",
+      "category": "Smartphones",
+      "title": "Dark Mode Se Battery Sach Mein Bachti Hai?",
+      "summary": "Why AMOLED screens literally turn off black pixels to save up to 30% battery while LCDs do not.",
+      "simple_hook": "AMOLED mein kaala rang matlab screen ki light completely band.",
+      "reel_hook_hindi": "Kya Dark Mode on karne se phone ki battery sach mein zyada chalti hai?",
+      "key_metrics": {
+        "amoled_save": "Up to 30%",
+        "lcd_save": "0%"
+      },
+      "fix_summary": "Self-emissive OLED subpixels draw zero power when rendering pure #000000 black.",
+      "status": "pending"
+    },
+    {
+      "id": 144,
+      "slug": "ai-meeting-notes-whisper-tech",
+      "category": "AI & Tech",
+      "title": "AI 1 Ghante Ki Call 10 Sec Mein Summarize Kaise?",
+      "summary": "How speech models chunk long audio in parallel and extract action items via long-context LLMs.",
+      "simple_hook": "Audio ko 30-second ke tukdon mein ek saath padh ke points nikalna.",
+      "reel_hook_hindi": "1 ghante ki online class ya meeting ka summary AI 10 second mein kaise deta hai?",
+      "key_metrics": {
+        "chunking": "Parallel",
+        "speedup": "100x"
+      },
+      "fix_summary": "Batched ASR transcription feeds structured summarization prompts.",
+      "status": "pending"
+    },
+    {
+      "id": 145,
+      "slug": "credit-score-cibil-algo-secret",
+      "category": "UPI & Fintech",
+      "title": "CIBIL Score 750+ Rakhne Ka Algo Formula",
+      "summary": "Why using >30% of your credit card limit drops your score even if you pay every bill on time.",
+      "simple_hook": "Full limit ke paas kharch karna bank ko risk lagta hai.",
+      "reel_hook_hindi": "Saare bill time pe bharne ke baad bhi CIBIL score kam kyun ho jaata hai?",
+      "key_metrics": {
+        "safe_usage": "<30%",
+        "weight": "High"
+      },
+      "fix_summary": "Credit utilization ratio and hard inquiry bursts heavily weight bureau scoring.",
+      "status": "pending"
+    },
+    {
+      "id": 146,
+      "slug": "qr-error-correction-damage",
+      "category": "Everyday Tech",
+      "title": "Kata-Fata QR Code Bhi Scan Kaise Ho Jaata Hai?",
+      "summary": "How Reed-Solomon math stores up to 30% backup data inside those tiny black-and-white squares.",
+      "simple_hook": "QR ke andar khud ka 30% backup copy chhupa hota hai.",
+      "reel_hook_hindi": "QR code pe scratch ya sticker lagne ke baad bhi payment scan kaise ho jaata hai?",
+      "key_metrics": {
+        "recovery": "Up to 30%",
+        "math": "Reed-Solomon"
+      },
+      "fix_summary": "Error-correction codewords reconstruct missing modules during decoding.",
+      "status": "pending"
+    },
+    {
+      "id": 147,
+      "slug": "whatsapp-end-to-end-lock",
+      "category": "Cyber Safety",
+      "title": "WhatsApp Chats Company Bhi Kyun Nahi Padh Sakti?",
+      "summary": "How Signal protocol locks every message with keys that exist only on your and your friend phone.",
+      "simple_hook": "Chabi sirf bhejne aur paane wale ke phone mein — server ke paas nahi.",
+      "reel_hook_hindi": "WhatsApp ke servers pe hoke bhi tumhari chat koi read kyun nahi kar sakta?",
+      "key_metrics": {
+        "protocol": "Signal E2EE",
+        "server_view": "Gibberish"
+      },
+      "fix_summary": "Double Ratchet per-message keys encrypt payloads client-side before upload.",
+      "status": "pending"
+    },
+    {
+      "id": 148,
+      "slug": "flight-mode-battery-fast-charge",
+      "category": "Smartphones",
+      "title": "Flight Mode On Karne Se Phone Fast Charge?",
+      "summary": "Why turning off 5G cellular modem stops background tower hunting and reduces battery heat.",
+      "simple_hook": "Tower dhoondhne ki power bachti hai toh charge seedha battery mein jaata hai.",
+      "reel_hook_hindi": "Flight Mode laga ke charge karne par phone jaldi full kyun hota hai?",
+      "key_metrics": {
+        "heat_drop": "3-5°C",
+        "reason": "No 5G Radio"
+      },
+      "fix_summary": "Disabling cellular RF amps cuts baseline draw and thermal throttling.",
+      "status": "pending"
+    },
+    {
+      "id": 149,
+      "slug": "ai-coding-autocomplete-secret",
+      "category": "AI & Tech",
+      "title": "AI Poora App Code 10 Sec Mein Kaise Likhta Hai?",
+      "summary": "How code LLMs predict full functions using repo context, AST patterns, and next-token probability.",
+      "simple_hook": "Lakho open-source projects ke patterns se agla code guess karna.",
+      "reel_hook_hindi": "AI sirf ek line bolne pe poora app aur website code kaise likh deta hai?",
+      "key_metrics": {
+        "context": "Repo-wide",
+        "method": "FIM Tokens"
+      },
+      "fix_summary": "Fill-in-the-middle token prediction conditioned on project files and types.",
+      "status": "pending"
+    },
+    {
+      "id": 150,
+      "slug": "smart-tv-ads-acr-tracking",
+      "category": "Cyber Safety",
+      "title": "Smart TV Ko Kaise Pata Tum Kya Dekh Rahe Ho?",
+      "summary": "How Automatic Content Recognition (ACR) fingerprints TV screen pixels every second for ad targeting.",
+      "simple_hook": "TV har second screen ke pixels scan karke server ko bhejta hai.",
+      "reel_hook_hindi": "TV pe kuch dekho aur agle minute phone pe usi ka ad kaise aa jaata hai?",
+      "key_metrics": {
+        "scan_rate": "1 frame/s",
+        "tech": "ACR"
+      },
+      "fix_summary": "Built-in ACR hashes HDMI/screen frames against ad-tech databases unless opted out.",
+      "status": "pending"
+    },
     {
       "id": 61,
       "slug": "upi-double-tap-idempotency",
