@@ -23,9 +23,16 @@ import { LEXICON_VERSION, normalizeForTTS, tokenSpanCounts } from '../src/pronun
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SR = 48000;
 export const DEFAULT_VOICE = 'hi-IN-SwaraNeural';
+export const EDGE_VOICES = ['hi-IN-SwaraNeural', 'hi-IN-MadhurNeural'];
+export function pickEdgeVoice(deck) {
+  const s = String(deck?.id || 'reel');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return EDGE_VOICES[(h >>> 0) % EDGE_VOICES.length];
+}
 export const DEFAULT_SARVAM_MODEL = 'bulbul:v4-flash';
 const defaultSarvamSpeaker = (model) => (model.startsWith('bulbul:v4') ? 'shubh_enhi_ads' : 'shubh');
-const SYNTH_VERSION = 8; // bump when synth/silence-trim/lexicon changes so cached clips regenerate
+const SYNTH_VERSION = 9; // bump when synth/silence-trim/lexicon/voice-rotation changes so cached clips regenerate
 const RATES = [8, 12, 16]; // energetic, warm conversational Indian Hinglish pace without rushing
 
 // Per-beat delivery contour: [rate %, pitch %, volume %] added on top of the beat's base rate.
@@ -346,7 +353,7 @@ export const defaultEngine = () => (hasSarvam() ? 'sarvam' : hasAzure() ? 'azure
 export async function makeVoice(deck, {
   engine = defaultEngine(),
   fake = engine === 'fake',
-  voice = process.env.TTS_VOICE || process.env.AZURE_TTS_VOICE || DEFAULT_VOICE,
+  voice = process.env.TTS_VOICE || process.env.AZURE_TTS_VOICE || (engine === 'edge' ? pickEdgeVoice(deck) : DEFAULT_VOICE),
   sarvamModel = process.env.SARVAM_MODEL || DEFAULT_SARVAM_MODEL,
   sarvamSpeaker = process.env.SARVAM_SPEAKER || defaultSarvamSpeaker(process.env.SARVAM_MODEL || DEFAULT_SARVAM_MODEL),
   allowFallback = true,

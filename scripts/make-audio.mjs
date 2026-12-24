@@ -16,7 +16,7 @@ import { loadVoice, loadClips, ffmpegBin } from './make-voice.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const SR = 48000;
-export const VOCAL_POLISH_FILTER = 'highpass=f=80,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1:g=2,acompressor=threshold=-18dB:ratio=3:attack=5:release=50';
+export const VOCAL_POLISH_FILTER = 'highpass=f=85,equalizer=f=200:t=q:w=1.1:g=2.8,equalizer=f=3200:t=q:w=1.2:g=3.2,equalizer=f=6800:t=q:w=1.4:g=-2,acompressor=threshold=-19dB:ratio=3.2:attack=4:release=45';
 export const LOUDNORM_FILTER = 'loudnorm=I=-14:TP=-1.5:LRA=11';
 const dB = (x) => 20 * Math.log10(Math.max(1e-9, x));
 
