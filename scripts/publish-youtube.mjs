@@ -9,6 +9,7 @@
 //   and note that unverified OAuth apps may have API uploads locked to "private" until audited by Google.
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { Readable } from 'node:stream';
+import { pathToFileURL } from 'node:url';
 import {
   appendSummary, fetchWithRetry, getPublishedRecord, loadMeta, recordPublished, setOutput, sleep,
 } from './publish-state.mjs';
@@ -87,6 +88,10 @@ export async function uploadThumbnail(videoId, thumbPath, accessToken) {
   return body;
 }
 
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMain) {
+await (async () => {
 if (flag('--check-token')) {
   if (!YT_CLIENT_ID || !YT_CLIENT_SECRET || !YT_REFRESH_TOKEN) {
     console.log('YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN not set: skipping YouTube token check');
@@ -260,3 +265,5 @@ setOutput('url', url);
 setOutput('privacy', actualPrivacy);
 console.log(`✓ uploaded YouTube Short ${body.id} (${actualPrivacy})  ${url}`);
 appendSummary(`### YouTube Short\n- **URL:** ${url}\n- **Title:** ${meta.youtube.title}\n- **Privacy:** \`${actualPrivacy}\`${PUBLISH_AT ? ` (goes public ${PUBLISH_AT})` : ''}${thumbApplied ? '\n- **Thumbnail:** custom 9:16 applied' : ''}${commentId ? `\n- **Comment ID:** \`${commentId}\`` : ''}`);
+})();
+}
