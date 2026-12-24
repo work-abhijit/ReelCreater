@@ -1,7 +1,7 @@
 // Versioned Hinglish & technical pronunciation lexicon for TTS (display captions stay completely unmutated).
 // Rewrites English tech terms/acronyms and commonly mangled Roman-Hindi words (like "band" -> "बंद")
 // into clean Devanagari spoken forms so Indian neural voices (Edge, Azure, Sarvam Bulbul) read them naturally.
-export const LEXICON_VERSION = 3;
+export const LEXICON_VERSION = 4;
 
 const EXACT = new Map([
   // Core requested tech terms & acronyms
@@ -11,8 +11,8 @@ const EXACT = new Map([
   ['faults', 'फ़ॉल्ट्स'],
   ['check', 'चेक'],
   ['checks', 'चेक्स'],
-  ['api', 'ए पी आई'],
-  ['apis', 'ए पी आईज़'],
+  ['api', 'एपीआई'],
+  ['apis', 'एपीआईज़'],
   ['middleware', 'मिडलवेयर'],
   ['failover', 'फेलओवर'],
   ['database', 'डेटाबेस'],
@@ -47,9 +47,9 @@ const EXACT = new Map([
   ['k8s', 'क्यूबरनेटीज़'],
   ['kubernetes', 'क्यूबरनेटीज़'],
   ['oauth', 'ओ ऑथ'],
-  ['upi', 'यू पी आई'],
-  ['atm', 'ए टी एम'],
-  ['atms', 'ए टी एम्स'],
+  ['upi', 'यूपीआई'],
+  ['atm', 'एटीएम'],
+  ['atms', 'एटीएम्स'],
   ['http', 'एच टी टी पी'],
   ['https', 'एच टी टी पी एस'],
   ['tcp', 'टी सी पी'],
@@ -175,8 +175,8 @@ const EXACT = new Map([
   ['sse', 'एस एस ई'],
   ['websocket', 'वेबसॉकेट'],
   ['websockets', 'वेबसॉकेट्स'],
-  ['otp', 'ओ टी पी'],
-  ['qr', 'क्यू आर'],
+  ['otp', 'ओटीपी'],
+  ['qr', 'क्यूआर'],
   ['4k', 'फोर के'],
   ['ai', 'ए आई'],
   ['llm', 'एल एल एम'],

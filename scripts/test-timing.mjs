@@ -191,12 +191,12 @@ ok('end-of-reel A/V timeline drift stays under 40 ms with word-level voice times
 ok('tech pronunciation lexicon maps tech & Hinglish terms to Devanagari accurately', () => {
   assert.match(normalizeForTTS('TLS down'), /टी एल एस/);
   assert.match(normalizeForTTS('BGP DNS outage'), /बी जी पी डी एन एस आउटेज/);
-  assert.match(normalizeForTTS('API aur APIs'), /ए पी आई.*ए पी आईज़/);
+  assert.match(normalizeForTTS('API aur APIs'), /एपीआई.*एपीआईज़/);
   assert.match(normalizeForTTS('nodes faults checks'), /नोड्स फ़ॉल्ट्स चेक्स/);
   assert.match(normalizeForTTS('middleware failover database downtime latency cache'), /मिडलवेयर फेलओवर डेटाबेस डाउनटाइम लेटेंसी कैश/);
   assert.match(normalizeForTTS('sab band ho gaya'), /सब बंद हो गया/);
   assert.equal(normalizeForTTS('the server'), 'the सर्वर'); // never mangle English "the"
-  assert.deepEqual(tokenSpanCounts('API aur BGP'), [3, 1, 3]);
+  assert.deepEqual(tokenSpanCounts('API aur BGP'), [1, 1, 3]);
 });
 
 ok('trimSilence removes dead silence >0.15s and shifts word bounds accurately', () => {

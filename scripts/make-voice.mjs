@@ -25,15 +25,17 @@ const SR = 48000;
 export const DEFAULT_VOICE = 'hi-IN-SwaraNeural';
 export const EDGE_VOICES = ['hi-IN-SwaraNeural', 'hi-IN-MadhurNeural'];
 export function pickEdgeVoice(deck) {
-  const s = String(deck?.id || 'reel');
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return EDGE_VOICES[(h >>> 0) % EDGE_VOICES.length];
+  const txt = `${deck?.id || ''} ${deck?.thumbnail?.kicker || ''} ${deck?.thumbnail?.headline || ''}`.toLowerCase();
+  // Profile #4 (Madhur Punchy) for cyber/scam/banking/outage/urgent topics; Profile #5 (Swara Storyteller) for everyday explainers
+  if (/\b(upi|bank|scam|fraud|outage|down|crash|hack|deepfake|sim|esim|otp|passkey|aadhaar|wifi|lock|alert|breaker|cibil|autopay|toll)\b/.test(txt)) {
+    return 'hi-IN-MadhurNeural';
+  }
+  return 'hi-IN-SwaraNeural';
 }
 export const DEFAULT_SARVAM_MODEL = 'bulbul:v4-flash';
 const defaultSarvamSpeaker = (model) => (model.startsWith('bulbul:v4') ? 'shubh_enhi_ads' : 'shubh');
-const SYNTH_VERSION = 9; // bump when synth/silence-trim/lexicon/voice-rotation changes so cached clips regenerate
-const RATES = [8, 12, 16]; // energetic, warm conversational Indian Hinglish pace without rushing
+const SYNTH_VERSION = 10; // bump when synth/silence-trim/lexicon/voice-rotation changes so cached clips regenerate
+const RATES = [4, 7, 10]; // natural conversational Indian Hinglish pace without robotic rushing
 
 // Per-beat delivery contour: [rate %, pitch %, volume %] added on top of the beat's base rate.
 export const STYLE = {
@@ -46,9 +48,9 @@ export const STYLE = {
   impact: (i) => (i === 0 ? [-2, -2, 10] : [-4, -2, 12]),
   fix: (i, n) => (i === n - 1 ? [-2, 3, 10] : [0, 1, 4]),
   close: (i, n) => (i === n - 1 ? [4, 4, 12] : i === 0 ? [0, 2, 4] : [2, 2, 6]),
-  storyHook: (i, n) => (i === 0 ? [0, 2, 6] : i === n - 1 ? [-2, 0, 10] : [2, 2, 6]),
-  storyMid: () => [0, 1, 4],
-  storyEnd: (i, n) => (i === n - 1 ? [2, 3, 10] : [0, 1, 6]),
+  storyHook: () => [0, -1, 4],
+  storyMid: () => [0, -1, 2],
+  storyEnd: () => [-1, -1, 4],
 };
 const styleOf = (k, subs, lastKey = '') => {
   if (k === 'b0') return subs.map((_, i) => STYLE.storyHook(i, subs.length));
