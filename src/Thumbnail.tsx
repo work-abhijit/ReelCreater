@@ -3,9 +3,22 @@ import { AbsoluteFill } from 'remotion';
 import { ACCENT_COLORS } from './StoryReel';
 import type { Accent } from './deck';
 
-const INK = '#0F172A';
 const FONT = 'Inter, "Noto Sans Devanagari", "Segoe UI", system-ui, -apple-system, "Noto Color Emoji", sans-serif';
 const MONO = '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+
+const BRIGHT_ACCENTS: Record<Accent, { main: string; glow: string; badgeText: string; gradEnd: string }> = {
+  blue: { main: '#38BDF8', glow: 'rgba(56,189,248,0.42)', badgeText: '#082F49', gradEnd: '#0F294A' },
+  emerald: { main: '#34D399', glow: 'rgba(52,211,153,0.42)', badgeText: '#022C22', gradEnd: '#0A3024' },
+  coral: { main: '#FB7185', glow: 'rgba(251,113,133,0.45)', badgeText: '#4C0519', gradEnd: '#3B0A1B' },
+  amber: { main: '#FBBF24', glow: 'rgba(251,191,36,0.45)', badgeText: '#451A03', gradEnd: '#382107' },
+  violet: { main: '#A78BFA', glow: 'rgba(167,139,250,0.45)', badgeText: '#2E1065', gradEnd: '#24134A' },
+};
+
+function hashStr(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
 
 export type ThumbnailProps = {
   kicker: string;
@@ -27,158 +40,243 @@ export const StoryThumbnail: React.FC<ThumbnailProps> = ({
   handle = '@LearnWithAbhi',
 }) => {
   const pal = ACCENT_COLORS[accent] || ACCENT_COLORS.blue;
+  const neon = BRIGHT_ACCENTS[accent] || BRIGHT_ACCENTS.blue;
+  const variant = hashStr(`${kicker}:${headline}`) % 4;
 
-  const renderHeadline = () => {
+  const renderHeadline = (hiColor: string, pillHighlight = false) => {
     if (!highlight || !highlight.trim()) return headline;
     const idx = headline.toLowerCase().indexOf(highlight.toLowerCase());
     if (idx < 0) return headline;
+    const before = headline.slice(0, idx);
+    const match = headline.slice(idx, idx + highlight.length);
+    const after = headline.slice(idx + highlight.length);
     return (
       <>
-        {headline.slice(0, idx)}
-        <span style={{ color: pal.main }}>{headline.slice(idx, idx + highlight.length)}</span>
-        {headline.slice(idx + highlight.length)}
+        {before}
+        {pillHighlight ? (
+          <span
+            style={{
+              display: 'inline-block',
+              padding: '2px 22px 6px',
+              borderRadius: 20,
+              background: hiColor,
+              color: '#090D16',
+              boxShadow: `0 10px 30px ${neon.glow}`,
+            }}
+          >
+            {match}
+          </span>
+        ) : (
+          <span style={{ color: hiColor, textShadow: `0 8px 34px ${neon.glow}` }}>{match}</span>
+        )}
+        {after}
       </>
     );
   };
 
+  // Layout 0: Dark Spotlight + Shockwave Ring + Tilted Stat Stamp
+  // Layout 1: Split Shock (Diagonal Contrast + Bold Arrow)
+  // Layout 2: Alert Stamp (Top Breaking Tape + High-Contrast Card)
+  // Layout 3: Neon Gradient Spotlight + Watch CTA
+  const isSplit = variant === 1;
+  const isAlert = variant === 2;
+  const isNeon = variant === 3;
+
   return (
     <AbsoluteFill
       style={{
-        background: 'linear-gradient(168deg, #F8FBFF 0%, #EAF2FF 55%, #F5FAFF 100%)',
+        background: isNeon
+          ? `linear-gradient(158deg, #070B16 0%, ${neon.gradEnd} 58%, #090D18 100%)`
+          : 'linear-gradient(168deg, #070B16 0%, #0E172A 55%, #090D18 100%)',
         fontFamily: FONT,
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '180px 68px',
+        padding: '160px 58px',
       }}
     >
-      {/* Blueprint grid */}
+      {/* Subtle dark blueprint grid */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundImage:
-            'linear-gradient(rgba(37,99,235,0.065) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.065) 1px, transparent 1px)',
-          backgroundSize: '44px 44px',
+          backgroundImage: `linear-gradient(${neon.main}14 1px, transparent 1px), linear-gradient(90deg, ${neon.main}14 1px, transparent 1px)`,
+          backgroundSize: '46px 46px',
         }}
       />
-      {/* Vibrant accent glow */}
+
+      {/* Diagonal vibrant slash for split-shock variant */}
+      {isSplit && (
+        <div
+          style={{
+            position: 'absolute',
+            left: -180,
+            right: -180,
+            top: 880,
+            height: 760,
+            background: `linear-gradient(135deg, ${pal.main}44 0%, ${neon.main}18 100%)`,
+            transform: 'rotate(-7deg)',
+            borderTop: `6px solid ${neon.main}`,
+          }}
+        />
+      )}
+
+      {/* Dramatic radial spotlight behind center visual */}
       <div
         style={{
           position: 'absolute',
-          width: 780,
-          height: 780,
+          width: 920,
+          height: 920,
           borderRadius: '50%',
-          background: `radial-gradient(circle, ${pal.main}2E 0%, transparent 68%)`,
-          top: 320,
-          left: 150,
-          filter: 'blur(26px)',
+          background: `radial-gradient(circle, ${neon.glow} 0%, transparent 66%)`,
+          top: 460,
+          left: 80,
+          filter: 'blur(24px)',
         }}
       />
 
-      {/* Top kicker pill */}
-      <div
-        style={{
-          position: 'relative',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 14,
-          padding: '14px 30px',
-          borderRadius: 999,
-          background: '#0F172A',
-          color: '#FFFFFF',
-          fontFamily: MONO,
-          fontSize: 30,
-          fontWeight: 900,
-          letterSpacing: '0.1em',
-          boxShadow: '0 14px 34px rgba(15,23,42,0.22)',
-        }}
-      >
-        <span style={{ width: 14, height: 14, borderRadius: '50%', background: pal.main }} />
-        {kicker.toUpperCase()}
-      </div>
+      {/* Top Breaking / Hook Kicker */}
+      {isAlert ? (
+        <div
+          style={{
+            position: 'relative',
+            padding: '16px 42px',
+            borderRadius: 16,
+            background: '#FACC15',
+            color: '#090D16',
+            fontFamily: MONO,
+            fontSize: 34,
+            fontWeight: 900,
+            letterSpacing: '0.08em',
+            transform: 'rotate(-1.8deg)',
+            boxShadow: '0 16px 38px rgba(250,204,21,0.34)',
+          }}
+        >
+          ⚠ {kicker.toUpperCase()}
+        </div>
+      ) : (
+        <div
+          style={{
+            position: 'relative',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 14,
+            padding: '14px 34px',
+            borderRadius: 999,
+            background: 'rgba(15,23,42,0.88)',
+            border: `3px solid ${neon.main}`,
+            color: '#FFFFFF',
+            fontFamily: MONO,
+            fontSize: 32,
+            fontWeight: 900,
+            letterSpacing: '0.1em',
+            boxShadow: `0 14px 36px ${neon.glow}`,
+          }}
+        >
+          <span style={{ width: 15, height: 15, borderRadius: '50%', background: neon.main, boxShadow: `0 0 12px ${neon.main}` }} />
+          {kicker.toUpperCase()}
+        </div>
+      )}
 
-      {/* Massive center-safe headline (stays legible even at 168px card width) */}
+      {/* Massive high-contrast headline (legible at 140px mobile grid) */}
       <div
         style={{
           position: 'relative',
-          marginTop: 52,
+          marginTop: 44,
           textAlign: 'center',
-          fontSize: 88,
+          fontSize: 96,
           fontWeight: 900,
-          lineHeight: 1.08,
+          lineHeight: 1.07,
           letterSpacing: '-0.035em',
-          color: INK,
-          maxWidth: 940,
+          color: '#FFFFFF',
+          maxWidth: 960,
+          textShadow: '0 12px 34px rgba(0,0,0,0.55)',
         }}
       >
-        {renderHeadline()}
+        {renderHeadline(isAlert || variant === 0 ? '#FACC15' : neon.main, isSplit || isNeon)}
       </div>
 
-      {/* Hero visual card inside center 4:5 safe frame */}
+      {/* Hero Visual Focal Ring + Dramatic Tilted Stat Stamp */}
       <div
         style={{
           position: 'relative',
-          marginTop: 64,
-          width: 760,
-          borderRadius: 42,
-          background: '#FFFFFF',
-          border: `5px solid ${pal.main}`,
-          padding: '50px 44px',
-          boxShadow: `0 28px 70px ${pal.main}2E`,
+          marginTop: 58,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          textAlign: 'center',
         }}
       >
+        {/* Outer shockwave ring */}
         <div
           style={{
-            width: 196,
-            height: 196,
+            width: 340,
+            height: 340,
             borderRadius: '50%',
-            background: pal.pillBg,
-            border: `7px solid ${pal.main}`,
+            border: `4px dashed ${neon.main}66`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: 108,
+            background: 'radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 72%)',
           }}
         >
-          {emoji}
+          <div
+            style={{
+              width: 264,
+              height: 264,
+              borderRadius: '50%',
+              background: 'rgba(15,23,42,0.92)',
+              border: `8px solid ${neon.main}`,
+              boxShadow: `0 0 64px ${neon.glow}, inset 0 0 28px ${neon.glow}`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 146,
+            }}
+          >
+            {emoji}
+          </div>
         </div>
+
+        {/* High-CTR tilted stat badge overlapping bottom of ring */}
         <div
           style={{
-            marginTop: 34,
-            padding: '16px 38px',
-            borderRadius: 999,
-            background: pal.main,
-            color: '#FFFFFF',
-            fontSize: 54,
+            marginTop: -36,
+            padding: '18px 46px',
+            borderRadius: 24,
+            background: variant === 0 ? '#FACC15' : neon.main,
+            color: '#090D16',
+            border: '5px solid #090D16',
+            fontSize: 58,
             fontWeight: 900,
             fontFamily: MONO,
-            letterSpacing: '-0.01em',
+            letterSpacing: '-0.02em',
+            transform: `rotate(${isSplit ? '2deg' : '-2.5deg'})`,
+            boxShadow: `0 20px 44px rgba(0,0,0,0.55), 0 0 32px ${neon.glow}`,
           }}
         >
           {stat}
         </div>
       </div>
 
-      {/* Subtle brand footer */}
+      {/* Micro-CTA + Handle */}
       <div
         style={{
           position: 'relative',
-          marginTop: 48,
+          marginTop: 50,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 18,
           fontFamily: MONO,
           fontSize: 28,
           fontWeight: 800,
-          color: '#475569',
+          color: '#CBD5E1',
           letterSpacing: '0.06em',
         }}
       >
-        {handle}
+        <span>{handle}</span>
+        <span style={{ color: neon.main }}>• WATCH WHY →</span>
       </div>
     </AbsoluteFill>
   );

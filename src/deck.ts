@@ -74,7 +74,7 @@ export interface StoryThumbnail {
 export interface StoryDeck {
   schemaVersion: 2;
   id: string;
-  theme?: 'sky-grid' | 'cream-grid' | 'mint-grid';
+  theme?: 'sky-grid' | 'midnight-pro' | 'cream-grid' | 'mint-grid';
   channelHandle?: string;
   hud?: { series: string; tag: string };
   thumbnail: StoryThumbnail;

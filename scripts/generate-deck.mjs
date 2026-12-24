@@ -223,10 +223,10 @@ Write a concise fact brief (max 220 words):
 }
 
 const SYSTEM_V2 = `You write high-retention 24-34 second Hinglish visual explainer Shorts ("StoryDeck v2") for YouTube Shorts.
-Style: crisp sky-white blueprint visuals (like @opskitAI / Vox-style explainer cards), everyday analogies, and punchy storytelling.
+Style: varied visual themes — rotate "theme" across "midnight-pro" (dark neon), "sky-grid" (blueprint white), "cream-grid" (warm editorial), and "mint-grid" (fresh product) so every video looks fresh and never repetitive!
 
 CRITICAL RULES:
-1. Output ONLY valid JSON matching schemaVersion: 2. Total duration across 5-6 beats MUST be 24-34 seconds (each beat 3.8-6.2s).
+1. Output ONLY valid JSON matching schemaVersion: 2. Total duration across 5-6 beats MUST be 24-34 seconds (each beat 3.8-6.2s). Pick an appropriate "theme" from midnight-pro, sky-grid, cream-grid, mint-grid.
 2. Dual subtitles on every beat:
    - "subs": 1-2 short, natural Romanized Hinglish display lines (max 44 chars/line, readable <= ${STORY_RULES.maxCps} chars/s) shown at bottom of screen.
    - "voiceSubs": EXACT same number of lines as "subs", written in CLEAN DEVANAGARI Hindi with phonetic Devanagari for English tech words (e.g. "नेटवर्क वीक था, तुमने 2 बार पे दबाया।" or "इसे कहते हैं आइडेम्पोटेंसी की।") so Indian voice hi-IN-SwaraNeural pronounces EVERY single word warmly and naturally!
@@ -235,7 +235,7 @@ CRITICAL RULES:
    - Beat 0 MUST hook in < 1.5 seconds with a surprising everyday question or shock (no generic "Breaking" jargon).
    - Middle beats walk through a crystal-clear real-world analogy (split/flow/queue/cards/meter).
    - Final beat ("verdict") delivers the 1-line "Aha!" tech name + quick curiosity loop without a slow "SAVE KAR LO" stall.
-4. "thumbnail": punchy 3-5 word curiosity headline (<= 38 chars), 1 highlight word, bold short stat (e.g. "₹0 EXTRA", "12ms", "94% FAIL"), 1 emoji, and accent.
+4. "thumbnail": HIGH-CTR clickable cover! Punchy 2-4 word curiosity/shock headline (<= 30 chars, e.g. "Paisa Double Kyun Nahi?"), 1 highlight word, bold short stat (e.g. "₹0 LOSS", "10X FASTER", "24 HR DOWN", "95% SAFE"), 1 big emoji, and vibrant accent.
 5. "headlineTop" & "headlineBottom": short (<= 28 chars each), with "hi" matching an exact phrase in either line to color-highlight.
 
 Caps:

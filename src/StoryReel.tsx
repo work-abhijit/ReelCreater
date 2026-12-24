@@ -18,9 +18,27 @@ export const ACCENT_COLORS: Record<Accent, { main: string; soft: string; border:
 
 const THEME_BG: Record<string, string> = {
   'sky-grid': 'linear-gradient(168deg, #F8FBFF 0%, #EEF4FF 48%, #F4F9FF 100%)',
+  'midnight-pro': 'linear-gradient(168deg, #070B16 0%, #0D162C 52%, #080E1E 100%)',
   'cream-grid': 'linear-gradient(168deg, #FDFBF7 0%, #F7F0E3 50%, #FCF9F2 100%)',
   'mint-grid': 'linear-gradient(168deg, #F4FCF8 0%, #E7F7EF 50%, #F5FCF9 100%)',
 };
+
+function hashStr(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function beatEntrance(bi: number, seed: number, pop: number) {
+  if (bi === 0) return { headTransform: 'none', sceneTransform: 'none' };
+  const mode = (seed + bi) % 5;
+  const inv = 1 - pop;
+  if (mode === 1) return { headTransform: `translateX(${-inv * 90}px)`, sceneTransform: `translateX(${inv * 110}px) scale(${0.92 + 0.08 * pop})` };
+  if (mode === 2) return { headTransform: `translateX(${inv * 90}px)`, sceneTransform: `translateX(${-inv * 110}px) scale(${0.92 + 0.08 * pop})` };
+  if (mode === 3) return { headTransform: `scale(${1 + inv * 0.14})`, sceneTransform: `scale(${1.14 - 0.14 * pop})` };
+  if (mode === 4) return { headTransform: `translateY(${inv * 24}px) rotate(${-inv * 2.2}deg)`, sceneTransform: `scale(${0.9 + 0.1 * pop}) rotate(${inv * 2.5}deg)` };
+  return { headTransform: `translateY(${inv * 32}px)`, sceneTransform: `scale(${0.88 + 0.12 * pop}) translateY(${inv * 22}px)` };
+}
 
 function highlightSpan(text: string, hi: string | undefined, color: string) {
   if (!hi || !hi.trim()) return text;
@@ -94,13 +112,14 @@ const SparkleBurst: React.FC<{ local: number; color: string; cx?: number; cy?: n
 };
 
 /* ---------- 8 Dynamic Visual Scene Renderers (Centered around y = 920) ---------- */
-const HeroScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: number; fps: number; pulse?: boolean }> = ({
+const HeroScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: number; fps: number; pulse?: boolean; ink?: string }> = ({
   v,
   color,
   bg,
   local,
   fps,
   pulse = true,
+  ink = INK,
 }) => {
   const s = spring({ frame: local, fps, config: { damping: 11, stiffness: 130 } });
   const float = Math.sin(local / 15) * 9;
@@ -137,7 +156,7 @@ const HeroScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: nu
           {v.metricUnit || ''}
         </text>
       ) : (
-        <text x={540} y={cy + r + 92 + float * 0.4} textAnchor="middle" fontSize="52" fontWeight="900" fill={INK} letterSpacing="-0.02em">
+        <text x={540} y={cy + r + 92 + float * 0.4} textAnchor="middle" fontSize="52" fontWeight="900" fill={ink} letterSpacing="-0.02em">
           {v.label}
         </text>
       )}
@@ -150,7 +169,15 @@ const HeroScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: nu
   );
 };
 
-const SplitScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: number; fps: number }> = ({ v, color, bg, local, fps }) => {
+const SplitScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: number; fps: number; ink?: string; muted?: string }> = ({
+  v,
+  color,
+  bg,
+  local,
+  fps,
+  ink = INK,
+  muted = MUTED,
+}) => {
   const s1 = spring({ frame: local, fps, config: { damping: 12, stiffness: 130 } });
   const s2 = spring({ frame: Math.max(0, local - 10), fps, config: { damping: 12, stiffness: 130 } });
   const float = Math.sin(local / 16) * 7;
@@ -166,11 +193,11 @@ const SplitScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: n
         <text textAnchor="middle" y="34" fontSize="104">
           {v.leftEmoji || v.emoji}
         </text>
-        <text textAnchor="middle" y="198" fontSize="34" fontWeight="900" fill={INK}>
+        <text textAnchor="middle" y="198" fontSize="34" fontWeight="900" fill={ink}>
           {v.leftLabel || 'BEFORE'}
         </text>
         {v.leftSub && (
-          <text textAnchor="middle" y="242" fontSize="24" fontWeight="700" fill={MUTED}>
+          <text textAnchor="middle" y="242" fontSize="24" fontWeight="700" fill={muted}>
             {v.leftSub}
           </text>
         )}
@@ -185,7 +212,7 @@ const SplitScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: n
         <text textAnchor="middle" y="34" fontSize="104">
           {v.rightEmoji || '✅'}
         </text>
-        <text textAnchor="middle" y="198" fontSize="34" fontWeight="900" fill={INK}>
+        <text textAnchor="middle" y="198" fontSize="34" fontWeight="900" fill={ink}>
           {v.rightLabel || v.label}
         </text>
         {(v.rightSub || v.sub) && (
@@ -205,7 +232,15 @@ const SplitScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: n
   );
 };
 
-const FlowScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: number; fps: number }> = ({ v, color, bg, local, fps }) => {
+const FlowScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: number; fps: number; ink?: string; muted?: string }> = ({
+  v,
+  color,
+  bg,
+  local,
+  fps,
+  ink = INK,
+  muted = MUTED,
+}) => {
   const p = (local % 72) / 72;
   const sx = 230 + p * 610;
   const sy = 910 + Math.sin(p * Math.PI * 2) * -105;
@@ -249,7 +284,7 @@ const FlowScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: nu
       <text x={200} y={934} textAnchor="middle" fontSize="64">
         {v.leftEmoji || v.emoji}
       </text>
-      <text x={200} y={1026} textAnchor="middle" fontSize="28" fontWeight="800" fill={INK}>
+      <text x={200} y={1026} textAnchor="middle" fontSize="28" fontWeight="800" fill={ink}>
         {v.leftLabel || 'SOURCE'}
       </text>
       <circle cx={sx} cy={sy} r="46" fill={color} stroke="#FFF" strokeWidth="7" />
@@ -260,14 +295,14 @@ const FlowScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: nu
       <text x={865} y={934} textAnchor="middle" fontSize="64">
         {v.rightEmoji || '📱'}
       </text>
-      <text x={865} y={1026} textAnchor="middle" fontSize="28" fontWeight="800" fill={INK}>
+      <text x={865} y={1026} textAnchor="middle" fontSize="28" fontWeight="800" fill={ink}>
         {v.rightLabel || 'YOU'}
       </text>
       <text x="540" y="1175" textAnchor="middle" fontSize="44" fontWeight="900" fill={color}>
         {v.label}
       </text>
       {v.sub && (
-        <text x="540" y="1226" textAnchor="middle" fontSize="30" fontWeight="700" fill={MUTED}>
+        <text x="540" y="1226" textAnchor="middle" fontSize="30" fontWeight="700" fill={muted}>
           {v.sub}
         </text>
       )}
@@ -314,7 +349,14 @@ const MeterScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: n
   );
 };
 
-const QueueScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: number; fps: number }> = ({ v, color, bg, local, fps }) => {
+const QueueScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: number; fps: number; ink?: string }> = ({
+  v,
+  color,
+  bg,
+  local,
+  fps,
+  ink = INK,
+}) => {
   const s = spring({ frame: local, fps, config: { damping: 13, stiffness: 120 } });
   const hasTimer = typeof v.timerSec === 'number' && v.timerSec > 0;
   const rem = hasTimer ? Math.max(1, v.timerSec! - Math.floor(local / 4)) : 0;
@@ -343,7 +385,7 @@ const QueueScene: React.FC<{ v: StoryVisual; color: string; bg: string; local: n
           </text>
         </g>
       ) : null}
-      <text x="540" y={hasTimer ? 1185 : 1070} textAnchor="middle" fontSize="48" fontWeight="900" fill={INK}>
+      <text x="540" y={hasTimer ? 1185 : 1070} textAnchor="middle" fontSize="48" fontWeight="900" fill={ink}>
         {v.label}
       </text>
       {v.sub && (
@@ -457,17 +499,17 @@ const VerdictScene: React.FC<{ v: StoryVisual; color: string; bg: string; local:
   );
 };
 
-function renderVisual(v: StoryVisual, accent: Accent, local: number, fps: number) {
+function renderVisual(v: StoryVisual, accent: Accent, local: number, fps: number, ink = INK, muted = MUTED) {
   const { main, pillBg } = ACCENT_COLORS[accent] || ACCENT_COLORS.blue;
   switch (v.kind) {
     case 'split':
-      return <SplitScene v={v} color={main} bg={pillBg} local={local} fps={fps} />;
+      return <SplitScene v={v} color={main} bg={pillBg} local={local} fps={fps} ink={ink} muted={muted} />;
     case 'flow':
-      return <FlowScene v={v} color={main} bg={pillBg} local={local} fps={fps} />;
+      return <FlowScene v={v} color={main} bg={pillBg} local={local} fps={fps} ink={ink} muted={muted} />;
     case 'meter':
       return <MeterScene v={v} color={main} bg={pillBg} local={local} fps={fps} />;
     case 'queue':
-      return <QueueScene v={v} color={main} bg={pillBg} local={local} fps={fps} />;
+      return <QueueScene v={v} color={main} bg={pillBg} local={local} fps={fps} ink={ink} />;
     case 'cards':
       return <CardsScene v={v} color={main} bg={pillBg} local={local} fps={fps} />;
     case 'alert':
@@ -476,7 +518,7 @@ function renderVisual(v: StoryVisual, accent: Accent, local: number, fps: number
       return <VerdictScene v={v} color={main} bg={pillBg} local={local} fps={fps} />;
     case 'hero':
     default:
-      return <HeroScene v={v} color={main} bg={pillBg} local={local} fps={fps} />;
+      return <HeroScene v={v} color={main} bg={pillBg} local={local} fps={fps} ink={ink} />;
   }
 }
 
@@ -524,29 +566,36 @@ export const StoryReel: React.FC<StoryReelProps> = ({ deck, voice = null }) => {
   const subHi = cur.b.subHi ? cur.b.subHi.toLowerCase() : '';
   const subParts = words(cur.b.subs[si] || '');
 
+  const isDark = deck.theme === 'midnight-pro';
+  const themeInk = isDark ? '#F8FAFC' : INK;
+  const themeMuted = isDark ? '#94A3B8' : MUTED;
+  const themeCaptionUnlit = isDark ? 'rgba(248,250,252,0.28)' : 'rgba(19,26,38,0.28)';
+  const gridLine = isDark ? 'rgba(56,189,248,0.08)' : 'rgba(37,99,235,0.055)';
   const bg = THEME_BG[deck.theme || 'sky-grid'] || THEME_BG['sky-grid'];
+  const seed = React.useMemo(() => hashStr(deck.id || 'reel'), [deck.id]);
+  const motion = beatEntrance(bi, seed, pop);
 
   return (
     <AbsoluteFill style={{ background: bg, fontFamily: FONT, overflow: 'hidden' }}>
-      {/* @opskitAI blueprint grid backdrop */}
+      {/* @opskitAI / Midnight blueprint grid backdrop with subtle camera drift */}
       <div
         style={{
           position: 'absolute',
-          inset: 0,
-          backgroundImage:
-            'linear-gradient(rgba(37,99,235,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.055) 1px, transparent 1px)',
+          inset: -48,
+          backgroundImage: `linear-gradient(${gridLine} 1px, transparent 1px), linear-gradient(90deg, ${gridLine} 1px, transparent 1px)`,
           backgroundSize: '48px 48px',
+          transform: `translate(${(ox * 0.4).toFixed(1)}px, ${(oy * 0.4).toFixed(1)}px)`,
           pointerEvents: 'none',
         }}
       />
-      {/* Shifting daylight watercolor orbs */}
+      {/* Shifting watercolor / neon orbs */}
       <div
         style={{
           position: 'absolute',
-          width: 700,
-          height: 700,
+          width: 720,
+          height: 720,
           borderRadius: '50%',
-          background: `radial-gradient(circle, ${accentStyle.main}26 0%, transparent 68%)`,
+          background: `radial-gradient(circle, ${accentStyle.main}${isDark ? '38' : '26'} 0%, transparent 68%)`,
           top: -90 + oy,
           right: -190 + ox,
           filter: 'blur(26px)',
@@ -555,17 +604,19 @@ export const StoryReel: React.FC<StoryReelProps> = ({ deck, voice = null }) => {
       <div
         style={{
           position: 'absolute',
-          width: 560,
-          height: 560,
+          width: 580,
+          height: 580,
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(251,191,36,0.18) 0%, transparent 70%)',
+          background: isDark
+            ? 'radial-gradient(circle, rgba(56,189,248,0.18) 0%, transparent 70%)'
+            : 'radial-gradient(circle, rgba(251,191,36,0.18) 0%, transparent 70%)',
           top: 620 - oy,
           left: -180 - ox,
           filter: 'blur(26px)',
         }}
       />
 
-      {/* Subtle @opskitAI-style top brand micro-strip (inside top safe zone) */}
+      {/* Subtle top brand micro-strip (inside top safe zone) */}
       <div
         style={{
           position: 'absolute',
@@ -579,7 +630,7 @@ export const StoryReel: React.FC<StoryReelProps> = ({ deck, voice = null }) => {
           fontSize: 22,
           fontWeight: 700,
           letterSpacing: '0.08em',
-          color: MUTED,
+          color: themeMuted,
         }}
       >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
@@ -598,10 +649,10 @@ export const StoryReel: React.FC<StoryReelProps> = ({ deck, voice = null }) => {
           right: 56,
           textAlign: 'center',
           opacity: pop * fadeOut,
-          transform: `translateY(${(1 - pop) * 30}px)`,
+          transform: motion.headTransform,
         }}
       >
-        <div style={{ fontSize: 66, fontWeight: 900, lineHeight: 1.14, letterSpacing: '-0.03em', color: INK }}>
+        <div style={{ fontSize: 66, fontWeight: 900, lineHeight: 1.14, letterSpacing: '-0.03em', color: themeInk }}>
           {highlightSpan(cur.b.headlineTop, cur.b.hi, accentStyle.main)}
           <br />
           {highlightSpan(cur.b.headlineBottom, cur.b.hi, accentStyle.main)}
@@ -617,13 +668,13 @@ export const StoryReel: React.FC<StoryReelProps> = ({ deck, voice = null }) => {
           position: 'absolute',
           inset: 0,
           opacity: pop * fadeOut,
-          transform: `scale(${0.88 + 0.12 * pop}) translateY(${(1 - pop) * 20}px)`,
+          transform: motion.sceneTransform,
         }}
       >
-        {renderVisual(cur.b.visual, cur.b.accent, local, fps)}
+        {renderVisual(cur.b.visual, cur.b.accent, local, fps, themeInk, themeMuted)}
       </div>
 
-      {/* Kinetic word-by-word karaoke caption in dark ink (clears bottom Shorts UI) */}
+      {/* Kinetic word-by-word karaoke caption (clears mobile Shorts UI) */}
       <div
         style={{
           position: 'absolute',
@@ -647,10 +698,10 @@ export const StoryReel: React.FC<StoryReelProps> = ({ deck, voice = null }) => {
                     color: isHi
                       ? on
                         ? accentStyle.main
-                        : `${accentStyle.main}4D`
+                        : `${accentStyle.main}59`
                       : on
-                      ? INK
-                      : 'rgba(19,26,38,0.28)',
+                      ? themeInk
+                      : themeCaptionUnlit,
                   }}
                 >
                   {raw}
@@ -662,7 +713,7 @@ export const StoryReel: React.FC<StoryReelProps> = ({ deck, voice = null }) => {
       </div>
 
       {/* Progress hairline at top edge of safe zone */}
-      <div style={{ position: 'absolute', top: 82, left: 64, right: 64, height: 6, borderRadius: 3, background: 'rgba(19,26,38,0.08)', overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', top: 82, left: 64, right: 64, height: 6, borderRadius: 3, background: isDark ? 'rgba(248,250,252,0.14)' : 'rgba(19,26,38,0.08)', overflow: 'hidden' }}>
         <div style={{ width: `${Math.min(100, (frame / Math.max(1, durationInFrames)) * 100)}%`, height: '100%', background: accentStyle.main }} />
       </div>
 

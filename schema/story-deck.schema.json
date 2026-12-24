@@ -9,7 +9,7 @@
   "properties": {
     "schemaVersion": { "const": 2 },
     "id": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
-    "theme": { "enum": ["sky-grid", "cream-grid", "mint-grid"] },
+    "theme": { "enum": ["sky-grid", "midnight-pro", "cream-grid", "mint-grid"] },
     "channelHandle": { "type": "string", "minLength": 1, "maxLength": 28 },
     "hud": {
       "type": "object",
