@@ -99,18 +99,18 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
       console.warn(`⚠ ignoring unreadable meta file ${candidate}: ${e.message}`);
     }
   }
-  const isLongForm = Array.isArray(deck.sections);
+  const isLongForm = deck.schemaVersion === 3 || Array.isArray(deck.sections);
   const isV2 = !isLongForm && deck.schemaVersion === 2 && Array.isArray(deck.beats);
   const b = deck.beats;
-  const s0 = isLongForm ? deck.sections[0] : null;
-  const sLast = isLongForm ? deck.sections.at(-1) : null;
+  const s0 = isLongForm ? (deck.sections?.[0] || deck.beats?.[0]) : null;
+  const sLast = isLongForm ? (deck.sections?.at(-1) || deck.beats?.at(-1)) : null;
   const hookTitle = isLongForm
-    ? (deck.title || deck.thumbnail?.headline || `${s0?.headlineTop || ''} ${s0?.headlineBottom || ''}`.trim() || deck.id)
+    ? (deck.title || deck.thumbnail?.headline || `${s0?.headlineTop || s0?.headline || ''} ${s0?.headlineBottom || ''}`.trim() || deck.id)
     : isV2
       ? (deck.thumbnail?.headline || `${b[0]?.headlineTop || ''} ${b[0]?.headlineBottom || ''}`.trim())
       : b.hook.title;
   const impactLine = isLongForm
-    ? (deck.subtitle || sLast?.headlineBottom || hookTitle)
+    ? (deck.subtitle || s0?.subheadline || sLast?.headlineBottom || sLast?.headline || hookTitle)
     : isV2
       ? (b.at(-1)?.visual?.label || hookTitle)
       : b.impact.headline;
@@ -137,10 +137,17 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
   const ytDescParts = [
     meta.youtube?.description || `${impactLine}\n\n${fixNote}\n\n${closeQuestion}`,
     sourceUrls.length ? `\nSources:\n${sourceUrls.map((u) => `- ${u}`).join('\n')}` : '',
-    '\n#Shorts #SystemDesign #TechHindi #AI',
+    isLongForm ? '\n#TechHindi #UPI #CyberSecurity #SystemDesign' : '\n#Shorts #SystemDesign #TechHindi #AI',
   ].filter(Boolean);
   const ytDescription = truncateBytes(ytSafe(ytDescParts.join('\n')), 4900);
-  const ytTags = dedupeTags([...(meta.youtube?.tags || []).map(ytSafe), 'Shorts', 'system design', 'tech hindi', 'AI', 'software engineering']);
+  const ytTags = dedupeTags([
+    ...(meta.youtube?.tags || []).map(ytSafe),
+    ...(isLongForm ? [] : ['Shorts']),
+    'system design',
+    'tech hindi',
+    'AI',
+    'software engineering',
+  ]);
 
   const igTags = dedupeHashtags(meta.instagram?.hashtags?.length ? meta.instagram.hashtags : DEFAULT_HASHTAGS).slice(0, 10);
   const igBody = meta.instagram?.caption || [
