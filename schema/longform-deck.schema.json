@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reel-studio.local/longform-deck.schema.json",
+  "title": "LongForm Deck v3 — 16:9 Widescreen Visual Documentary",
+  "description": "1920x1080 widescreen multi-chapter documentary deck with 5-layer motion graphics, split-screen diagrams, and 1280x720 thumbnail.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "title", "thumbnail", "beats"],
+  "properties": {
+    "schemaVersion": { "const": 3 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]{3,50}$" },
+    "title": { "type": "string", "minLength": 6, "maxLength": 100 },
+    "channelHandle": { "type": "string", "minLength": 1, "maxLength": 28 },
+    "theme": { "enum": ["obsidian-doc", "slate-studio", "amber-archive"] },
+    "thumbnail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kicker", "headline", "highlight", "stat", "emoji", "accent"],
+      "properties": {
+        "kicker": { "type": "string", "minLength": 2, "maxLength": 28 },
+        "headline": { "type": "string", "minLength": 4, "maxLength": 52 },
+        "highlight": { "type": "string", "minLength": 1, "maxLength": 28 },
+        "stat": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "accent": { "enum": ["blue", "emerald", "coral", "amber", "violet"] }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["duration", "chapterNo", "chapterTitle", "sceneKind", "accent", "headline", "subs", "voiceSubs"],
+        "properties": {
+          "duration": { "type": "number", "minimum": 3.5, "maximum": 18 },
+          "chapterNo": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "chapterTitle": { "type": "string", "minLength": 2, "maxLength": 48 },
+          "sceneKind": { "enum": ["chapter", "diagram", "comparison", "chart", "timeline", "checklist"] },
+          "accent": { "enum": ["blue", "emerald", "coral", "amber", "violet"] },
+          "headline": { "type": "string", "minLength": 3, "maxLength": 64 },
+          "subheadline": { "type": "string", "maxLength": 90 },
+          "hi": { "type": "string", "maxLength": 28 },
+          "emoji": { "type": "string", "maxLength": 8 },
+          "points": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["tag", "title", "detail"],
+              "properties": {
+                "tag": { "type": "string", "maxLength": 20 },
+                "title": { "type": "string", "maxLength": 48 },
+                "detail": { "type": "string", "maxLength": 72 },
+                "value": { "type": "number", "minimum": 0, "maximum": 100 }
+              }
+            }
+          },
+          "left": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "emoji", "detail"],
+            "properties": {
+              "label": { "type": "string", "maxLength": 28 },
+              "emoji": { "type": "string", "maxLength": 8 },
+              "detail": { "type": "string", "maxLength": 64 }
+            }
+          },
+          "right": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "emoji", "detail"],
+            "properties": {
+              "label": { "type": "string", "maxLength": 28 },
+              "emoji": { "type": "string", "maxLength": 8 },
+              "detail": { "type": "string", "maxLength": 64 }
+            }
+          },
+          "subs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": { "type": "string", "minLength": 1, "maxLength": 68 }
+          },
+          "voiceSubs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": { "type": "string", "minLength": 1, "maxLength": 140 }
+          }
+        }
+      }
+    }
+  }
+}

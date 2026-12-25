@@ -2,11 +2,14 @@ import React from 'react';
 import { Composition, Still } from 'remotion';
 import { Reel, FPS, type ReelProps } from './Reel';
 import { StoryThumbnail, type ThumbnailProps } from './Thumbnail';
+import { LongFormReel, LongFormThumbnail, type LongFormReelProps, type LongFormThumbnailProps } from './LongFormReel';
 import { totalDuration } from './timing.mjs';
 import defaultDeck from './sample-story-deck.json';
-import type { StoryDeck } from './deck';
+import defaultLongFormDeck from './sample-longform-deck.json';
+import type { LongFormDeck, StoryDeck } from './deck';
 
 const sampleStory = defaultDeck as StoryDeck;
+const sampleLongForm = defaultLongFormDeck as LongFormDeck;
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -35,6 +38,33 @@ export const RemotionRoot: React.FC = () => (
           accent: sampleStory.thumbnail.accent,
           handle: sampleStory.channelHandle || '@TechDecoded30s',
         } satisfies ThumbnailProps
+      }
+    />
+    <Composition
+      id="LongFormReel"
+      component={LongFormReel}
+      width={1920}
+      height={1080}
+      fps={FPS}
+      durationInFrames={Math.round(totalDuration(sampleLongForm) * FPS)}
+      defaultProps={{ deck: sampleLongForm, voice: null } satisfies LongFormReelProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.round(totalDuration(props.deck) * FPS) })}
+    />
+    <Still
+      id="LongFormThumbnail"
+      component={LongFormThumbnail}
+      width={1280}
+      height={720}
+      defaultProps={
+        {
+          kicker: sampleLongForm.thumbnail.kicker,
+          headline: sampleLongForm.thumbnail.headline,
+          highlight: sampleLongForm.thumbnail.highlight,
+          stat: sampleLongForm.thumbnail.stat,
+          emoji: sampleLongForm.thumbnail.emoji,
+          accent: sampleLongForm.thumbnail.accent,
+          handle: sampleLongForm.channelHandle || '@TechDecoded30s',
+        } satisfies LongFormThumbnailProps
       }
     />
   </>

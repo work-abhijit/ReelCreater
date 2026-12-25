@@ -82,4 +82,42 @@ export interface StoryDeck {
   [k: string]: unknown;
 }
 
-export type AnyDeck = Deck | StoryDeck;
+export type LongFormSceneKind = 'chapter' | 'diagram' | 'comparison' | 'chart' | 'timeline' | 'checklist';
+
+export interface LongFormPoint {
+  tag: string;
+  title: string;
+  detail: string;
+  value?: number;
+}
+
+export interface LongFormBeat {
+  duration: number;
+  chapterNo: number;
+  chapterTitle: string;
+  sceneKind: LongFormSceneKind;
+  accent: Accent;
+  headline: string;
+  subheadline?: string;
+  hi?: string;
+  emoji?: string;
+  points?: LongFormPoint[];
+  left?: { label: string; emoji: string; detail: string };
+  right?: { label: string; emoji: string; detail: string };
+  subs: string[];
+  voiceSubs: string[];
+  voice?: { lines: number[][] };
+}
+
+export interface LongFormDeck {
+  schemaVersion: 3;
+  id: string;
+  title: string;
+  channelHandle?: string;
+  theme?: 'obsidian-doc' | 'slate-studio' | 'amber-archive';
+  thumbnail: StoryThumbnail;
+  beats: LongFormBeat[];
+  [k: string]: unknown;
+}
+
+export type AnyDeck = Deck | StoryDeck | LongFormDeck;

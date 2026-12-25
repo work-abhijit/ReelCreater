@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "channel": "@TechDecoded30s",
+    "format": "16:9 Long-Form Visual Documentary (6-9 min)",
+    "updated_at": "2026-12-25"
+  },
+  "topics": [
+    {
+      "id": 1,
+      "slug": "2026-upi-ai-scam-masterclass",
+      "priority": 1,
+      "category": "Cyber Safety & Fintech",
+      "title": "2026 ke 5 Sabse Khatarnak UPI & AI Scams — Bank Kaise Bachata Hai? (Full Breakdown)",
+      "target_duration_min": 7,
+      "chapters": [
+        { "no": 1, "title": "12-Second Account Empty Hook (No OTP Shared)", "sceneKind": "chapter" },
+        { "no": 2, "title": "WhatsApp Screen-Share OTP Trap vs FLAG_SECURE", "sceneKind": "diagram" },
+        { "no": 3, "title": "AI Voice-Clone Relative Scam vs Spectral Liveness", "sceneKind": "comparison" },
+        { "no": 4, "title": "Quishing Fake QR & ₹1 UPI Autopay Mandate Trap", "sceneKind": "chart" },
+        { "no": 5, "title": "SIM Swap & AEPS Fingerprint Theft", "sceneKind": "timeline" },
+        { "no": 6, "title": "60-Second Protection Checklist (4 Must-Enable Locks)", "sceneKind": "checklist" }
+      ],
+      "key_metrics": {
+        "scam_speed": "12 sec",
+        "voice_detect_ms": "180 ms",
+        "defense_locks": "4 Free Settings"
+      },
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "slug": "indian-bank-upi-crash-inside-out",
+      "priority": 2,
+      "category": "Banking & System Architecture",
+      "title": "Indian Banks & UPI Servers Crash Kyun Hote Hain? 1 Second Mein ₹10,000 Crore Kaise Transfer Hota Hai!",
+      "target_duration_min": 8,
+      "chapters": [
+        { "no": 1, "title": "24-Hour Bank Outage Reality (BoB, Indian Bank, Kotak)", "sceneKind": "chapter" },
+        { "no": 2, "title": "Inside NPCI Switch: Remitter vs Beneficiary Bank", "sceneKind": "diagram" },
+        { "no": 3, "title": "Why Double-Tap Never Charges Twice (Idempotency Key)", "sceneKind": "comparison" },
+        { "no": 4, "title": "Legacy Core Banking (CBS) Bottlenecks Under Peak Load", "sceneKind": "chart" },
+        { "no": 5, "title": "UPI Lite On-Device Wallet & Retry Storm Recovery", "sceneKind": "timeline" },
+        { "no": 6, "title": "What To Do When Money Gets Stuck (NPCI T+1 Rule)", "sceneKind": "checklist" }
+      ],
+      "key_metrics": {
+        "upi_daily_tx": "50 Cr+",
+        "idempotency_loss": "₹0 Extra",
+        "upi_lite_ms": "400 ms"
+      },
+      "status": "pending"
+    }
+  ]
+}

@@ -191,8 +191,10 @@ export function subWindows(subs, D) {
   return w.map((x) => { const from = (acc / sum) * D; acc += x; return { from, to: (acc / sum) * D }; });
 }
 export const STORY_RULES = { minTotal: 20, maxTotal: 42, maxCps: 19 };
+export const LONGFORM_RULES = { minTotal: 18, maxTotal: 900, maxCps: 20 };
 export const isStoryDeck = (deck) => deck?.schemaVersion === 2 && Array.isArray(deck?.beats);
-export const beatEntries = (deck) => (isStoryDeck(deck) ? deck.beats.map((b, i) => [`b${i}`, b]) : BEAT_ORDER.map((k) => [k, deck.beats[k]]));
+export const isLongFormDeck = (deck) => deck?.schemaVersion === 3 && Array.isArray(deck?.beats);
+export const beatEntries = (deck) => (isStoryDeck(deck) || isLongFormDeck(deck) ? deck.beats.map((b, i) => [`b${i}`, b]) : BEAT_ORDER.map((k) => [k, deck.beats[k]]));
 
 // ---------- voiceover + karaoke subtitles ----------
 // The voiceover reads each beat's subs. A voice file (voice/<id>.json, from scripts/make-voice.mjs) has, per beat,
@@ -263,10 +265,11 @@ export function storyBeatFractions(deck) {
 // Rules JSON Schema can't express. Returns an array of "path: message" strings.
 export function semanticErrors(deck) {
   const e = [];
-  if (isStoryDeck(deck)) {
+  if (isStoryDeck(deck) || isLongFormDeck(deck)) {
+    const rules = isLongFormDeck(deck) ? LONGFORM_RULES : STORY_RULES;
     const total = totalDuration(deck);
-    if (total < STORY_RULES.minTotal || total > STORY_RULES.maxTotal) {
-      e.push(`beats: total duration ${total.toFixed(1)}s must be ${STORY_RULES.minTotal}-${STORY_RULES.maxTotal}s`);
+    if (total < rules.minTotal || total > rules.maxTotal) {
+      e.push(`beats: total duration ${total.toFixed(1)}s must be ${rules.minTotal}-${rules.maxTotal}s`);
     }
     deck.beats.forEach((b, idx) => {
       if (b.voiceSubs && b.voiceSubs.length !== b.subs.length) {
@@ -274,8 +277,8 @@ export function semanticErrors(deck) {
       }
       const chars = b.subs.reduce((a, s) => a + charLen(s), 0);
       const cps = chars / Math.max(0.5, b.duration);
-      if (cps > STORY_RULES.maxCps) {
-        e.push(`beats[${idx}].subs: ${cps.toFixed(1)} chars/s is too fast to read (max ${STORY_RULES.maxCps}); shorten lines or raise duration`);
+      if (cps > rules.maxCps) {
+        e.push(`beats[${idx}].subs: ${cps.toFixed(1)} chars/s is too fast to read (max ${rules.maxCps}); shorten lines or raise duration`);
       }
     });
     return e;

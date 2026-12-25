@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderSoundtrack, placeVoice, activeRms, readWav, wavBytes, speechEnvelope, db, LEVELS } from '../src/audio.mjs';
 import { buildEduSfxSamples } from '../src/edu-sfx.mjs';
-import { fitToVoice, isStoryDeck, storyBeatFractions, totalDuration } from '../src/timing.mjs';
+import { fitToVoice, isLongFormDeck, isStoryDeck, storyBeatFractions, totalDuration } from '../src/timing.mjs';
 import { loadDecks } from './build-studio.mjs';
 import { loadVoice, loadClips, ffmpegBin } from './make-voice.mjs';
 
@@ -126,7 +126,7 @@ export function writeSoundtrack(deck, voice = loadVoice(deck.id)) {
   let mastered = false;
   try {
     const rawWav = path.join(tmp, 'raw.wav');
-    if (isStoryDeck(fitted)) {
+    if (isStoryDeck(fitted) || isLongFormDeck(fitted)) {
       const st = renderStoryStereo(fitted, SR, placedVoice);
       targetSec = st.total;
       finalSamples = st.L;

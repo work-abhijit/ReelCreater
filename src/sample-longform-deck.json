@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 3,
+  "id": "2026-upi-ai-scam-masterclass-preview",
+  "title": "2026 ke 5 Sabse Khatarnak UPI & AI Scams — Bank Kaise Bachata Hai?",
+  "channelHandle": "@TechDecoded30s",
+  "theme": "obsidian-doc",
+  "thumbnail": {
+    "kicker": "2026 SCAM ALERT",
+    "headline": "Bina OTP Account Khali?",
+    "highlight": "Bina OTP",
+    "stat": "12 SEC TRAP",
+    "emoji": "🚨",
+    "accent": "coral"
+  },
+  "beats": [
+    {
+      "duration": 5.5,
+      "chapterNo": 1,
+      "chapterTitle": "12-Second Account Empty Hook",
+      "sceneKind": "chapter",
+      "accent": "coral",
+      "headline": "Bina OTP bataye 12 second mein account khali?",
+      "subheadline": "2026 ke 5 sabse khatarnak UPI aur AI scams — aur bank ka hidden shield.",
+      "hi": "12 second",
+      "emoji": "🚨",
+      "subs": [
+        "Bina OTP bataye 12 second mein",
+        "bank account khali kaise ho jaata hai?"
+      ],
+      "voiceSubs": [
+        "बिना ओटीपी बताए 12 सेकंड में",
+        "बैंक अकाउंट खाली कैसे हो जाता है?"
+      ]
+    },
+    {
+      "duration": 6.0,
+      "chapterNo": 2,
+      "chapterTitle": "WhatsApp Screen-Share Trap",
+      "sceneKind": "diagram",
+      "accent": "blue",
+      "headline": "Fake Support Call pe Screen-Share OTP Chori",
+      "hi": "Screen-Share",
+      "emoji": "📲",
+      "left": { "label": "FAKE CALLER", "emoji": "🎭", "detail": "Asks to share screen" },
+      "right": { "label": "FLAG_SECURE", "emoji": "🛡️", "detail": "OS blurs banking OTPs" },
+      "points": [
+        { "tag": "SCAM", "title": "8-Second Notification Leak", "detail": "Top banner exposes incoming bank SMS" },
+        { "tag": "SHIELD", "title": "Android FLAG_SECURE", "detail": "Blurs sensitive screens during video calls" }
+      ],
+      "subs": [
+        "Scammer fake video call pe screen share karwata hai,",
+        "par modern OS bank OTPs ko blur kar deta hai."
+      ],
+      "voiceSubs": [
+        "स्कैमर फेक वीडियो कॉल पर स्क्रीन शेयर करवाता है,",
+        "पर मॉडर्न ओएस बैंक ओटीपी को ब्लर कर देता है।"
+      ]
+    },
+    {
+      "duration": 6.0,
+      "chapterNo": 3,
+      "chapterTitle": "AI Voice-Clone Fraud",
+      "sceneKind": "comparison",
+      "accent": "violet",
+      "headline": "AI Voice Clone vs Bank Spectral Liveness",
+      "hi": "Voice Clone",
+      "left": { "label": "AI Voice Clone", "emoji": "🤖", "detail": "Copies relative voice in 5 seconds" },
+      "right": { "label": "Spectral Shield", "emoji": "🎙️", "detail": "Detects synthetic vocoder gaps in 180ms" },
+      "subs": [
+        "AI 5 second ke audio se aawaz copy karta hai,",
+        "par bank ka liveness check use turant pakad leta hai."
+      ],
+      "voiceSubs": [
+        "एआई 5 सेकंड के ऑडियो से आवाज़ कॉपी करता है,",
+        "पर बैंक का लाइवनेस चेक उसे तुरंत पकड़ लेता है।"
+      ]
+    },
+    {
+      "duration": 6.0,
+      "chapterNo": 4,
+      "chapterTitle": "Quishing & ₹1 Autopay",
+      "sceneKind": "chart",
+      "accent": "amber",
+      "headline": "2026 Scam Risk & Auto-Defense Impact",
+      "hi": "Defense",
+      "points": [
+        { "tag": "AUTOPAY", "title": "₹1 Trial Mandate Trap", "detail": "Revoke in 1 tap inside UPI Autopay", "value": 84 },
+        { "tag": "LIVENESS", "title": "AI Voice Fraud Detection", "detail": "Spectral frequency guardrails", "value": 96 }
+      ],
+      "subs": [
+        "Paise lene ke liye kabhi UPI PIN nahi lagta,",
+        "aur ₹1 trial mandate ko turant revoke karo."
+      ],
+      "voiceSubs": [
+        "पैसे लेने के लिए कभी यूपीआई पिन नहीं लगता,",
+        "और एक रुपये का ट्रायल मैंडेट तुरंत बंद करो।"
+      ]
+    },
+    {
+      "duration": 6.0,
+      "chapterNo": 5,
+      "chapterTitle": "60-Second Safety Checklist",
+      "sceneKind": "checklist",
+      "accent": "emerald",
+      "headline": "Aaj Hi Ye 4 Free Security Locks On Karo",
+      "hi": "4 Free",
+      "points": [
+        { "tag": "LOCK 01", "title": "mAadhaar Biometric Lock", "detail": "Stops unauthorized AEPS withdrawals" },
+        { "tag": "LOCK 02", "title": "Authenticator App 2FA", "detail": "Beats SIM-swap OTP theft" },
+        { "tag": "LOCK 03", "title": "UPI Autopay Audit", "detail": "Cancel unknown recurring mandates" },
+        { "tag": "LOCK 04", "title": "Carrier SIM PIN", "detail": "Blocks instant physical SIM cloning" }
+      ],
+      "subs": [
+        "Aadhaar biometric lock aur Authenticator app on karo,",
+        "aapka account 100% safe rahega!"
+      ],
+      "voiceSubs": [
+        "आधार बायोमेट्रिक लॉक और ऑथेंटिकेटर ऐप ऑन करो,",
+        "आपका अकाउंट 100 प्रतिशत सेफ रहेगा!"
+      ]
+    }
+  ]
+}

@@ -32,6 +32,8 @@ if (!existsSync(video)) { console.error(`✗ video not found: ${video}`); proces
 
 const minDur = +arg('--min-dur', '20');
 const maxDur = +arg('--max-dur', '60');
+const expectedW = +arg('--width', '1080');
+const expectedH = +arg('--height', '1920');
 const requireAudio = flag('--require-audio');
 const sizeBytes = statSync(video).size;
 const errors = [];
@@ -54,7 +56,7 @@ const dur = Number(info.format?.duration || vStream?.duration || 0);
 if (!vStream) errors.push('missing video stream');
 else {
   if (vStream.codec_name !== 'h264') errors.push(`video codec ${vStream.codec_name} != h264`);
-  if (vStream.width !== 1080 || vStream.height !== 1920) errors.push(`resolution ${vStream.width}x${vStream.height} != 1080x1920`);
+  if (vStream.width !== expectedW || vStream.height !== expectedH) errors.push(`resolution ${vStream.width}x${vStream.height} != ${expectedW}x${expectedH}`);
   if (vStream.pix_fmt !== 'yuv420p') errors.push(`pixel format ${vStream.pix_fmt} != yuv420p`);
   const [n, d] = String(vStream.r_frame_rate || '0/1').split('/').map(Number);
   const fps = d ? n / d : 0;
@@ -62,7 +64,7 @@ else {
 }
 
 if (dur < minDur || dur > maxDur) errors.push(`duration ${dur.toFixed(2)}s outside ${minDur}-${maxDur}s`);
-else if (dur > 58) warnings.push(`duration ${dur.toFixed(2)}s is above 58s retention target`);
+else if (maxDur <= 60 && dur > 58) warnings.push(`duration ${dur.toFixed(2)}s is above 58s retention target`);
 
 let meanDb = null, maxDb = null, lufs = null, truePeakDb = null, avDriftMs = null;
 if (!aStream) {
