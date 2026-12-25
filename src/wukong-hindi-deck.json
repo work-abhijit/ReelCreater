@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "id": "wukong-staff-hindi",
+  "theme": "midnight-pro",
+  "channelHandle": "@TechDecoded30s",
+  "thumbnail": {
+    "kicker": "WUKONG SECRET",
+    "headline": "8 Ton Ka Jaadui Danda!",
+    "highlight": "8 Ton",
+    "stat": "TINY NEEDLE",
+    "emoji": "🔱",
+    "accent": "amber"
+  },
+  "beats": [
+    {
+      "duration": 5.5,
+      "accent": "coral",
+      "badge": "THE PROBLEM",
+      "headlineTop": "Aam lathi pehli maar",
+      "headlineBottom": "mein toot jayegi!",
+      "hi": "toot jayegi",
+      "subHi": "toothpick",
+      "subs": [
+        "Giant monster se aam lathi leke ladoge,",
+        "toh pehli maar mein toothpick ki tarah toot jayegi."
+      ],
+      "voiceSubs": [
+        "अगर तुम बड़े राक्षस से आम लाठी लेके लड़ोगे,",
+        "तो पहली ही मार में वो टूथपिक की तरह टूट जाएगी।"
+      ],
+      "visual": { "kind": "hero", "emoji": "🪵", "label": "TOOTHPICK STAFF", "sub": "BREAKS ON HIT 1" }
+    },
+    {
+      "duration": 7.5,
+      "accent": "amber",
+      "badge": "OCEAN PILLAR",
+      "headlineTop": "6 Meter • 8 Ton",
+      "headlineBottom": "Samundar Ka Lohe Ka Khambha",
+      "hi": "8 Ton",
+      "subHi": "8 ton",
+      "subs": [
+        "Isliye tum samundar se sone se bandha,",
+        "6 meter lamba aur 8 ton bhari khambha uthate ho."
+      ],
+      "voiceSubs": [
+        "इसलिए तुम समुद्र की गहराई से सोने से बंधा,",
+        "छह मीटर लंबा और आठ टन भारी लोहे का खंभा उठाते हो।"
+      ],
+      "visual": { "kind": "meter", "emoji": "🔱", "label": "8 TON IRON PILLAR", "sub": "6 METERS • GOLD BANDS", "metricFrom": 1, "metricTo": 8, "metricUnit": " TONS" }
+    },
+    {
+      "duration": 7.5,
+      "accent": "blue",
+      "badge": "MIND CONTROL",
+      "headlineTop": "Bas Mann Mein Socho",
+      "headlineBottom": "Haath Mein Fit!",
+      "hi": "Haath Mein",
+      "subHi": "shockwave",
+      "subs": [
+        "Bas mann mein wish karo ki yeh chhota ho jaye,",
+        "aur ek ghumav mein shockwave zameen faad deti hai!"
+      ],
+      "voiceSubs": [
+        "बस मन में सोचो कि यह छोटा हो जाए,",
+        "और एक घुमाव में शॉकवेव ज़मीन फाड़ देती है!"
+      ],
+      "visual": { "kind": "flow", "emoji": "⚡", "label": "SHRINKS TO GRIP", "sub": "GROUND-CRACKING SPIN" }
+    },
+    {
+      "duration": 7.5,
+      "accent": "coral",
+      "badge": "SKY-HIGH CRUSH",
+      "headlineTop": "Pahad Jaisa Rakshas",
+      "headlineBottom": "Aasmaan Tak Badha!",
+      "hi": "Aasmaan",
+      "subHi": "aasmaan",
+      "subs": [
+        "Saamne pahad jaisa rakshas aaye toh ek wish,",
+        "aur yeh aasmaan tak badh kar use kuchal deti hai!"
+      ],
+      "voiceSubs": [
+        "सामने पहाड़ जैसा राक्षस आए तो बस एक विश,",
+        "और ये आसमान तक बढ़ कर उसे कुचल देती है!"
+      ],
+      "visual": { "kind": "alert", "emoji": "👹", "label": "COLOSSAL STRIKE", "sub": "GROWS TO THE SKY" }
+    },
+    {
+      "duration": 7.5,
+      "accent": "emerald",
+      "badge": "SECRET HIDING",
+      "headlineTop": "Chhoti Sui Bankar",
+      "headlineBottom": "Kaan Mein Chhupa!",
+      "hi": "Kaan Mein",
+      "subHi": "sui",
+      "subs": [
+        "8 ton ghasitne ke bajaye ise ek sui bana kar,",
+        "tum apne kaan ke andar chhupa lete ho."
+      ],
+      "voiceSubs": [
+        "आठ टन घसीटने के बजाय इसे एक छोटी सुई बना कर,",
+        "तुम अपने कान के अंदर छुपा लेते हो।"
+      ],
+      "visual": { "kind": "split", "emoji": "🪡", "leftEmoji": "🗼", "leftLabel": "8 TON", "rightEmoji": "🪡", "rightLabel": "EAR NEEDLE", "label": "ZERO WEIGHT" }
+    },
+    {
+      "duration": 5.5,
+      "accent": "amber",
+      "badge": "THE LEGEND",
+      "headlineTop": "Khali Haath Dikho",
+      "headlineBottom": "Wukong Ka Jaadui Danda!",
+      "hi": "Wukong",
+      "subHi": "Wukong",
+      "subs": [
+        "Ab tum khali haath dikhte ho — par paas hai",
+        "Sun Wukong ka sabse khatarnak jaadui danda!"
+      ],
+      "voiceSubs": [
+        "अब तुम खाली हाथ दिखते हो, पर तुम्हारे पास है",
+        "सन वुकोंग का सबसे खतरनाक जादुई डंडा!"
+      ],
+      "visual": { "kind": "verdict", "emoji": "👑", "label": "RUYI JINGU BANG", "sub": "OBEYS EVERY WISH ✓" }
+    }
+  ]
+}

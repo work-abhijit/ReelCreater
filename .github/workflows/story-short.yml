@@ -1,0 +1,69 @@
+# 2.5D Animated Story Short pipeline (WukongStory composition + custom thumbnail -> YouTube Shorts)
+name: story-short
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "Remotion composition ID (e.g. WukongStory)"
+        required: true
+        default: "WukongStory"
+      deck:
+        description: "Deck JSON path"
+        required: true
+        default: "src/wukong-hindi-deck.json"
+      voice:
+        description: "Voice timing JSON path"
+        required: true
+        default: "voice/wukong-staff-hindi.json"
+      privacy:
+        description: "YouTube privacy status"
+        type: choice
+        options: [public, unlisted, private]
+        default: public
+
+permissions:
+  contents: read
+
+jobs:
+  render-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Fonts + Chrome libs + ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            fonts-inter fonts-jetbrains-mono fonts-noto-core fonts-noto-color-emoji \
+            libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg
+          fc-cache -f
+
+      - run: npm ci
+
+      - name: Render 2.5D Animated Story Short + Thumbnail
+        env:
+          COMP: ${{ inputs.composition || 'WukongStory' }}
+          DECK: ${{ inputs.deck || 'src/wukong-hindi-deck.json' }}
+          VOICE: ${{ inputs.voice || 'voice/wukong-staff-hindi.json' }}
+        run: |
+          mkdir -p out
+          npx remotion render "$COMP" out/story-short.mp4 --props='{"deck":'"$(cat "$DECK")"',"voice":'"$(cat "$VOICE")"'}' --concurrency=2
+          npx remotion still StoryThumbnail out/story-short-thumb.jpg --props='{"deck":'"$(cat "$DECK")"'}'
+          node scripts/verify-video.mjs --video out/story-short.mp4 --require-audio
+
+      - name: Upload to YouTube Shorts
+        env:
+          DECK: ${{ inputs.deck || 'src/wukong-hindi-deck.json' }}
+          PRIVACY: ${{ inputs.privacy || 'public' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          node scripts/publish-youtube.mjs --deck "$DECK" --video out/story-short.mp4 --thumb out/story-short-thumb.jpg --privacy "$PRIVACY"
