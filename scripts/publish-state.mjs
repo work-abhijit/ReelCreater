@@ -99,14 +99,33 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
       console.warn(`⚠ ignoring unreadable meta file ${candidate}: ${e.message}`);
     }
   }
-  const isV2 = deck.schemaVersion === 2 && Array.isArray(deck.beats);
+  const isLongForm = Array.isArray(deck.sections);
+  const isV2 = !isLongForm && deck.schemaVersion === 2 && Array.isArray(deck.beats);
   const b = deck.beats;
-  const hookTitle = isV2 ? (deck.thumbnail?.headline || `${b[0]?.headlineTop || ''} ${b[0]?.headlineBottom || ''}`.trim()) : b.hook.title;
-  const impactLine = isV2 ? (b.at(-1)?.visual?.label || hookTitle) : b.impact.headline;
-  const fixNote = isV2 ? (b.at(-1)?.subs?.join(' ') || '') : b.fix.note;
-  const closeQuestion = isV2 ? (b[0]?.subs?.at(-1) || 'Aapka kya experience raha?') : b.close.question;
-  const closeCta = isV2 ? 'SAVE & FOLLOW' : b.close.cta;
-  const hookDur = isV2 ? (b[0]?.duration || 5) : (b.hook.duration || 6);
+  const s0 = isLongForm ? deck.sections[0] : null;
+  const sLast = isLongForm ? deck.sections.at(-1) : null;
+  const hookTitle = isLongForm
+    ? (deck.title || deck.thumbnail?.headline || `${s0?.headlineTop || ''} ${s0?.headlineBottom || ''}`.trim() || deck.id)
+    : isV2
+      ? (deck.thumbnail?.headline || `${b[0]?.headlineTop || ''} ${b[0]?.headlineBottom || ''}`.trim())
+      : b.hook.title;
+  const impactLine = isLongForm
+    ? (deck.subtitle || sLast?.headlineBottom || hookTitle)
+    : isV2
+      ? (b.at(-1)?.visual?.label || hookTitle)
+      : b.impact.headline;
+  const fixNote = isLongForm
+    ? (sLast?.subs?.join(' ') || '')
+    : isV2
+      ? (b.at(-1)?.subs?.join(' ') || '')
+      : b.fix.note;
+  const closeQuestion = isLongForm
+    ? (s0?.subs?.at(-1) || 'Aapka kya experience raha?')
+    : isV2
+      ? (b[0]?.subs?.at(-1) || 'Aapka kya experience raha?')
+      : b.close.question;
+  const closeCta = isLongForm || isV2 ? 'SUBSCRIBE & SHARE' : b.close.cta;
+  const hookDur = isLongForm ? (s0?.duration || 8) : isV2 ? (b[0]?.duration || 5) : (b.hook.duration || 6);
 
   const briefFile = briefPath || path.join(ROOT, 'out', `${deck.id}.brief.md`);
   const sourceUrls = existsSync(briefFile)
@@ -114,7 +133,7 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
     : [];
 
   const rawYtTitle = ytSafe(meta.youtube?.title || hookTitle).trim();
-  const ytTitle = ensureShortsTag(rawYtTitle, 100);
+  const ytTitle = isLongForm ? rawYtTitle.slice(0, 100) : ensureShortsTag(rawYtTitle, 100);
   const ytDescParts = [
     meta.youtube?.description || `${impactLine}\n\n${fixNote}\n\n${closeQuestion}`,
     sourceUrls.length ? `\nSources:\n${sourceUrls.map((u) => `- ${u}`).join('\n')}` : '',
