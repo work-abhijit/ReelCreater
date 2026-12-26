@@ -291,7 +291,7 @@ async function edgeSynth(text, voice) {
         if (r.status !== 0) throw new Error(`ffmpeg could not decode the voice: ${String(r.stderr || r.error).slice(-200)}`);
         return { pcm: readWav(readFileSync(wav), SR), bounds };
       } catch (e) {
-        if (attempt >= 5) throw new Error(`Edge TTS failed after 5 tries: ${e.message || e}`);
+        if (attempt >= 3) throw new Error(`Edge TTS failed after 3 tries: ${e.message || e}`);
         await new Promise((ok) => setTimeout(ok, 1000 * 2 ** attempt));
       } finally { try { tts.close(); } catch {} }
     }
@@ -411,7 +411,16 @@ export async function makeVoice(deck, {
           synth = await edgeBeat(spokenSubs, voice, rate, styles, storyMode);
         }
       } else if (engine === 'edge') {
-        synth = await edgeBeat(spokenSubs, voice, rate, styles, storyMode);
+        try {
+          synth = await edgeBeat(spokenSubs, voice, rate, styles, storyMode);
+        } catch (edgeErr) {
+          const altVoice = EDGE_VOICES.find((v) => v !== voice);
+          if (!allowFallback || !altVoice) throw edgeErr;
+          log(`  ⚠ ${voice} failed on ${k} (${edgeErr.message.slice(0, 70)}); switching to ${altVoice}`);
+          voice = altVoice;
+          out.voice = altVoice;
+          synth = await edgeBeat(spokenSubs, altVoice, rate, styles, storyMode);
+        }
       } else {
         synth = await azureSynth(ssml(spokenSubs.map((text, i) => ({ text, style: styles[i] })), voice, rate));
       }

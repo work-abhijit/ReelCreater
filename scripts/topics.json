@@ -2,7 +2,7 @@
   "meta": {
     "series": "REAL OUTAGES",
     "format": "9:16 telemetry explainer reel",
-    "total_topics": 126,
+    "total_topics": 136,
     "schema_version": "2.0",
     "refreshed_at": "2026-12-24",
     "updated": "2026-12-26"
@@ -38,6 +38,156 @@
       },
       "fix_summary": "Enable 80% optimized charging overnight and avoid heavy heat trapping under pillows.",
       "prebuiltDeck": "decks/phone-battery-blast-3d.json",
+      "status": "pending"
+    },
+    {
+      "id": 203,
+      "slug": "car-brake-fail-survival-3d",
+      "category": "Auto & Safety 3D",
+      "title": "Car Ka Brake Fail Ho Jaye To Kya Kare?",
+      "summary": "Why slamming handbrake at high speed flips the car, and how engine braking + gear downshifting stops safely.",
+      "simple_hook": "High speed mein handbrake mat kheecho — gaadi palat sakti hai!",
+      "reel_hook_hindi": "100 ki speed par car ka brake fail ho jaye toh kya karein?",
+      "key_metrics": {
+        "speed": "100 km/h",
+        "fix": "Downshift + Engine Brake"
+      },
+      "fix_summary": "Take foot off gas, pump brake pedal, gradually downshift gears, pull handbrake slowly below 20 km/h.",
+      "status": "pending"
+    },
+    {
+      "id": 204,
+      "slug": "ceiling-fan-fall-physics-3d",
+      "category": "Everyday Physics 3D",
+      "title": "Chalti Chhat Ka Pankha Gir Jaye To?",
+      "summary": "How ceiling fan mounting hooks, split pins, and rotational inertia affect whether a falling fan slices or deflects.",
+      "simple_hook": "Chalti speed mein hook toote toh fan seedha neeche nahi aata!",
+      "reel_hook_hindi": "Full speed par ghoomta pankha agar chhat se toot jaye toh?",
+      "key_metrics": {
+        "rpm": "350 RPM",
+        "guard": "Split Pin Check"
+      },
+      "fix_summary": "Safety steel wire and proper split cotter pin in the shackle prevent catastrophic drops.",
+      "status": "pending"
+    },
+    {
+      "id": 205,
+      "slug": "microwave-metal-spark-3d",
+      "category": "Kitchen Science 3D",
+      "title": "Microwave Mein Steel Chamach Kyun Fat-ta?",
+      "summary": "How 2.45 GHz microwaves push free electrons to the sharp tips of metal spoons/foil and trigger plasma arcs.",
+      "simple_hook": "Metal ke teekhe konon par high-voltage bijli jama hoti hai!",
+      "reel_hook_hindi": "Microwave mein steel ka chamach ya foil daalne se aag kyun lagti hai?",
+      "key_metrics": {
+        "freq": "2.45 GHz",
+        "hazard": "Plasma Arc"
+      },
+      "fix_summary": "Only use flat microwave-safe glass/ceramic; sharp metal points concentrate electric fields and ignite sparks.",
+      "status": "pending"
+    },
+    {
+      "id": 206,
+      "slug": "wet-phone-rice-myth-3d",
+      "category": "Smartphone Myth 3D",
+      "title": "Paani Mein Gira Phone Chawal Mein Mat Daalo!",
+      "summary": "Why rice starch and dust clog charging ports and trap moisture inside, corroding motherboard pins within hours.",
+      "simple_hook": "Chawal ka starch phone ke speaker aur port ko aur kharab karta hai!",
+      "reel_hook_hindi": "Gila phone chawal ke dabbe mein daalna sabse badi galti kyun hai?",
+      "key_metrics": {
+        "damage": "Corrosion",
+        "fix": "Power Off + Air Dry"
+      },
+      "fix_summary": "Power off immediately, shake out water, wipe dry, and air-dry in open ventilation or silica gel.",
+      "status": "pending"
+    },
+    {
+      "id": 207,
+      "slug": "train-emergency-chain-3d",
+      "category": "India Engineering 3D",
+      "title": "Train Ki Chain Kheenchne Se Kaise Rukti?",
+      "summary": "How pulling the red alarm chain vents pressurized air from the brake pipe across every bogie and signals the loco pilot.",
+      "simple_hook": "Chain kheenchne se hawa nikalte hi poore dibbon ke brake lock!",
+      "reel_hook_hindi": "Sirf ek chhoti chain kheenchne se 2000 ton ki train kaise ruk jaati hai?",
+      "key_metrics": {
+        "pressure_drop": "5 -> 0 kg/cm2",
+        "stop": "Air Brake"
+      },
+      "fix_summary": "Vacuum/air-pressure drop triggers emergency brakes in all coaches and pinpoints the pulled coach via air hiss.",
+      "status": "pending"
+    },
+    {
+      "id": 208,
+      "slug": "petrol-pump-phone-static-3d",
+      "category": "Safety Myth 3D",
+      "title": "Petrol Pump Pe Phone Se Aag Kyun Lagti?",
+      "summary": "Why static electricity from car seats + synthetic clothes ignites fuel vapors more often than phone signals.",
+      "simple_hook": "Asli khatra phone signal nahi, body ka static spark hai!",
+      "reel_hook_hindi": "Petrol pump pe phone chalane se sach mein aag lagti hai ya kuch aur?",
+      "key_metrics": {
+        "spark_volt": "25,000V Static",
+        "tip": "Touch Car Metal"
+      },
+      "fix_summary": "Touch car metal door outside before fueling to discharge static electricity and avoid synthetic friction.",
+      "status": "pending"
+    },
+    {
+      "id": 212,
+      "slug": "fake-qr-quishing-upi-3d",
+      "category": "UPI & Cyber Safety 3D",
+      "title": "Parking QR Scan Karte Hi Khata Khali!",
+      "summary": "How scammers paste malicious QR stickers over parking/cafe codes to trigger fake UPI Collect or malware downloads.",
+      "simple_hook": "Paise milne ke liye kabhi UPI PIN nahi daalna padta!",
+      "reel_hook_hindi": "Fake QR sticker scan karte hi bina OTP account khali kaise hota hai?",
+      "key_metrics": {
+        "trap": "Sticker Swap",
+        "shield": "Check Name + No PIN for Receive"
+      },
+      "fix_summary": "Inspect for layered stickers, verify receiver bank name, and never enter PIN to receive money.",
+      "status": "pending"
+    },
+    {
+      "id": 211,
+      "slug": "ac-outdoor-compressor-blast-3d",
+      "category": "Summer Tech 3D",
+      "title": "Garmi Mein AC Unit Kyun Fat-ta Hai?",
+      "summary": "How dirty condenser fins, wrong refrigerant pressure, and air mixed with R32 gas push compressor heat past flashpoint.",
+      "simple_hook": "Gas mein hawa milte hi compressor bomb ban jaata hai!",
+      "reel_hook_hindi": "Tez garmi mein chalta AC achanak bomb ki tarah kyun phat-ta hai?",
+      "key_metrics": {
+        "danger_gas": "R32 + Air Mix",
+        "shield": "Vacuum Before Refill"
+      },
+      "fix_summary": "Clean outdoor coil dust regularly and ensure technician vacuums pipes before refilling refrigerant.",
+      "status": "pending"
+    },
+    {
+      "id": 209,
+      "slug": "plane-door-midair-open-3d",
+      "category": "Aviation Physics 3D",
+      "title": "Udate Plane Ka Darwaza Khul Jaye To?",
+      "summary": "Why plug-type aircraft doors and 8+ tons of cabin air pressure physically prevent opening mid-flight.",
+      "simple_hook": "Hawa ka 8 ton pressure darwaze ko andar se seal rakhta hai!",
+      "reel_hook_hindi": "35,000 feet par koi passenger plane ka darwaza khol de toh kya hoga?",
+      "key_metrics": {
+        "seal_force": "8+ Tons",
+        "design": "Plug Door"
+      },
+      "fix_summary": "Plug doors are larger than the frame and wedge tighter under cabin pressurization at altitude.",
+      "status": "pending"
+    },
+    {
+      "id": 210,
+      "slug": "fridge-wall-gap-overheat-3d",
+      "category": "Home Tech 3D",
+      "title": "Fridge Deewar Se Chipkaane Ka Khatra!",
+      "summary": "How blocking rear condenser airflow traps compressor heat, spikes electricity bills, and overheats relay starters.",
+      "simple_hook": "Peechhe 4 inch gap na ho toh compressor overheat hota hai!",
+      "reel_hook_hindi": "Fridge ko deewar se bilkul chipka kar rakhna khatarnak kyun hai?",
+      "key_metrics": {
+        "min_gap": "4 Inch",
+        "gain": "-20% Power"
+      },
+      "fix_summary": "Leave 4 inches behind the fridge and vacuum condenser dust twice a year to prevent overload trips.",
       "status": "pending"
     },
     {

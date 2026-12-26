@@ -4,7 +4,7 @@
 // Pass --legacy-v1 for legacy 7-beat outage decks.
 import Anthropic from '@anthropic-ai/sdk';
 import { GoogleGenAI } from '@google/genai';
-import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateDeck } from './validate-deck.mjs';
@@ -222,18 +222,19 @@ Write a concise fact brief (max 220 words):
   throw new Error('research did not finish');
 }
 
-const SYSTEM_V2 = `You write high-retention 34-48 second Hindi/Hinglish 3D Visual Storytelling Shorts ("StoryDeck v2") modeled on 3M-6M view YouTube Shorts (3D View Hindi, Just Khushal, Zack D. Films).
+const SYSTEM_V2 = `You write high-retention 25-32 second Hindi/Hinglish 3D Visual Storytelling Shorts ("StoryDeck v2") modeled on 3M-6M view YouTube Shorts (3D View Hindi, Just Khushal, Zack D. Films).
 
 CRITICAL STORYTELLING FORMULA (CHAIN OF CONSEQUENCES):
-1. Output ONLY valid JSON matching schemaVersion: 2. Use 6 beats totaling 36-46 seconds (each beat 5.0-7.5s).
-2. Beat 0 (0-5s PERIL / IMPOSSIBLE HOOK): Start INSIDE the action or crisis with a relatable character or everyday object — NEVER a generic textbook definition (e.g. "Pahad se utarte time brake poora baith gaya!" or "Raat bhar phone 100% charge pe chhod diya?").
-3. Beats 1..4 (ESCALATING CAUSE -> PROBLEM -> REVEAL CHAIN): Every beat introduces the next mechanical/biological/system twist ("Lekin problem yeh hui..." / "Isliye andar ka system..." / "Ab agar tumne galti se...") so viewers keep watching to see what fails or saves them next!
-4. Final Beat ("verdict"): Deliver the surprising solution/save + end on a punchy 1-line comment question (NO boring "SAVE & FOLLOW" stall).
-5. Dual subtitles on every beat:
-   - "subs": 1-2 ultra-short Romanized Hinglish display lines (max 42 chars/line, readable <= ${STORY_RULES.maxCps} chars/s) shown 3 words at a time in giant black-stroked captions.
-   - "voiceSubs": EXACT same number of lines as "subs", written in natural conversational DEVANAGARI Hindi with phonetic Devanagari for English words (e.g. "अगर लिफ्ट की रस्सी अचानक टूट जाए तो क्या होगा?") so hi-IN-MadhurNeural sounds urgent and human!
-6. "scenePrompt" on EVERY beat (60-220 chars): Describe a vivid 9:16 3D Pixar/Unreal stylized scene or glowing X-ray cutaway showing what happens in THIS beat (expressive Indian character, glowing internal gears/battery/chips, zero text inside image).
-7. "thumbnail": 2-4 word viral shock headline (<= 26 chars, e.g. "LIFT GIR JAYE TOH?", "100% CHARGE = BLAST?"), 1 highlight word, punchy stat (e.g. "6 LOG • 5 MANZIL", "3 SEC TRAP", "0% BREAK"), 1 emoji, and coral/amber accent.
+1. Output ONLY valid JSON matching schemaVersion: 2. Use 5-6 tight beats totaling 25-32 seconds (each beat 4.4-5.6s).
+2. Beat 0 (0-4.8s INSTANT CRISIS HOOK): Start IN THE MIDDLE of physical danger or visual shock matched accurately to your scene artwork — NEVER a calm warmup like "Darwaza band hua" or textbook definition.
+   Include "metricFrom", "metricTo", and "metricUnit" (or "metricPrefix") on Beat 0's visual when a countdown/temperature/timer fits (triggers animated corner HUD for mute scrollers).
+3. Beats 1..N-2 (ESCALATING CAUSE -> MECHANISM -> REVEAL CHAIN): Every beat reveals the hidden 3D X-ray mechanism or fatal mistake ("Lekin asli sach...", "Agar galti se...", "Niche springs...") so retention stays high.
+4. Final Beat ("verdict"): Deliver the surprising survival rule/solution + end cleanly on a crisp share/question hook with zero dead tail.
+5. Dual subtitles on every beat (STRICT 1:1 WORD PARITY & NO TRAILING COMMAS):
+   - "subs": 2 ultra-short Romanized Hinglish lines (max 38 chars/line, readable <= ${STORY_RULES.maxCps} chars/s) rendered 3 words at a time in giant black-stroked captions. Do NOT end line 0 with a comma so TTS flows without dead air.
+   - "voiceSubs": EXACT same number of lines AND EXACT SAME word/token count per line as "subs", written in natural conversational DEVANAGARI Hindi (e.g. "अचानक 5 मंज़िल से लिफ्ट गिरी!" matches "Achanak 5 manzil se lift giri!" = 6 words each) so karaoke highlights align 1:1!
+6. "scenePrompt" on EVERY beat (60-220 chars): Describe a vivid 9:16 3D Pixar/Unreal stylized scene or glowing X-ray cutaway showing what happens in THIS beat (consistent character/object count with copy, vivid lighting, zero text inside image).
+7. "thumbnail": 2-4 word viral shock headline (<= 26 chars, e.g. "LIFT GIR JAYE TOH?", "100% CHARGE = BLAST?"), 1 highlight word, punchy stat (e.g. "3 LOG • 3D TRUTH", "3 SEC CLONE"), 1 emoji, and coral/amber accent.
 8. "headlineTop" & "headlineBottom": Beat 0 shows the red/yellow 3-second viral opening banner (<= 24 chars each).
 
 Caps:
@@ -405,7 +406,7 @@ async function generateMeta(deck, brief) {
     ? { id: deck.id, hook: deck.thumbnail.headline, stat: deck.thumbnail.stat, takeaway: deck.beats.at(-1)?.subs?.join(' ') }
     : { id: deck.id, hook: deck.beats.hook.title, impact: deck.beats.impact.headline, fix: deck.beats.fix.note };
 
-  const prompt = `Write high-CTR YouTube Shorts & Instagram Reels metadata for this 36-46s Hindi 3D visual story.
+  const prompt = `Write high-CTR YouTube Shorts & Instagram Reels metadata for this 25-32s Hindi 3D visual story.
 STRICT RULES:
 - youtube.title: STRICTLY <= 52 characters! Short curiosity/shock Hinglish story hook with 1 emoji max and ZERO colons, ZERO pipes, and ZERO "#Shorts" clutter (e.g. "Lift Gir Jaye To Kya Hoga? 😨" or "Phone 100% Charge Karne Ki Galti? 🔥").
 - youtube.description: 2 short suspenseful Hinglish story lines + 1 comment question + 3 hashtags (#shorts #3danimation #hindifacts). NO URLs!
@@ -555,10 +556,19 @@ try {
     }
   }
   let meta = null;
+  const sidecarMetaPath = path.join(root, 'decks', 'meta', `${deck.id}.json`);
   if (!flag('--no-meta')) {
-    console.error('• generating YouTube Shorts + Instagram Reels metadata…');
-    try { meta = await generateMeta(deck, brief); }
-    catch (e) { console.error(`  ⚠ metadata generation failed (${e.message})`); }
+    if (backlog?.prebuiltDeck && existsSync(sidecarMetaPath)) {
+      console.error(`• using curated sidecar metadata decks/meta/${deck.id}.json`);
+      meta = JSON.parse(readFileSync(sidecarMetaPath, 'utf8'));
+    } else {
+      console.error('• generating YouTube Shorts + Instagram Reels metadata…');
+      try { meta = await generateMeta(deck, brief); }
+      catch (e) {
+        console.error(`  ⚠ metadata generation failed (${e.message})`);
+        if (existsSync(sidecarMetaPath)) meta = JSON.parse(readFileSync(sidecarMetaPath, 'utf8'));
+      }
+    }
   }
   const file = path.join(root, 'decks', `${deck.id}.json`);
   const json = `${JSON.stringify(deck, null, 2)}\n`;

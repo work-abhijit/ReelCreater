@@ -107,6 +107,7 @@ export async function fetchBroll(deck, {
 
   const ai = geminiKey ? new GoogleGenAI({ apiKey: geminiKey }) : null;
   let geminiBlocked = false;
+  let geminiFailStreak = 0;
   const results = [];
 
   for (let i = 0; i < beats.length; i++) {
@@ -128,12 +129,20 @@ export async function fetchBroll(deck, {
 
     if (ai && !geminiBlocked && process.env.DISABLE_GEMINI_SCENES !== 'true') {
       mkdirSync(sceneDir, { recursive: true });
-      const ok = await tryGeminiSceneImage(ai, scenePromptForBeat(b, deck, i), path.join(ROOT, 'public', existingJpg));
+      const prompt = scenePromptForBeat(b, deck, i);
+      const outAbs = path.join(ROOT, 'public', existingJpg);
+      let ok = await tryGeminiSceneImage(ai, prompt, outAbs);
+      if (!ok) {
+        await new Promise((r) => setTimeout(r, 1500));
+        ok = await tryGeminiSceneImage(ai, prompt, outAbs);
+      }
       if (ok) {
+        geminiFailStreak = 0;
         results.push({ kind: 'image', src: existingJpg });
         continue;
       }
-      geminiBlocked = true; // avoid burning quota/latency on remaining beats if key lacks image tier
+      geminiFailStreak++;
+      if (geminiFailStreak >= 2) geminiBlocked = true; // avoid burning latency if key lacks image tier or quota exhausted
     }
 
     const stockRel = `broll/${deck.id}/b${i}.mp4`;

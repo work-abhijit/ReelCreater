@@ -220,12 +220,12 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
         )}
       </svg>
 
-      {/* Center emoji + pill fallback ONLY when no custom 3D scene image & no stock video */}
+      {/* Center kinetic HUD + emoji fallback ONLY when no custom 3D scene image & no stock video */}
       {(!media || isProcVideo) && (
         <div
           style={{
             position: 'absolute',
-            top: 470,
+            top: 430,
             left: 80,
             right: 80,
             display: 'flex',
@@ -235,8 +235,23 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
             opacity: pop,
           }}
         >
-          <div style={{ fontSize: 176, lineHeight: 1, filter: `drop-shadow(0 18px 42px ${acc.glow}55)` }}>
-            {cur.b.visual?.emoji || '⚡'}
+          <div
+            style={{
+              width: 310,
+              height: 310,
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: `radial-gradient(circle, ${acc.glow}2A 0%, rgba(15,23,42,0.72) 66%, transparent 74%)`,
+              border: `3px dashed ${acc.glow}88`,
+              boxShadow: `0 0 65px ${acc.glow}35`,
+              transform: `scale(${(1 + 0.04 * Math.sin(t * 5)).toFixed(3)})`,
+            }}
+          >
+            <div style={{ fontSize: 168, lineHeight: 1, filter: `drop-shadow(0 18px 42px ${acc.glow}66)` }}>
+              {cur.b.visual?.emoji || '⚡'}
+            </div>
           </div>
           {cur.b.visual?.label && (
             <div
@@ -244,16 +259,18 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
                 marginTop: 22,
                 padding: '10px 28px',
                 borderRadius: 999,
-                background: 'rgba(15,23,42,0.85)',
+                background: 'rgba(15,23,42,0.88)',
                 border: `2px solid ${acc.glow}`,
                 color: acc.glow,
-                fontSize: 28,
+                fontSize: 30,
                 fontWeight: 900,
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
               }}
             >
-              {cur.b.visual.label}
+              {meterVal !== null
+                ? `${cur.b.visual.metricPrefix || ''}${meterVal}${cur.b.visual.metricUnit || ''}`
+                : cur.b.visual.label}
             </div>
           )}
         </div>
