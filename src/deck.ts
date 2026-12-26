@@ -58,6 +58,8 @@ export interface StoryBeat {
   subHi?: string;
   subs: string[];
   voiceSubs: string[];
+  scenePrompt?: string;
+  sceneImage?: string;
   visual: StoryVisual;
   voice?: { lines: number[][] };
 }
@@ -69,6 +71,7 @@ export interface StoryThumbnail {
   stat: string;
   emoji: string;
   accent: Accent;
+  sceneImage?: string;
 }
 
 export interface StoryDeck {

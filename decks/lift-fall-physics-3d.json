@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "id": "lift-fall-physics-3d",
+  "theme": "midnight-pro",
+  "channelHandle": "@TechDecoded30s",
+  "thumbnail": {
+    "kicker": "5 MANZIL GIRI?",
+    "headline": "Lift Gir Jaye To Kya Kare?",
+    "highlight": "Kya Kare?",
+    "stat": "6 LOG • 3D TRUTH",
+    "emoji": "🛗",
+    "accent": "coral",
+    "sceneImage": "story-assets/lift-fall-physics-3d/s0.jpg"
+  },
+  "beats": [
+    {
+      "duration": 6.0,
+      "accent": "coral",
+      "badge": "EMERGENCY",
+      "headlineTop": "LIFT MEIN THE 6 LOG",
+      "headlineBottom": "5 MANZIL GIRI!",
+      "hi": "5 MANZIL",
+      "subHi": "lift",
+      "sceneImage": "story-assets/lift-fall-physics-3d/s0.jpg",
+      "subs": [
+        "Darwaza band hua, andar 6 log...",
+        "aur achanak lift 5 manzil neeche!"
+      ],
+      "voiceSubs": [
+        "लिफ्ट का दरवाज़ा बंद हुआ, अंदर छह लोग थे,",
+        "और अचानक लिफ्ट पांच मंज़िल नीचे गिरने लगी!"
+      ],
+      "visual": { "kind": "alert", "emoji": "🛗", "label": "5 FLOORS DROP!" }
+    },
+    {
+      "duration": 6.8,
+      "accent": "amber",
+      "badge": "STEEL CABLES",
+      "headlineTop": "EK RASSI NAHI!",
+      "headlineBottom": "5 STEEL CABLES",
+      "hi": "5 STEEL",
+      "subHi": "cables",
+      "sceneImage": "story-assets/lift-fall-physics-3d/s1.jpg",
+      "subs": [
+        "Par asli sach — lift ek rassi pe nahi,",
+        "5 mote steel cables pe tiki hoti hai!"
+      ],
+      "voiceSubs": [
+        "लेकिन असली सच ये है, लिफ्ट एक रस्सी पे नहीं,",
+        "पांच मोटे स्टील केबल्स पे टिकी होती है!"
+      ],
+      "visual": { "kind": "meter", "emoji": "⛓️", "label": "STEEL CABLES", "metricFrom": 1, "metricTo": 5, "metricUnit": " CABLES" }
+    },
+    {
+      "duration": 6.8,
+      "accent": "blue",
+      "badge": "AUTO BRAKE",
+      "headlineTop": "GOVERNOR ACTIVATE!",
+      "headlineBottom": "IRON JAWS LOCK",
+      "hi": "LOCK",
+      "subHi": "lock",
+      "sceneImage": "story-assets/lift-fall-physics-3d/s2.jpg",
+      "subs": [
+        "Jaise hi speed badhi, upar wala governor",
+        "lohe ke jabdon ko rail pe lock kar deta!"
+      ],
+      "voiceSubs": [
+        "जैसे ही स्पीड बढ़ी, ऊपर वाला गवर्नर,",
+        "लोहे के जबड़ों को रेल पे लॉक कर देता है!"
+      ],
+      "visual": { "kind": "flow", "emoji": "⚙️", "label": "IRON JAWS LOCK" }
+    },
+    {
+      "duration": 6.8,
+      "accent": "coral",
+      "badge": "MYTH BUSTED",
+      "headlineTop": "KOODNA MAT!",
+      "headlineBottom": "SAR TAKRAYEGA",
+      "hi": "KOODNA",
+      "subHi": "koodne",
+      "sceneImage": "story-assets/lift-fall-physics-3d/s3.jpg",
+      "subs": [
+        "Par kabhi sach mein gire, toh last second",
+        "pe koodne ki galti bilkul mat karna!"
+      ],
+      "voiceSubs": [
+        "पर अगर कभी सच में गिरे, तो आख़िरी सेकंड,",
+        "पे कूदने की गलती बिल्कुल मत करना!"
+      ],
+      "visual": { "kind": "split", "emoji": "🚨", "label": "NEVER JUMP UP!" }
+    },
+    {
+      "duration": 6.8,
+      "accent": "emerald",
+      "badge": "SURVIVAL POSE",
+      "headlineTop": "ASLI SURVIVAL TRICK",
+      "headlineBottom": "FARSH PE LET JAO",
+      "hi": "LET JAO",
+      "subHi": "gardan",
+      "sceneImage": "story-assets/lift-fall-physics-3d/s4.jpg",
+      "subs": [
+        "Bachne ke liye farsh pe seedhe let kar",
+        "haathon se apna sar aur gardan dhak lo!"
+      ],
+      "voiceSubs": [
+        "बचने के लिए फर्श पे सीधे लेट कर,",
+        "दोनों हाथों से अपना सर और गर्दन ढक लो!"
+      ],
+      "visual": { "kind": "cards", "emoji": "🛡️", "label": "LIE FLAT ON BACK" }
+    },
+    {
+      "duration": 6.0,
+      "accent": "amber",
+      "badge": "SAFE EXIT",
+      "headlineTop": "FORCE BANT JAATA HAI",
+      "headlineBottom": "COMMENT KARO 👇",
+      "hi": "FORCE",
+      "subHi": "comment",
+      "sceneImage": "story-assets/lift-fall-physics-3d/s5.jpg",
+      "subs": [
+        "Isse jhatka poore shareer mein bant jaata!",
+        "Kya yeh trick pata thi? Comment karo!"
+      ],
+      "voiceSubs": [
+        "इससे झटका पूरे शरीर में बंट जाता है!",
+        "क्या आपको ये ट्रिक पता थी? कमेंट में बताओ!"
+      ],
+      "visual": { "kind": "verdict", "emoji": "✅", "label": "SHARE & SAVE" }
+    }
+  ]
+}

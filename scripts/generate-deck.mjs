@@ -222,26 +222,24 @@ Write a concise fact brief (max 220 words):
   throw new Error('research did not finish');
 }
 
-const SYSTEM_V2 = `You write high-retention 24-34 second Hinglish visual explainer Shorts ("StoryDeck v2") for YouTube Shorts.
-Style: varied visual themes — rotate "theme" across "midnight-pro" (dark neon), "sky-grid" (blueprint white), "cream-grid" (warm editorial), and "mint-grid" (fresh product) so every video looks fresh and never repetitive!
+const SYSTEM_V2 = `You write high-retention 34-48 second Hindi/Hinglish 3D Visual Storytelling Shorts ("StoryDeck v2") modeled on 3M-6M view YouTube Shorts (3D View Hindi, Just Khushal, Zack D. Films).
 
-CRITICAL RULES:
-1. Output ONLY valid JSON matching schemaVersion: 2. Total duration across 5-6 beats MUST be 24-34 seconds (each beat 3.8-6.2s). Pick an appropriate "theme" from midnight-pro, sky-grid, cream-grid, mint-grid.
-2. Dual subtitles on every beat:
-   - "subs": 1-2 short, natural Romanized Hinglish display lines (max 44 chars/line, readable <= ${STORY_RULES.maxCps} chars/s) shown at bottom of screen.
-   - "voiceSubs": EXACT same number of lines as "subs", written in CLEAN DEVANAGARI Hindi with phonetic Devanagari for English tech words (e.g. "नेटवर्क वीक था, तुमने 2 बार पे दबाया।" or "इसे कहते हैं आइडेम्पोटेंसी की।") so Indian voice hi-IN-SwaraNeural pronounces EVERY single word warmly and naturally!
-3. Visual variety across beats — choose visual.kind from: hero, split, flow, meter, queue, cards, alert, verdict.
-   - NEVER repeat the exact same visual.kind on two consecutive beats!
-   - Beat 0 MUST hook in < 1.5 seconds with a surprising everyday question or shock (no generic "Breaking" jargon).
-   - Middle beats walk through a crystal-clear real-world analogy (split/flow/queue/cards/meter).
-   - Final beat ("verdict") delivers the 1-line "Aha!" tech name + quick curiosity loop without a slow "SAVE KAR LO" stall.
-4. "thumbnail": HIGH-CTR clickable cover! Punchy 2-4 word curiosity/shock headline (<= 30 chars, e.g. "Paisa Double Kyun Nahi?"), 1 highlight word, bold short stat (e.g. "₹0 LOSS", "10X FASTER", "24 HR DOWN", "95% SAFE"), 1 big emoji, and vibrant accent.
-5. "headlineTop" & "headlineBottom": short (<= 28 chars each), with "hi" matching an exact phrase in either line to color-highlight.
+CRITICAL STORYTELLING FORMULA (CHAIN OF CONSEQUENCES):
+1. Output ONLY valid JSON matching schemaVersion: 2. Use 6 beats totaling 36-46 seconds (each beat 5.0-7.5s).
+2. Beat 0 (0-5s PERIL / IMPOSSIBLE HOOK): Start INSIDE the action or crisis with a relatable character or everyday object — NEVER a generic textbook definition (e.g. "Pahad se utarte time brake poora baith gaya!" or "Raat bhar phone 100% charge pe chhod diya?").
+3. Beats 1..4 (ESCALATING CAUSE -> PROBLEM -> REVEAL CHAIN): Every beat introduces the next mechanical/biological/system twist ("Lekin problem yeh hui..." / "Isliye andar ka system..." / "Ab agar tumne galti se...") so viewers keep watching to see what fails or saves them next!
+4. Final Beat ("verdict"): Deliver the surprising solution/save + end on a punchy 1-line comment question (NO boring "SAVE & FOLLOW" stall).
+5. Dual subtitles on every beat:
+   - "subs": 1-2 ultra-short Romanized Hinglish display lines (max 42 chars/line, readable <= ${STORY_RULES.maxCps} chars/s) shown 3 words at a time in giant black-stroked captions.
+   - "voiceSubs": EXACT same number of lines as "subs", written in natural conversational DEVANAGARI Hindi with phonetic Devanagari for English words (e.g. "अगर लिफ्ट की रस्सी अचानक टूट जाए तो क्या होगा?") so hi-IN-MadhurNeural sounds urgent and human!
+6. "scenePrompt" on EVERY beat (60-220 chars): Describe a vivid 9:16 3D Pixar/Unreal stylized scene or glowing X-ray cutaway showing what happens in THIS beat (expressive Indian character, glowing internal gears/battery/chips, zero text inside image).
+7. "thumbnail": 2-4 word viral shock headline (<= 26 chars, e.g. "LIFT GIR JAYE TOH?", "100% CHARGE = BLAST?"), 1 highlight word, punchy stat (e.g. "6 LOG • 5 MANZIL", "3 SEC TRAP", "0% BREAK"), 1 emoji, and coral/amber accent.
+8. "headlineTop" & "headlineBottom": Beat 0 shows the red/yellow 3-second viral opening banner (<= 24 chars each).
 
 Caps:
 ${capsDigest(schemaV2)}
 
-Reference example (copy the pacing, visual diversity, and Devanagari voiceSubs quality — not the topic):
+Reference format:
 ${example}`;
 
 const SYSTEM_V1 = `You write data decks for a 9:16 short-video series "REAL OUTAGES" (schemaVersion: 1).
@@ -407,14 +405,14 @@ async function generateMeta(deck, brief) {
     ? { id: deck.id, hook: deck.thumbnail.headline, stat: deck.thumbnail.stat, takeaway: deck.beats.at(-1)?.subs?.join(' ') }
     : { id: deck.id, hook: deck.beats.hook.title, impact: deck.beats.impact.headline, fix: deck.beats.fix.note };
 
-  const prompt = `Write high-CTR YouTube Shorts & Instagram Reels metadata for this 24-35s Hinglish visual tech explainer.
+  const prompt = `Write high-CTR YouTube Shorts & Instagram Reels metadata for this 36-46s Hindi 3D visual story.
 STRICT RULES:
-- youtube.title: STRICTLY <= 58 characters total INCLUDING " #Shorts"! Conversational Hinglish curiosity hook that matches the spoken language (e.g. "UPI mein 2 baar paise kyun nahi katte? #Shorts"). NEVER write 80-char robotic English SEO keyword lists!
-- youtube.description: 2 punchy Hinglish lines explaining the secret + comment question + 4 hashtags (#Shorts #TechHindi #SystemDesign #AI).
-- youtube.tags: 8-10 concise tags (no "#").
-- youtube.pinnedComment: 1 relatable Hinglish comment-bait question (e.g. "Aapke saath kabhi UPI pending hua hai? 👇").
-- instagram.caption: scroll-stopping 2-line Hinglish hook + takeaway + CTA (<= 500 chars).
-- instagram.hashtags: 5-8 targeted tags with "#".
+- youtube.title: STRICTLY <= 52 characters! Short curiosity/shock Hinglish story hook with 1 emoji max and ZERO colons, ZERO pipes, and ZERO "#Shorts" clutter (e.g. "Lift Gir Jaye To Kya Hoga? 😨" or "Phone 100% Charge Karne Ki Galti? 🔥").
+- youtube.description: 2 short suspenseful Hinglish story lines + 1 comment question + 3 hashtags (#shorts #3danimation #hindifacts). NO URLs!
+- youtube.tags: 3-4 concise tags max (no "#").
+- youtube.pinnedComment: 1 relatable Hinglish question for viewers.
+- instagram.caption: punchy 2-line Hinglish hook + question (<= 400 chars).
+- instagram.hashtags: 5 targeted tags with "#".
 ${feedbackBlock ? `\n${feedbackBlock}\n` : ''}
 Fact brief:
 ${brief}
@@ -432,9 +430,8 @@ ${JSON.stringify(summary)}`;
     raw = textOf(msg);
   }
   const meta = JSON.parse(raw);
-  if (meta?.youtube?.title && meta.youtube.title.length > 62) {
-    const base = meta.youtube.title.replace(/#shorts\b/gi, '').trim().slice(0, 50).trim();
-    meta.youtube.title = `${base} #Shorts`;
+  if (meta?.youtube?.title && meta.youtube.title.length > 58) {
+    meta.youtube.title = meta.youtube.title.replace(/#shorts\b/gi, '').trim().slice(0, 56).trim();
   }
   const hookDur = isStoryDeck(deck) ? (deck.beats[0]?.duration || 5) : (deck.beats.hook.duration || 6);
   meta.instagram.thumbOffsetMs = Math.round(Math.max(1, hookDur * 0.55) * 1000);
@@ -478,7 +475,11 @@ function pickFreshBacklog(doc, coveredItemsList, idsToAvoid, { allowDuplicate = 
   if (!doc?.topics) return null;
   for (const t of doc.topics) {
     if (t.status !== 'pending') continue;
-    if (!allowDuplicate) {
+    if (t.prebuiltDeck && pubState?.[t.slug]?.youtube?.id) {
+      Object.assign(t, { status: 'done' });
+      continue;
+    }
+    if (!allowDuplicate && !t.prebuiltDeck) {
       const candidateText = `${t.slug.replaceAll('-', ' ')} ${t.title} ${t.summary || ''}`;
       const dup = idsToAvoid.includes(t.slug)
         ? { id: t.slug, reason: 'same deck id' }
@@ -506,42 +507,51 @@ if (mode === 'backlog' && !backlog) console.error('• no fresh pending backlog 
 try {
   let trendingRanking = '';
   let brief = topic || (backlog && JSON.stringify(backlog, null, 1));
-  if (!flag('--no-research')) {
-    if (mode === 'trending' || (mode === 'backlog' && !backlog)) {
-      console.error('• discovering top 3 searched consumer topics right now…');
-      trendingRanking = await discoverTopTopics(avoid);
-      console.error(trendingRanking.split('\n').map((l) => `  │ ${l}`).join('\n'));
-      const selected = () => trendingRanking.match(/SELECTED:\s*#?\d*\s*[—-]?\s*(.+)/)?.[1]?.trim() || '';
-      let dup = selected() && findDuplicate(selected(), covered);
-      if (dup && !allowDup) {
-        console.error(`  ✗ "${selected()}" duplicates ${dup.id} (${dup.reason}); asking for a different incident…`);
-        trendingRanking = await discoverTopTopics(`${avoid}\n- REJECTED: ${selected()}`);
-        dup = selected() && findDuplicate(selected(), covered);
+  let deck;
+  if (backlog?.prebuiltDeck) {
+    const prePath = path.join(root, backlog.prebuiltDeck);
+    console.error(`• using pre-built 3D StoryDeck ${backlog.prebuiltDeck} for backlog #${backlog.id}`);
+    deck = JSON.parse(readFileSync(prePath, 'utf8'));
+    const errs = await validateDeck(deck);
+    if (errs.length) throw new Error(`prebuilt deck ${prePath} invalid: ${errs.join('; ')}`);
+  } else {
+    if (!flag('--no-research')) {
+      if (mode === 'trending' || (mode === 'backlog' && !backlog)) {
+        console.error('• discovering top 3 searched consumer topics right now…');
+        trendingRanking = await discoverTopTopics(avoid);
+        console.error(trendingRanking.split('\n').map((l) => `  │ ${l}`).join('\n'));
+        const selected = () => trendingRanking.match(/SELECTED:\s*#?\d*\s*[—-]?\s*(.+)/)?.[1]?.trim() || '';
+        let dup = selected() && findDuplicate(selected(), covered);
+        if (dup && !allowDup) {
+          console.error(`  ✗ "${selected()}" duplicates ${dup.id} (${dup.reason}); asking for a different incident…`);
+          trendingRanking = await discoverTopTopics(`${avoid}\n- REJECTED: ${selected()}`);
+          dup = selected() && findDuplicate(selected(), covered);
+        }
+        if (dup && !allowDup) {
+          backlogDoc = backlogDoc || JSON.parse(readFileSync(backlogFile, 'utf8'));
+          backlog = pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: false });
+          if (!backlog) throw new Error(`trending pick "${selected()}" duplicates ${dup.id} and no fresh backlog remains`);
+          console.error(`  ✗ still a duplicate (${dup.id}); falling back to backlog #${backlog.id} "${backlog.title}"`);
+          trendingRanking = '';
+        }
       }
-      if (dup && !allowDup) {
-        backlogDoc = backlogDoc || JSON.parse(readFileSync(backlogFile, 'utf8'));
-        backlog = pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: false });
-        if (!backlog) throw new Error(`trending pick "${selected()}" duplicates ${dup.id} and no fresh backlog remains`);
-        console.error(`  ✗ still a duplicate (${dup.id}); falling back to backlog #${backlog.id} "${backlog.title}"`);
-        trendingRanking = '';
-      }
-    }
-    console.error(`• researching ${backlog ? `backlog #${backlog.id} "${backlog.title}"` : topic ? `"${topic}"` : trendingRanking ? 'selected #1 trending topic' : 'fresh topic'}…`);
-    const factBrief = await research(topic, avoid, backlog, trendingRanking);
-    brief = trendingRanking ? `## Top 3 Topics (${TODAY})\n\n${trendingRanking}\n\n## Fact Brief\n\n${factBrief}` : factBrief;
-  } else if (!brief) throw new Error('--no-research needs --topic or a backlog topic');
+      console.error(`• researching ${backlog ? `backlog #${backlog.id} "${backlog.title}"` : topic ? `"${topic}"` : trendingRanking ? 'selected #1 trending topic' : 'fresh topic'}…`);
+      const factBrief = await research(topic, avoid, backlog, trendingRanking);
+      brief = trendingRanking ? `## Top 3 Topics (${TODAY})\n\n${trendingRanking}\n\n## Fact Brief\n\n${factBrief}` : factBrief;
+    } else if (!brief) throw new Error('--no-research needs --topic or a backlog topic');
 
-  let deck = await writeDeck(brief, { tag, avoidIds });
-  if ((mode === 'trending' || mode === 'fresh') && !backlog && !allowDup) {
-    const dup = avoidIds.includes(deck.id) ? { id: deck.id, reason: 'same deck id' } : findDuplicate(deckText(deck), covered);
-    if (dup) {
-      backlogDoc = backlogDoc || JSON.parse(readFileSync(backlogFile, 'utf8'));
-      const fallback = pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: false });
-      if (!fallback) throw new Error(`generated deck ${deck.id} duplicates ${dup.id} and no backlog fallback exists`);
-      console.error(`  ⚠ generated deck ${deck.id} duplicates ${dup.id}; switching to backlog #${fallback.id}`);
-      backlog = fallback;
-      brief = flag('--no-research') ? JSON.stringify(backlog, null, 1) : await research('', avoid, backlog, '');
-      deck = await writeDeck(brief, { tag, avoidIds });
+    deck = await writeDeck(brief, { tag, avoidIds });
+    if ((mode === 'trending' || mode === 'fresh') && !backlog && !allowDup) {
+      const dup = avoidIds.includes(deck.id) ? { id: deck.id, reason: 'same deck id' } : findDuplicate(deckText(deck), covered);
+      if (dup) {
+        backlogDoc = backlogDoc || JSON.parse(readFileSync(backlogFile, 'utf8'));
+        const fallback = pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: false });
+        if (!fallback) throw new Error(`generated deck ${deck.id} duplicates ${dup.id} and no backlog fallback exists`);
+        console.error(`  ⚠ generated deck ${deck.id} duplicates ${dup.id}; switching to backlog #${fallback.id}`);
+        backlog = fallback;
+        brief = flag('--no-research') ? JSON.stringify(backlog, null, 1) : await research('', avoid, backlog, '');
+        deck = await writeDeck(brief, { tag, avoidIds });
+      }
     }
   }
   let meta = null;

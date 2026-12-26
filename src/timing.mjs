@@ -190,7 +190,7 @@ export function subWindows(subs, D) {
   let acc = 0;
   return w.map((x) => { const from = (acc / sum) * D; acc += x; return { from, to: (acc / sum) * D }; });
 }
-export const STORY_RULES = { minTotal: 20, maxTotal: 42, maxCps: 19 };
+export const STORY_RULES = { minTotal: 20, maxTotal: 54, maxCps: 19 };
 export const LONGFORM_RULES = { minTotal: 18, maxTotal: 900, maxCps: 20 };
 export const isStoryDeck = (deck) => deck?.schemaVersion === 2 && Array.isArray(deck?.beats);
 export const isLongFormDeck = (deck) => deck?.schemaVersion === 3 && Array.isArray(deck?.beats);

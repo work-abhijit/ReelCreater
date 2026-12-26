@@ -2,11 +2,74 @@
   "meta": {
     "series": "REAL OUTAGES",
     "format": "9:16 telemetry explainer reel",
-    "total_topics": 124,
+    "total_topics": 126,
     "schema_version": "2.0",
-    "refreshed_at": "2026-12-24"
+    "refreshed_at": "2026-12-24",
+    "updated": "2026-12-26"
   },
   "topics": [
+    {
+      "id": 202,
+      "slug": "ai-voice-scam-trap-3d",
+      "category": "Cyber Safety 3D",
+      "title": "AI Ne Aawaz Copy Ki?!",
+      "summary": "How scammers clone any voice in 3 seconds from public reels to fake family emergencies and steal UPI money.",
+      "simple_hook": "Sirf 3 second ki clip se AI tumhari ya mummy-papa ki aawaz clone kar sakta hai.",
+      "reel_hook_hindi": "Papa ka urgent call aaye aur paise maange... toh ek second ruko!",
+      "key_metrics": {
+        "clone_time": "3 sec",
+        "shield": "Family Safe Word"
+      },
+      "fix_summary": "Hang up on panic calls, redial directly, and verify with a secret family safe word.",
+      "prebuiltDeck": "decks/ai-voice-scam-trap-3d.json",
+      "status": "pending"
+    },
+    {
+      "id": 201,
+      "slug": "phone-battery-blast-3d",
+      "category": "Everyday Tech 3D",
+      "title": "100% Battery Se Phone Kyun Phoolta?",
+      "summary": "Why overnight 100% charging grows metallic lithium dendrites inside phone batteries and causes dangerous thermal runaway.",
+      "simple_hook": "Raat bhar 100% charge par lagana phone ke andar short circuit bana sakta hai.",
+      "reel_hook_hindi": "Raat bhar phone 100% charge par chhodte ho? Andar bomb ban raha hai!",
+      "key_metrics": {
+        "danger_temp": "80°C",
+        "safe_limit": "80% Limit"
+      },
+      "fix_summary": "Enable 80% optimized charging overnight and avoid heavy heat trapping under pillows.",
+      "prebuiltDeck": "decks/phone-battery-blast-3d.json",
+      "status": "pending"
+    },
+    {
+      "id": 104,
+      "slug": "whatsapp-screen-share-fraud",
+      "category": "Cyber Safety",
+      "title": "WhatsApp Screen-Share OTP Trap",
+      "summary": "How scammers steal banking OTPs in seconds during fake support video calls and how OS masks them.",
+      "simple_hook": "Screen mirror karte hi bank SMS aur overlay blur ho jaate hain.",
+      "reel_hook_hindi": "Fake customer care video call pe bina OTP bataye account khali kaise hota hai?",
+      "key_metrics": {
+        "risk_window": "8 sec",
+        "fix": "FLAG_SECURE"
+      },
+      "fix_summary": "Android FLAG_SECURE and call-time notification redaction block screen capture.",
+      "status": "pending"
+    },
+    {
+      "id": 103,
+      "slug": "deepfake-voice-scam-shield",
+      "category": "AI & Security",
+      "title": "AI Voice Clone Scam Detection",
+      "summary": "How modern banking apps spot fake AI-cloned relatives asking for urgent OTPs or UPI.",
+      "simple_hook": "Asli aawaz aur AI clone mein micro-breath aur frequency ka farq.",
+      "reel_hook_hindi": "AI ne mummy ki aawaz copy ki — par bank ne scam kaise pakad liya?",
+      "key_metrics": {
+        "detect_ms": "180ms",
+        "accuracy": "96%"
+      },
+      "fix_summary": "Spectral liveness + micro-pause analysis flags synthetic vocoder artifacts.",
+      "status": "pending"
+    },
     {
       "id": 101,
       "slug": "upi-circle-delegate-pay",
@@ -35,36 +98,6 @@
         "pinless_limit": "₹1,000"
       },
       "fix_summary": "On-device NPCI common-library wallet skips core bank CBS round-trip.",
-      "status": "pending"
-    },
-    {
-      "id": 103,
-      "slug": "deepfake-voice-scam-shield",
-      "category": "AI & Security",
-      "title": "AI Voice Clone Scam Detection",
-      "summary": "How modern banking apps spot fake AI-cloned relatives asking for urgent OTPs or UPI.",
-      "simple_hook": "Asli aawaz aur AI clone mein micro-breath aur frequency ka farq.",
-      "reel_hook_hindi": "AI ne mummy ki aawaz copy ki — par bank ne scam kaise pakad liya?",
-      "key_metrics": {
-        "detect_ms": "180ms",
-        "accuracy": "96%"
-      },
-      "fix_summary": "Spectral liveness + micro-pause analysis flags synthetic vocoder artifacts.",
-      "status": "pending"
-    },
-    {
-      "id": 104,
-      "slug": "whatsapp-screen-share-fraud",
-      "category": "Cyber Safety",
-      "title": "WhatsApp Screen-Share OTP Trap",
-      "summary": "How scammers steal banking OTPs in seconds during fake support video calls and how OS masks them.",
-      "simple_hook": "Screen mirror karte hi bank SMS aur overlay blur ho jaate hain.",
-      "reel_hook_hindi": "Fake customer care video call pe bina OTP bataye account khali kaise hota hai?",
-      "key_metrics": {
-        "risk_window": "8 sec",
-        "fix": "FLAG_SECURE"
-      },
-      "fix_summary": "Android FLAG_SECURE and call-time notification redaction block screen capture.",
       "status": "pending"
     },
     {

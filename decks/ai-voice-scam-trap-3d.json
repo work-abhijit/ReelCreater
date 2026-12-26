@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "id": "ai-voice-scam-trap-3d",
+  "theme": "midnight-pro",
+  "channelHandle": "@TechDecoded30s",
+  "thumbnail": {
+    "kicker": "FAKE VIDEO CALL!",
+    "headline": "AI Ne Aawaz Copy Ki?!",
+    "highlight": "Aawaz Copy",
+    "stat": "3 SEC CLONE",
+    "emoji": "🎭",
+    "accent": "coral",
+    "sceneImage": "story-assets/ai-voice-scam-trap-3d/s0.jpg"
+  },
+  "beats": [
+    {
+      "duration": 6.0,
+      "accent": "coral",
+      "badge": "SCAM ALERT",
+      "headlineTop": "PAPA KA URGENT CALL?!",
+      "headlineBottom": "3 SEC MEIN AAWAZ CLONE",
+      "hi": "CLONE",
+      "subHi": "aawaz",
+      "sceneImage": "story-assets/ai-voice-scam-trap-3d/s0.jpg",
+      "subs": [
+        "Raat 2 baje mummy-papa ki aawaz mein call:",
+        "\"Beta turant 50 hazaar bhejo, emergency hai!\""
+      ],
+      "voiceSubs": [
+        "रात दो बजे मम्मी-पापा की आवाज़ में कॉल,",
+        "बेटा तुरंत पचास हज़ार भेजो, इमरजेंसी है!"
+      ],
+      "visual": { "kind": "alert", "emoji": "📞", "label": "FAKE URGENT CALL" }
+    },
+    {
+      "duration": 6.5,
+      "accent": "violet",
+      "badge": "3 SEC TRAP",
+      "headlineTop": "REEL SE VOICE CHORI",
+      "headlineBottom": "AI MASK NE COPY KIYA",
+      "hi": "3 SECOND",
+      "subHi": "clone",
+      "scenePrompt": "Dramatic 3D cyberpunk cutaway showing soundwaves from a phone turning into a sinister glowing robotic mask emitting fake human voice lines, neon red and cyan lighting, zero text",
+      "subs": [
+        "Scammer ko sirf 3 second ka voice note chahiye —",
+        "AI bilkul asli jaisi awaaz bolne lagta hai!"
+      ],
+      "voiceSubs": [
+        "स्कैमर को सिर्फ तीन सेकंड का वॉइस नोट चाहिए,",
+        "एआई बिल्कुल असली जैसी आवाज़ बोलने लगता है!"
+      ],
+      "visual": { "kind": "meter", "emoji": "🎙️", "label": "CLONE SAMPLE", "metricFrom": 1, "metricTo": 3, "metricUnit": " SEC" }
+    },
+    {
+      "duration": 6.5,
+      "accent": "coral",
+      "badge": "VAULT DRAIN",
+      "headlineTop": "PANIC MEIN UPI PAY!",
+      "headlineBottom": "ACCOUNT SEEDHA KHALI",
+      "hi": "KHALI",
+      "subHi": "paisa",
+      "sceneImage": "story-assets/ai-voice-scam-trap-3d/s2.jpg",
+      "subs": [
+        "Ghabrahat mein aap call kaate bina paisa",
+        "bhej dete ho — aur hacker loot le jaata hai!"
+      ],
+      "voiceSubs": [
+        "घबराहट में आप कॉल काटे बिना पैसा भेज देते हो,",
+        "और हैकर सारा अकाउंट खाली कर देता है!"
+      ],
+      "visual": { "kind": "split", "emoji": "💸", "label": "PANIC TRANSFER" }
+    },
+    {
+      "duration": 6.5,
+      "accent": "emerald",
+      "badge": "3 SEC RULE",
+      "headlineTop": "CALL KAAT KE CHECK KARO",
+      "headlineBottom": "FAMILY CODE WORD RAKHO",
+      "hi": "CODE WORD",
+      "subHi": "code",
+      "scenePrompt": "3D Pixar stylized young Indian student cutting a fake glowing phone call and setting a glowing green family shield password on two smartphones side by side, uplifting emerald lighting, zero text",
+      "subs": [
+        "Bina soche mat bhejo: pehle call kaat ke",
+        "original number par dial karo ya code poocho!"
+      ],
+      "voiceSubs": [
+        "बिना सोचे मत भेजो, पहले कॉल काट कर,",
+        "असली नंबर पर डायल करो या कोड पूछो!"
+      ],
+      "visual": { "kind": "flow", "emoji": "🔐", "label": "CALLBACK & CODEWORD" }
+    },
+    {
+      "duration": 5.5,
+      "accent": "amber",
+      "badge": "BE SAFE",
+      "headlineTop": "APNO KO SHARE KARO!",
+      "headlineBottom": "KYA YEH CALL AAYA? 👇",
+      "hi": "SHARE",
+      "subHi": "share",
+      "scenePrompt": "Warm uplifting 3D Pixar scene of smiling Indian parents and son safely talking over video call protected by a glowing golden cybersecurity shield dome, zero text",
+      "subs": [
+        "Yeh scam mummy-papa ko sabse zyada target karta!",
+        "Family group pe abhi share karo! Comment 👇"
+      ],
+      "voiceSubs": [
+        "ये स्कैम मम्मी-पापा को सबसे ज़्यादा टारगेट करता है!",
+        "फैमिली ग्रुप पे अभी शेयर करो और कमेंट बताओ!"
+      ],
+      "visual": { "kind": "verdict", "emoji": "🛡️", "label": "PROTECT FAMILY" }
+    }
+  ]
+}

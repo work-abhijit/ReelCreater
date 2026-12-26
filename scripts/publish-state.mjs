@@ -90,7 +90,9 @@ const DEFAULT_HASHTAGS = ['#systemdesign', '#outage', '#sre', '#devops', '#backe
 
 /** Load out/<id>.meta.json if present, or synthesize sensible defaults from the deck + optional brief. */
 export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
-  const candidate = metaPath || path.join(ROOT, 'out', `${deck.id}.meta.json`);
+  const defaultOutMeta = path.join(ROOT, 'out', `${deck.id}.meta.json`);
+  const sidecarMeta = path.join(ROOT, 'decks', 'meta', `${deck.id}.json`);
+  const candidate = metaPath || (existsSync(defaultOutMeta) ? defaultOutMeta : sidecarMeta);
   let meta = {};
   if (existsSync(candidate)) {
     try {
@@ -133,21 +135,16 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
     : [];
 
   const rawYtTitle = ytSafe(meta.youtube?.title || hookTitle).trim();
-  const ytTitle = isLongForm ? rawYtTitle.slice(0, 100) : ensureShortsTag(rawYtTitle, 100);
+  const ytTitle = isLongForm ? rawYtTitle.slice(0, 100) : rawYtTitle.slice(0, 72);
   const ytDescParts = [
     meta.youtube?.description || `${impactLine}\n\n${fixNote}\n\n${closeQuestion}`,
-    sourceUrls.length ? `\nSources:\n${sourceUrls.map((u) => `- ${u}`).join('\n')}` : '',
-    isLongForm ? '\n#TechHindi #UPI #CyberSecurity #SystemDesign' : '\n#Shorts #SystemDesign #TechHindi #AI',
+    isLongForm ? '\n#TechHindi #UPI #CyberSecurity #SystemDesign' : '\n#shorts #3danimation #hindifacts #techhindi',
   ].filter(Boolean);
   const ytDescription = truncateBytes(ytSafe(ytDescParts.join('\n')), 4900);
   const ytTags = dedupeTags([
-    ...(meta.youtube?.tags || []).map(ytSafe),
-    ...(isLongForm ? [] : ['Shorts']),
-    'system design',
-    'tech hindi',
-    'AI',
-    'software engineering',
-  ]);
+    ...(meta.youtube?.tags || []).map(ytSafe).slice(0, 4),
+    ...(isLongForm ? ['tech hindi', 'UPI'] : ['shorts', '3d animation', 'hindi facts']),
+  ]).slice(0, 6);
 
   const igTags = dedupeHashtags(meta.instagram?.hashtags?.length ? meta.instagram.hashtags : DEFAULT_HASHTAGS).slice(0, 10);
   const igBody = meta.instagram?.caption || [

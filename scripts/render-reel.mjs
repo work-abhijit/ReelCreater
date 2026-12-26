@@ -40,7 +40,7 @@ console.log(`• soundtrack ${path.relative(root, snd.file)}  ${describe(snd)}`)
 const fitted = snd.deck;
 const total = totalDuration(fitted);
 if (voice && !isStoryDeck(fitted) && total > 58) console.log(`⚠ narration makes the reel ${total.toFixed(1)} s (target ≤ 58): shorten the subs`);
-if (voice && isStoryDeck(fitted) && total > 42) console.log(`⚠ narration makes the StoryReel ${total.toFixed(1)} s (target ≤ 42): shorten subs`);
+if (voice && isStoryDeck(fitted) && total > 52) console.log(`⚠ narration makes the StoryReel ${total.toFixed(1)} s (target ≤ 52): shorten subs`);
 
 const out = path.resolve(arg('--out', `out/${deck.id}.mp4`));
 mkdirSync(path.dirname(out), { recursive: true });
@@ -74,6 +74,7 @@ if (!process.argv.includes('--stills-only')) {
 
 const thumbOut = arg('--thumb');
 if (thumbOut) {
+  const firstScene = fitted.thumbnail?.sceneImage || fitted.beats?.[0]?.sceneImage || (broll?.[0]?.kind === 'image' ? broll[0].src : '');
   const thumbProps = isStoryDeck(fitted) && fitted.thumbnail
     ? {
         kicker: fitted.thumbnail.kicker,
@@ -83,6 +84,7 @@ if (thumbOut) {
         emoji: fitted.thumbnail.emoji,
         accent: fitted.thumbnail.accent || 'blue',
         handle: fitted.channelHandle || '@TechDecoded30s',
+        ...(firstScene ? { sceneImage: firstScene } : {}),
       }
     : {
         kicker: fitted.beats?.hook?.badge?.label || 'SYSTEM SECRET',

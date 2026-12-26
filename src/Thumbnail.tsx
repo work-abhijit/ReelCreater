@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { ACCENT_COLORS } from './StoryReel';
 import type { Accent } from './deck';
 
@@ -28,6 +28,7 @@ export type ThumbnailProps = {
   emoji: string;
   accent?: Accent;
   handle?: string;
+  sceneImage?: string;
 };
 
 export const StoryThumbnail: React.FC<ThumbnailProps> = ({
@@ -38,6 +39,7 @@ export const StoryThumbnail: React.FC<ThumbnailProps> = ({
   emoji,
   accent = 'blue',
   handle = '@TechDecoded30s',
+  sceneImage = '',
 }) => {
   const pal = ACCENT_COLORS[accent] || ACCENT_COLORS.blue;
   const neon = BRIGHT_ACCENTS[accent] || BRIGHT_ACCENTS.blue;
@@ -77,6 +79,73 @@ export const StoryThumbnail: React.FC<ThumbnailProps> = ({
       </>
     );
   };
+
+  if (sceneImage) {
+    return (
+      <AbsoluteFill style={{ background: '#070912', fontFamily: FONT, overflow: 'hidden' }}>
+        <Img src={staticFile(sceneImage)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <AbsoluteFill
+          style={{
+            background: 'linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.12) 34%, rgba(0,0,0,0.18) 64%, rgba(0,0,0,0.88) 100%)',
+          }}
+        />
+        <div style={{ position: 'absolute', top: 130, left: 48, right: 48, textAlign: 'center' }}>
+          <div
+            style={{
+              display: 'inline-block',
+              padding: '12px 34px',
+              borderRadius: 14,
+              background: '#DC2626',
+              border: '5px solid #FFFFFF',
+              color: '#FFFFFF',
+              fontSize: 34,
+              fontWeight: 900,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              transform: 'rotate(-1.8deg)',
+              boxShadow: '0 14px 34px rgba(0,0,0,0.75)',
+            }}
+          >
+            {kicker}
+          </div>
+          <div
+            style={{
+              marginTop: 22,
+              fontSize: 88,
+              fontWeight: 900,
+              lineHeight: 1.05,
+              color: '#FFFFFF',
+              textTransform: 'uppercase',
+              paintOrder: 'stroke fill',
+              WebkitTextStroke: '14px #000000',
+              textShadow: '0 12px 32px rgba(0,0,0,0.95)',
+            }}
+          >
+            {headline}
+          </div>
+        </div>
+        <div style={{ position: 'absolute', bottom: 200, left: 48, right: 48, textAlign: 'center' }}>
+          <div
+            style={{
+              display: 'inline-block',
+              padding: '16px 42px',
+              borderRadius: 18,
+              background: '#FACC15',
+              color: '#090D16',
+              border: '6px solid #090D16',
+              fontSize: 54,
+              fontWeight: 900,
+              letterSpacing: '0.03em',
+              transform: 'rotate(-2deg)',
+              boxShadow: '0 18px 42px rgba(0,0,0,0.85)',
+            }}
+          >
+            {stat}
+          </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
 
   // Layout 0: Dark Spotlight + Shockwave Ring + Tilted Stat Stamp
   // Layout 1: Split Shock (Diagonal Contrast + Bold Arrow)

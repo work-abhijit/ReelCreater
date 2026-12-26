@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-// Keyless + Stock 9:16 portrait B-roll fetcher (inspired by gyoridavid/short-video-maker).
-// 1. Tries Pexels (PEXELS_API_KEY) -> Pixabay (PIXABAY_API_KEY) if configured.
-// 2. Otherwise generates a zero-key 30fps procedural MP4 B-roll clip via ffmpeg (proc-b<i>.mp4).
+// Multi-tier 9:16 scene & B-roll resolver for ViralShort:
+// 1. Pre-generated / committed 3D Pixar/cutaway beat scene images (beat.sceneImage or public/story-assets/<id>/s<i>.jpg|.png)
+// 2. Live Gemini 3D Scene Image Generation (gemini-2.5-flash-image / imagen-3.0-generate-002) when GEMINI_API_KEY is available
+// 3. Stock Portrait Video (Pexels / Pixabay) when PEXELS_API_KEY or PIXABAY_API_KEY is configured
+// 4. Keyless procedural ffmpeg MP4 fallback (proc-b<i>.mp4) so renders never fail or go blank.
+import { GoogleGenAI } from '@google/genai';
 import { execFileSync } from 'node:child_process';
-import { createWriteStream, existsSync, mkdirSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -26,8 +29,14 @@ function queryForBeat(beat, deckId) {
   if (/ai|voice|robot|chatgpt|claude|llm/.test(text)) return 'artificial intelligence technology';
   if (/youtube|short|view|viral|video/.test(text)) return 'creator filming studio neon';
   if (/phone|battery|charge|mobile|whatsapp/.test(text)) return 'person using smartphone night';
-  if (/server|cloud|outage|hack|cyber|security/.test(text)) return 'server room data center dark';
+  if (/lift|elevator|car|brake|engine|fan|helicopter/.test(text)) return 'mechanical 3d engine gear technology';
   return 'futuristic technology abstract dark';
+}
+
+function scenePromptForBeat(beat, deck, i) {
+  if (beat.scenePrompt) return beat.scenePrompt;
+  const subject = `${beat.headlineTop || ''} ${beat.headlineBottom || ''} — ${(beat.subs || []).join(' ')}`.trim();
+  return `3D Pixar and Unreal Engine stylized dramatic vertical 9:16 illustration showing: ${subject}. Expressive Indian character or mechanical X-ray cutaway, dramatic rim lighting, vivid saturated colors, clean cinematic composition with zero embedded text, zero watermarks, zero captions.`;
 }
 
 function generateProceduralClip(absPath, durationSec, accent, index) {
@@ -42,25 +51,101 @@ function generateProceduralClip(absPath, durationSec, accent, index) {
   );
 }
 
-export async function fetchBroll(deck, { apiKey = process.env.PEXELS_API_KEY, pixabayKey = process.env.PIXABAY_API_KEY } = {}) {
+async function tryGeminiSceneImage(ai, prompt, outAbs) {
+  const models = ['gemini-2.5-flash-image', 'gemini-2.0-flash-preview-image-generation'];
+  for (const model of models) {
+    try {
+      const resp = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: {
+          responseModalities: ['IMAGE'],
+          imageConfig: { aspectRatio: '9:16' },
+        },
+      });
+      for (const cand of resp?.candidates || []) {
+        for (const part of cand?.content?.parts || []) {
+          const b64 = part?.inlineData?.data;
+          if (b64) {
+            writeFileSync(outAbs, Buffer.from(b64, 'base64'));
+            return true;
+          }
+        }
+      }
+    } catch {
+      // try next model
+    }
+  }
+  try {
+    const resp = await ai.models.generateImages({
+      model: 'imagen-3.0-generate-002',
+      prompt,
+      config: { numberOfImages: 1, aspectRatio: '9:16', outputMimeType: 'image/jpeg' },
+    });
+    const b64 = resp?.generatedImages?.[0]?.image?.imageBytes;
+    if (b64) {
+      writeFileSync(outAbs, Buffer.from(b64, 'base64'));
+      return true;
+    }
+  } catch {
+    // ignore if Imagen billing unavailable on key
+  }
+  return false;
+}
+
+export async function fetchBroll(deck, {
+  apiKey = process.env.PEXELS_API_KEY,
+  pixabayKey = process.env.PIXABAY_API_KEY,
+  geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY,
+} = {}) {
   const beats = Array.isArray(deck.beats) ? deck.beats : [];
   if (!beats.length) return [];
 
-  const outDir = path.join(ROOT, 'public', 'broll', deck.id);
-  mkdirSync(outDir, { recursive: true });
+  const sceneDir = path.join(ROOT, 'public', 'story-assets', deck.id);
+  const brollDir = path.join(ROOT, 'public', 'broll', deck.id);
+  mkdirSync(brollDir, { recursive: true });
+
+  const ai = geminiKey ? new GoogleGenAI({ apiKey: geminiKey }) : null;
+  let geminiBlocked = false;
   const results = [];
 
   for (let i = 0; i < beats.length; i++) {
+    const b = beats[i];
+    if (b.sceneImage && existsSync(path.join(ROOT, 'public', b.sceneImage))) {
+      results.push({ kind: 'image', src: b.sceneImage });
+      continue;
+    }
+    const existingJpg = `story-assets/${deck.id}/s${i}.jpg`;
+    const existingPng = `story-assets/${deck.id}/s${i}.png`;
+    if (existsSync(path.join(ROOT, 'public', existingJpg))) {
+      results.push({ kind: 'image', src: existingJpg });
+      continue;
+    }
+    if (existsSync(path.join(ROOT, 'public', existingPng))) {
+      results.push({ kind: 'image', src: existingPng });
+      continue;
+    }
+
+    if (ai && !geminiBlocked && process.env.DISABLE_GEMINI_SCENES !== 'true') {
+      mkdirSync(sceneDir, { recursive: true });
+      const ok = await tryGeminiSceneImage(ai, scenePromptForBeat(b, deck, i), path.join(ROOT, 'public', existingJpg));
+      if (ok) {
+        results.push({ kind: 'image', src: existingJpg });
+        continue;
+      }
+      geminiBlocked = true; // avoid burning quota/latency on remaining beats if key lacks image tier
+    }
+
     const stockRel = `broll/${deck.id}/b${i}.mp4`;
     const stockAbs = path.join(ROOT, 'public', stockRel);
     if (existsSync(stockAbs)) {
-      results.push(stockRel);
+      results.push({ kind: 'video', src: stockRel });
       continue;
     }
 
     let link = null;
     try {
-      const q = encodeURIComponent(queryForBeat(beats[i], deck.id));
+      const q = encodeURIComponent(queryForBeat(b, deck.id));
       if (apiKey) {
         const res = await fetch(`https://api.pexels.com/videos/search?query=${q}&orientation=portrait&size=medium&per_page=3`, {
           headers: { Authorization: apiKey },
@@ -90,25 +175,25 @@ export async function fetchBroll(deck, { apiKey = process.env.PEXELS_API_KEY, pi
         const vidRes = await fetch(link, { signal: AbortSignal.timeout(15000) });
         if (vidRes.ok && vidRes.body) {
           await pipeline(Readable.fromWeb(vidRes.body), createWriteStream(stockAbs));
-          results.push(stockRel);
+          results.push({ kind: 'video', src: stockRel });
           continue;
         }
       }
     } catch {
-      // fall through to keyless procedural B-roll
+      // fall through to procedural video
     }
 
     const procRel = `broll/${deck.id}/proc-b${i}.mp4`;
     const procAbs = path.join(ROOT, 'public', procRel);
     if (!existsSync(procAbs)) {
       try {
-        generateProceduralClip(procAbs, beats[i].duration || 5, beats[i].accent || 'blue', i);
+        generateProceduralClip(procAbs, b.duration || 5, b.accent || 'blue', i);
       } catch {
         results.push(null);
         continue;
       }
     }
-    results.push(procRel);
+    results.push({ kind: 'video', src: procRel });
   }
   return results;
 }

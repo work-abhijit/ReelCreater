@@ -4,9 +4,11 @@ _data/
 analytics/*.json
 published.json
 decks/*.json
+!decks/*-3d.json
 reel-studio.html
 public/audio/
 public/voice/
+public/broll/
 voice/
 .env
 .env.*
