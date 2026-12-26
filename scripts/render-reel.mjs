@@ -10,6 +10,7 @@ import { validateDeck } from './validate-deck.mjs';
 import { beatEntries, isStoryDeck, totalDuration } from '../src/timing.mjs';
 import { writeSoundtrack, describe } from './make-audio.mjs';
 import { makeVoice, loadVoice, defaultEngine } from './make-voice.mjs';
+import { fetchBroll } from './fetch-broll.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -43,11 +44,17 @@ if (voice && isStoryDeck(fitted) && total > 42) console.log(`⚠ narration makes
 
 const out = path.resolve(arg('--out', `out/${deck.id}.mp4`));
 mkdirSync(path.dirname(out), { recursive: true });
-const inputProps = { deck: fitted, voice: voice ? Object.fromEntries(Object.entries(voice.beats).map(([k, v]) => [k, { lines: v.lines }])) : null };
+const broll = isStoryDeck(fitted) ? await fetchBroll(fitted) : null;
+const inputProps = {
+  deck: fitted,
+  voice: voice ? Object.fromEntries(Object.entries(voice.beats).map(([k, v]) => [k, { lines: v.lines }])) : null,
+  ...(broll ? { broll } : {}),
+};
 
-console.log('• bundling…');
+const compId = arg('--composition', isStoryDeck(fitted) ? 'ViralShort' : 'Reel');
+console.log(`• bundling (${compId})…`);
 const serveUrl = await bundle({ entryPoint: path.join(root, 'src/index.ts'), publicDir: path.join(root, 'public') });
-const composition = await selectComposition({ serveUrl, id: 'Reel', inputProps });
+const composition = await selectComposition({ serveUrl, id: compId, inputProps });
 console.log(`• ${composition.width}x${composition.height} @ ${composition.fps} fps, ${composition.durationInFrames} frames (${(composition.durationInFrames / composition.fps).toFixed(1)} s)`);
 
 if (!process.argv.includes('--stills-only')) {

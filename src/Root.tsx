@@ -4,6 +4,7 @@ import { Reel, FPS, type ReelProps } from './Reel';
 import { StoryThumbnail, type ThumbnailProps } from './Thumbnail';
 import { LongFormReel, LongFormThumbnail, type LongFormReelProps, type LongFormThumbnailProps } from './LongFormReel';
 import { WukongStory, type WukongStoryProps } from './WukongStory';
+import { ViralShort, type ViralShortProps } from './ViralShort';
 import { totalDuration } from './timing.mjs';
 import defaultDeck from './sample-story-deck.json';
 import defaultLongFormDeck from './sample-longform-deck.json';
@@ -78,6 +79,16 @@ export const RemotionRoot: React.FC = () => (
       fps={FPS}
       durationInFrames={Math.round(totalDuration(sampleWukong) * FPS)}
       defaultProps={{ deck: sampleWukong, voice: null } satisfies WukongStoryProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.round(totalDuration(props.deck) * FPS) })}
+    />
+    <Composition
+      id="ViralShort"
+      component={ViralShort}
+      width={1080}
+      height={1920}
+      fps={FPS}
+      durationInFrames={Math.round(totalDuration(sampleStory) * FPS)}
+      defaultProps={{ deck: sampleStory, voice: null, broll: null } satisfies ViralShortProps}
       calculateMetadata={({ props }) => ({ durationInFrames: Math.round(totalDuration(props.deck) * FPS) })}
     />
   </>
