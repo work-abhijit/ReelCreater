@@ -123,8 +123,8 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
         )}
       </AbsoluteFill>
 
-      {/* Layer 2: Center Kinetic Visual Focal (when no B-roll, or subtle badge overlay) */}
-      {!brollSrc && (
+      {/* Layer 2: Center Kinetic Visual Focal (when no stock B-roll or procedural B-roll) */}
+      {(!brollSrc || brollSrc.includes('proc-')) && (
         <div
           style={{
             position: 'absolute',
