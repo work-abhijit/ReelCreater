@@ -4,10 +4,10 @@
 // and cleans up (deletes or makes private) the remaining clutter videos.
 //
 //   node scripts/manage-youtube.mjs [--keep 5] [--cleanup-mode delete|private|skip] [--retitle-kept] [--update-thumbs] [--dry-run]
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appendSummary, fetchWithRetry, sleep } from './publish-state.mjs';
+import { appendSummary, fetchWithRetry, loadMeta, sleep } from './publish-state.mjs';
 import { getAccessToken, uploadThumbnail } from './publish-youtube.mjs';
 import { renderThumbnail, renderThumbnailBundle } from './render-thumbnail.mjs';
 
@@ -22,6 +22,8 @@ const CLEANUP_MODE = (arg('--cleanup-mode', 'delete') || 'delete').toLowerCase()
 const UPDATE_THUMBS = !flag('--no-thumbs');
 const RETITLE_KEPT = flag('--retitle-kept');
 const DRY_RUN = flag('--dry-run');
+const PATCH_VIDEO = arg('--patch-video', null);
+const PATCH_DECK = arg('--deck', null);
 
 if (!['delete', 'private', 'skip'].includes(CLEANUP_MODE)) {
   console.error(`invalid --cleanup-mode "${CLEANUP_MODE}" (expected delete, private, or skip)`);
@@ -77,6 +79,56 @@ function compactTitle(title = '') {
 
 const accessToken = await getAccessToken();
 const headers = { Authorization: `Bearer ${accessToken}` };
+
+if (PATCH_VIDEO && PATCH_DECK) {
+  const deckAbs = path.resolve(PATCH_DECK);
+  if (!existsSync(deckAbs)) throw new Error(`Deck not found: ${deckAbs}`);
+  const deck = JSON.parse(readFileSync(deckAbs, 'utf8'));
+  const meta = loadMeta(deck);
+  if (DRY_RUN) {
+    console.log(JSON.stringify({ id: PATCH_VIDEO, snippet: meta.youtube }, null, 2));
+    process.exit(0);
+  }
+  const uRes = await fetchWithRetry('https://www.googleapis.com/youtube/v3/videos?part=snippet', {
+    method: 'PUT',
+    headers: { ...headers, 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify({
+      id: PATCH_VIDEO,
+      snippet: {
+        title: meta.youtube.title,
+        description: meta.youtube.description,
+        tags: meta.youtube.tags,
+        categoryId: meta.youtube.categoryId || '28',
+        defaultLanguage: 'hi',
+        defaultAudioLanguage: 'hi',
+      },
+    }),
+  }, { label: 'youtube videos.update patch' });
+  const uBody = await uRes.json().catch(() => ({}));
+  if (!uRes.ok) throw new Error(`videos.update failed (${uRes.status}): ${JSON.stringify(uBody)}`);
+  if (UPDATE_THUMBS && deck.thumbnail) {
+    const thumbDir = path.join(root, 'out', 'backfill-thumbs');
+    mkdirSync(thumbDir, { recursive: true });
+    const outPath = path.join(thumbDir, `${PATCH_VIDEO}.jpg`);
+    const serveUrl = await renderThumbnailBundle();
+    const sceneImage = deck.thumbnail.sceneImage || deck.beats?.[0]?.sceneImage || '';
+    await renderThumbnail({
+      kicker: deck.thumbnail.kicker,
+      headline: deck.thumbnail.headline,
+      highlight: deck.thumbnail.highlight || '',
+      stat: deck.thumbnail.stat,
+      emoji: deck.thumbnail.emoji,
+      accent: deck.thumbnail.accent || 'coral',
+      handle: deck.channelHandle || '@SystemSecretIN',
+      ...(sceneImage ? { sceneImage } : {}),
+    }, outPath, serveUrl);
+    await uploadThumbnail(PATCH_VIDEO, outPath, accessToken);
+    console.log(`✓ updated thumbnail on ${PATCH_VIDEO}`);
+  }
+  console.log(`✓ patched YouTube video ${PATCH_VIDEO}: "${meta.youtube.title}"`);
+  appendSummary(`### Patched Live YouTube Short (\`${PATCH_VIDEO}\`)\n- **Title:** ${meta.youtube.title}\n- **Description & Tags:** updated from \`${PATCH_DECK}\``);
+  process.exit(0);
+}
 
 const ytGet = async (endpoint) => {
   const res = await fetchWithRetry(`https://www.googleapis.com/youtube/v3/${endpoint}`, { headers }, { label: `youtube ${endpoint.split('?')[0]}` });

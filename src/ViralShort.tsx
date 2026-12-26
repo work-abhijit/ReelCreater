@@ -67,33 +67,37 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
   const isImageScene = media?.kind === 'image';
   const isProcVideo = media?.kind === 'video' && media.src.includes('proc-');
 
-  // Dynamic camera choreography rotating cleanly per beat
+  // Dynamic 3D perspective camera choreography with crisp impact zoom-punch on beat entry
   const camVariant = bi % 4;
+  const punchEase = interpolate(local, [0, 11], [1, 0], { easing: EASE_OUT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const zoomRange: [number, number] =
     bi === 0
-      ? [1.18, 1.03] // Beat 0 crash zoom-in punch
+      ? [1.18, 1.04]
       : camVariant === 1
-        ? [1.02, 1.14]
+        ? [1.03, 1.15]
         : camVariant === 2
-          ? [1.12, 1.04]
-          : [1.03, 1.15];
-  const camScale = interpolate(local, [0, beatFrames], zoomRange, {
+          ? [1.13, 1.04]
+          : [1.04, 1.16];
+  const baseScale = interpolate(local, [0, beatFrames], zoomRange, {
     easing: EASE_IN_OUT,
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+  const camScale = baseScale + punchEase * (bi === 0 ? 0.08 : 0.045);
   const panX = interpolate(
     local,
     [0, beatFrames],
-    bi === 0 ? [0, 0] : camVariant === 1 ? [24, -24] : camVariant === 2 ? [-20, 18] : [16, -16],
+    bi === 0 ? [0, 0] : camVariant === 1 ? [26, -26] : camVariant === 2 ? [-22, 20] : [18, -18],
     { easing: EASE_IN_OUT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
   );
   const panY = interpolate(
     local,
     [0, beatFrames],
-    bi === 0 ? [0, -14] : camVariant === 1 ? [14, -18] : [-12, 14],
+    bi === 0 ? [0, -16] : camVariant === 1 ? [16, -20] : [-14, 16],
     { easing: EASE_IN_OUT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
   );
+  const tiltY = bi === 0 ? Math.sin(t * 2.2) * 1.4 : (camVariant % 2 === 0 ? 1 : -1) * interpolate(local, [0, beatFrames], [-1.8, 1.8], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const tiltX = Math.cos(t * 1.9 + bi) * 1.1;
 
   // Camera shake on Beat 0 impact opening & danger/alert beats
   const shakeEnv =
@@ -142,12 +146,16 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
         )
       : null;
 
+  const sceneTxt = `${cur.b.badge || ''} ${cur.b.headlineTop || ''} ${cur.b.headlineBottom || ''} ${cur.b.visual?.label || ''}`.toLowerCase();
+  const isShieldScene = /shield|code|lock|bms|chip|safe|protect|callback|limit/.test(sceneTxt);
+  const isWaveScene = !isShieldScene && /voice|aawaz|clone|sound|audio|mic|3 sec/.test(sceneTxt);
+
   return (
     <AbsoluteFill style={{ background: '#05070E', fontFamily: FONT, overflow: 'hidden' }}>
-      {/* Layer 1: Full-Bleed 9:16 3D Scene Illustration OR <OffthreadVideo> B-Roll */}
+      {/* Layer 1: Full-Bleed 9:16 3D Scene Illustration OR <OffthreadVideo> B-Roll with 3D Perspective Camera Rig */}
       <AbsoluteFill
         style={{
-          transform: `translate(${(panX + shakeX).toFixed(1)}px, ${(panY + shakeY).toFixed(1)}px) scale(${camScale.toFixed(4)})`,
+          transform: `perspective(1200px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translate(${(panX + shakeX).toFixed(1)}px, ${(panY + shakeY).toFixed(1)}px) scale(${camScale.toFixed(4)})`,
         }}
       >
         {media?.kind === 'image' ? (
@@ -220,59 +228,161 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
         )}
       </svg>
 
-      {/* Center kinetic HUD + emoji fallback ONLY when no custom 3D scene image & no stock video */}
+      {/* Rich Animated Diagram Scene Fallback ONLY when no custom 3D scene image & no stock video */}
       {(!media || isProcVideo) && (
         <div
           style={{
             position: 'absolute',
-            top: 430,
-            left: 80,
-            right: 80,
+            top: 230,
+            left: 56,
+            right: 56,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            transform: `translateY(${((1 - pop) * 36 + floatY).toFixed(1)}px) scale(${(0.88 + 0.12 * pop).toFixed(3)})`,
             opacity: pop,
           }}
         >
-          <div
-            style={{
-              width: 310,
-              height: 310,
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: `radial-gradient(circle, ${acc.glow}2A 0%, rgba(15,23,42,0.72) 66%, transparent 74%)`,
-              border: `3px dashed ${acc.glow}88`,
-              boxShadow: `0 0 65px ${acc.glow}35`,
-              transform: `scale(${(1 + 0.04 * Math.sin(t * 5)).toFixed(3)})`,
-            }}
-          >
-            <div style={{ fontSize: 168, lineHeight: 1, filter: `drop-shadow(0 18px 42px ${acc.glow}66)` }}>
-              {cur.b.visual?.emoji || '⚡'}
-            </div>
-          </div>
-          {cur.b.visual?.label && (
+          {/* High-impact scene headline banner */}
+          {cur.b.headlineTop && (
             <div
               style={{
-                marginTop: 22,
-                padding: '10px 28px',
-                borderRadius: 999,
-                background: 'rgba(15,23,42,0.88)',
-                border: `2px solid ${acc.glow}`,
-                color: acc.glow,
-                fontSize: 30,
+                padding: '8px 22px',
+                borderRadius: 10,
+                background: '#DC2626',
+                border: '3px solid #FFFFFF',
+                color: '#FFFFFF',
+                fontSize: 26,
                 fontWeight: 900,
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
+                boxShadow: '0 10px 24px rgba(0,0,0,0.6)',
+                marginBottom: 12,
               }}
             >
-              {meterVal !== null
-                ? `${cur.b.visual.metricPrefix || ''}${meterVal}${cur.b.visual.metricUnit || ''}`
-                : cur.b.visual.label}
+              {cur.b.headlineTop}
             </div>
           )}
+          {cur.b.headlineBottom && (
+            <div
+              style={{
+                fontSize: 54,
+                fontWeight: 900,
+                lineHeight: 1.06,
+                color: '#FACC15',
+                textAlign: 'center',
+                textTransform: 'uppercase',
+                paintOrder: 'stroke fill',
+                WebkitTextStroke: '9px #000000',
+                textShadow: '0 10px 24px rgba(0,0,0,0.9)',
+                marginBottom: 28,
+              }}
+            >
+              {cur.b.headlineBottom}
+            </div>
+          )}
+
+          {/* Animated SVG schematic card tailored to voice-wave, security-shield, or crisis */}
+          <div
+            style={{
+              width: 780,
+              height: 490,
+              borderRadius: 34,
+              background: 'rgba(8,13,26,0.78)',
+              border: `3px solid ${acc.glow}88`,
+              boxShadow: `0 24px 60px rgba(0,0,0,0.75), inset 0 0 60px ${acc.glow}22`,
+              position: 'relative',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transform: `translateY(${((1 - pop) * 28 + floatY * 0.6).toFixed(1)}px)`,
+            }}
+          >
+            <svg width="700" height="310" viewBox="0 0 700 310">
+              {isWaveScene ? (
+                <>
+                  {/* Animated 19-bar stereo voice-clone frequency waveform */}
+                  {Array.from({ length: 19 }).map((_, wi) => {
+                    const barH = 38 + Math.abs(Math.sin(t * 7.5 + wi * 0.55) * Math.cos(t * 3.1 - wi * 0.3)) * 185;
+                    const x = 68 + wi * 30;
+                    const barCol = wi < 9 ? '#38BDF8' : '#FB7185';
+                    return (
+                      <rect
+                        key={wi}
+                        x={x}
+                        y={155 - barH / 2}
+                        width={16}
+                        height={barH}
+                        rx={8}
+                        fill={barCol}
+                        opacity={0.9}
+                      />
+                    );
+                  })}
+                  <circle cx={350} cy={155} r={88 + Math.sin(t * 6) * 8} fill="none" stroke="#FACC15" strokeWidth={3} strokeDasharray="14 10" opacity={0.7} />
+                </>
+              ) : isShieldScene ? (
+                <>
+                  {/* Animated Dual-Node Protected Bridge + Blocking Bolt Arc */}
+                  <rect x={60} y={85} width={120} height={160} rx={20} fill="#0F172A" stroke="#38BDF8" strokeWidth={5} />
+                  <circle cx={120} cy={222} r={8} fill="#38BDF8" />
+                  <rect x={520} y={85} width={120} height={160} rx={20} fill="#0F172A" stroke="#34D399" strokeWidth={5} />
+                  <circle cx={580} cy={222} r={8} fill="#34D399" />
+                  <path
+                    d="M 190,155 Q 350,65 510,155"
+                    fill="none"
+                    stroke="#34D399"
+                    strokeWidth={6}
+                    strokeDasharray="16 12"
+                    strokeDashoffset={-t * 140}
+                  />
+                  <circle cx={350} cy={125} r={72 + Math.sin(t * 5) * 6} fill="rgba(16,185,129,0.22)" stroke="#34D399" strokeWidth={5} />
+                </>
+              ) : (
+                <>
+                  {/* Concentric glowing kinetic hazard / physics rings */}
+                  {[0, 1, 2].map((ri) => {
+                    const pr = ((t * 1.1 + ri * 0.33) % 1);
+                    return (
+                      <circle
+                        key={ri}
+                        cx={350}
+                        cy={155}
+                        r={50 + pr * 135}
+                        fill="none"
+                        stroke={acc.glow}
+                        strokeWidth={5}
+                        opacity={(1 - pr) * 0.7}
+                      />
+                    );
+                  })}
+                </>
+              )}
+            </svg>
+            <div style={{ position: 'absolute', top: 132, fontSize: 112, lineHeight: 1, filter: `drop-shadow(0 14px 28px ${acc.glow}88)` }}>
+              {cur.b.visual?.emoji || '⚡'}
+            </div>
+            {cur.b.visual?.label && (
+              <div
+                style={{
+                  marginTop: -6,
+                  padding: '10px 30px',
+                  borderRadius: 999,
+                  background: '#0F172A',
+                  border: `3px solid ${acc.glow}`,
+                  color: '#FFFFFF',
+                  fontSize: 30,
+                  fontWeight: 900,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                {meterVal !== null
+                  ? `${cur.b.visual.metricPrefix || ''}${meterVal}${cur.b.visual.metricUnit || ''}`
+                  : cur.b.visual.label}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

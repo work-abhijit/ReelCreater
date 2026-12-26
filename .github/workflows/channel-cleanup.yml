@@ -23,6 +23,12 @@ on:
         description: "Preview kept & deleted lists without changing anything on YouTube"
         type: boolean
         default: false
+      patch_video_id:
+        description: "Optional single YouTube video ID to update snippet + thumbnail cleanly"
+        required: false
+      patch_deck:
+        description: "Deck JSON path paired with patch_video_id (e.g. decks/lift-fall-physics-3d.json)"
+        required: false
 
 permissions:
   contents: read
@@ -58,8 +64,14 @@ jobs:
           MODE: ${{ inputs.cleanup_mode || 'delete' }}
           RETITLE: ${{ inputs.retitle_kept }}
           DRY_RUN: ${{ inputs.dry_run }}
+          PATCH_ID: ${{ inputs.patch_video_id }}
+          PATCH_DECK: ${{ inputs.patch_deck }}
         run: |
           EXTRA=""
           if [ "$RETITLE" = "true" ]; then EXTRA="$EXTRA --retitle-kept"; fi
           if [ "$DRY_RUN" = "true" ]; then EXTRA="$EXTRA --dry-run"; fi
-          node scripts/manage-youtube.mjs --keep "$KEEP" --cleanup-mode "$MODE" $EXTRA
+          if [ -n "$PATCH_ID" ] && [ -n "$PATCH_DECK" ]; then
+            node scripts/manage-youtube.mjs --patch-video "$PATCH_ID" --deck "$PATCH_DECK" $EXTRA
+          else
+            node scripts/manage-youtube.mjs --keep "$KEEP" --cleanup-mode "$MODE" $EXTRA
+          fi
