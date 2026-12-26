@@ -202,11 +202,20 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
           </g>
         )}
 
-        {/* Pulsing red alert target reticle on danger beats (skip Beat 0 hook so faces stay unobstructed) */}
-        {isImageScene && bi > 0 && (visualKind === 'alert' || visualKind === 'split') && (
-          <g transform={`translate(540, 760) scale(${0.85 + 0.16 * Math.sin(t * 7)})`} opacity={0.75 * pop}>
-            <circle cx={0} cy={0} r={115} fill="none" stroke="#EF4444" strokeWidth={6} strokeDasharray="24 14" />
-            <path d="M 155,-145 L 95,-85 M 95,-85 L 130,-85 M 95,-85 L 95,-120" stroke="#EF4444" strokeWidth={9} strokeLinecap="round" fill="none" />
+        {/* Timed off-face danger edge bracket + red corner warning pulse on danger beats */}
+        {isImageScene && bi > 0 && (visualKind === 'alert' || visualKind === 'split') && lt > 0.8 && (
+          <g opacity={0.85 * Math.min(1, (lt - 0.8) / 0.25)}>
+            <rect
+              x={36}
+              y={104}
+              width={1008}
+              height={1712}
+              rx={38}
+              fill="none"
+              stroke="#EF4444"
+              strokeWidth={10}
+              opacity={0.32 + 0.28 * Math.sin(t * 10)}
+            />
           </g>
         )}
       </svg>
@@ -250,16 +259,47 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
         </div>
       )}
 
+      {/* Beat 0 Live Motion Corner HUD for Mute Scrollers (keeps character faces unobstructed) */}
+      {isImageScene && bi === 0 && cur.b.visual?.metricTo != null && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 392,
+            right: 44,
+            padding: '10px 20px',
+            borderRadius: 16,
+            background: 'rgba(12,16,28,0.86)',
+            border: '3px solid #EF4444',
+            boxShadow: '0 12px 28px rgba(239,68,68,0.45)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            transform: `scale(${(1 + 0.04 * Math.sin(t * 14)).toFixed(3)})`,
+          }}
+        >
+          <span style={{ fontSize: 18, fontWeight: 900, color: '#FCA5A5', letterSpacing: '0.1em' }}>
+            {cur.b.visual.label || 'ALERT'}
+          </span>
+          <span style={{ fontSize: 44, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums' }}>
+            {cur.b.visual.metricPrefix || ''}
+            {Math.round(interpolate(local, [0, Math.max(12, Math.round(beatFrames * 0.65))], [cur.b.visual.metricFrom ?? 5, cur.b.visual.metricTo], { easing: EASE_OUT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }))}
+            {cur.b.visual.metricUnit || ''}
+          </span>
+        </div>
+      )}
+
       {/* Compact Beat Stat / Meter Callout Stamp over 3D scenes (Beats 1..N) */}
       {isImageScene && bi > 0 && (meterVal !== null || cur.b.visual?.label) && (
         <div
           style={{
             position: 'absolute',
-            top: 130,
+            top: 128,
             left: 52,
             right: 52,
             display: 'flex',
-            justifyContent: 'center',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 10,
             opacity: pop,
             transform: `translateY(${((1 - pop) * 18).toFixed(1)}px) scale(${(0.9 + 0.1 * pop).toFixed(3)})`,
           }}
@@ -268,8 +308,8 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
             style={{
               padding: '10px 28px',
               borderRadius: 16,
-              background: visualKind === 'alert' ? '#DC2626' : '#FACC15',
-              color: visualKind === 'alert' ? '#FFFFFF' : '#090D16',
+              background: visualKind === 'alert' || visualKind === 'split' ? '#DC2626' : visualKind === 'cards' ? '#10B981' : '#FACC15',
+              color: visualKind === 'alert' || visualKind === 'split' ? '#FFFFFF' : '#090D16',
               border: '4px solid #090D16',
               boxShadow: '0 14px 30px rgba(0,0,0,0.65)',
               fontSize: 38,
@@ -282,6 +322,17 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
               ? `${cur.b.visual.metricPrefix || ''}${meterVal}${cur.b.visual.metricUnit || ''}`
               : cur.b.visual.label}
           </div>
+          {meterVal !== null && cur.b.visual?.metricTo != null && (
+            <div style={{ width: 320, height: 12, borderRadius: 999, background: 'rgba(9,13,22,0.82)', border: '2px solid rgba(255,255,255,0.45)', overflow: 'hidden' }}>
+              <div
+                style={{
+                  width: `${Math.min(100, Math.max(8, (meterVal / Math.max(1, cur.b.visual.metricTo)) * 100))}%`,
+                  height: '100%',
+                  background: '#FACC15',
+                }}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -338,13 +389,13 @@ export const ViralShort: React.FC<ViralShortProps> = ({ deck, voice = null, brol
         </div>
       )}
 
-      {/* Layer 3B: Crisp Black-Stroked 3-Word Captions (no box obstructing 3D artwork) */}
+      {/* Layer 3B: Crisp Black-Stroked 3-Word Captions (raised safe zone above mobile Shorts UI) */}
       <div
         style={{
           position: 'absolute',
           left: 44,
           right: 44,
-          bottom: 390,
+          bottom: 415,
           textAlign: 'center',
           display: 'flex',
           flexWrap: 'wrap',

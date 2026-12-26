@@ -92,7 +92,11 @@ const DEFAULT_HASHTAGS = ['#systemdesign', '#outage', '#sre', '#devops', '#backe
 export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
   const defaultOutMeta = path.join(ROOT, 'out', `${deck.id}.meta.json`);
   const sidecarMeta = path.join(ROOT, 'decks', 'meta', `${deck.id}.json`);
-  const candidate = metaPath || (existsSync(defaultOutMeta) ? defaultOutMeta : sidecarMeta);
+  const candidate = (metaPath && existsSync(metaPath))
+    ? metaPath
+    : existsSync(defaultOutMeta)
+      ? defaultOutMeta
+      : sidecarMeta;
   let meta = {};
   if (existsSync(candidate)) {
     try {

@@ -34,8 +34,9 @@ export function pickEdgeVoice(deck) {
 }
 export const DEFAULT_SARVAM_MODEL = 'bulbul:v4-flash';
 const defaultSarvamSpeaker = (model) => (model.startsWith('bulbul:v4') ? 'shubh_enhi_ads' : 'shubh');
-const SYNTH_VERSION = 10; // bump when synth/silence-trim/lexicon/voice-rotation changes so cached clips regenerate
+const SYNTH_VERSION = 11; // bump when synth/silence-trim/lexicon/voice-rotation changes so cached clips regenerate
 const RATES = [4, 7, 10]; // natural conversational Indian Hinglish pace without robotic rushing
+const STORY_RATES = [7, 10, 14]; // punchy 2026 Shorts retention cadence with crisp pauses
 
 // Per-beat delivery contour: [rate %, pitch %, volume %] added on top of the beat's base rate.
 export const STYLE = {
@@ -48,9 +49,9 @@ export const STYLE = {
   impact: (i) => (i === 0 ? [-2, -2, 10] : [-4, -2, 12]),
   fix: (i, n) => (i === n - 1 ? [-2, 3, 10] : [0, 1, 4]),
   close: (i, n) => (i === n - 1 ? [4, 4, 12] : i === 0 ? [0, 2, 4] : [2, 2, 6]),
-  storyHook: () => [0, -1, 4],
-  storyMid: () => [0, -1, 2],
-  storyEnd: () => [-1, -1, 4],
+  storyHook: () => [3, 0, 6],
+  storyMid: () => [3, 0, 4],
+  storyEnd: () => [2, 0, 6],
 };
 const styleOf = (k, subs, lastKey = '') => {
   if (k === 'b0') return subs.map((_, i) => STYLE.storyHook(i, subs.length));
@@ -298,18 +299,21 @@ async function edgeSynth(text, voice) {
 }
 
 /** One beat via Edge: each sentence spoken separately, trimmed, joined with tight natural breathing pauses. */
-async function edgeBeat(subs, voice, rate, styles) {
-  const LINE_GAP = 0.14, SENT_GAP = 0.24, parts = [], bounds = [];
+async function edgeBeat(subs, voice, rate, styles, tight = false) {
+  const LINE_GAP = tight ? 0.05 : 0.14;
+  const SENT_GAP = tight ? 0.14 : 0.24;
+  const maxSil = tight ? 0.10 : 0.15;
+  const parts = [], bounds = [];
   let t = 0;
   for (const [li, line] of subs.entries()) {
     const ss = sentences(line);
     for (const [si, text] of ss.entries()) {
       const r = await edgeSynth(ssml([{ text, style: styles[li] }], voice, rate, false), voice);
       const last = r.bounds.at(-1);
-      const a = Math.max(0, r.bounds[0].t - 0.04), b = Math.min(r.pcm.length / SR, last.t + last.d + 0.08);
+      const a = Math.max(0, r.bounds[0].t - 0.03), b = Math.min(r.pcm.length / SR, last.t + last.d + 0.06);
       const slice = r.pcm.slice(Math.round(a * SR), Math.round(b * SR));
       const shifted = r.bounds.map((x) => ({ ...x, t: x.t - a }));
-      const cleaned = trimSilence(slice, SR, shifted, { maxSilenceSec: 0.15, keepPadSec: 0.04 });
+      const cleaned = trimSilence(slice, SR, shifted, { maxSilenceSec: maxSil, keepPadSec: 0.03 });
       for (const x of cleaned.bounds) bounds.push({ ...x, t: t + x.t, li });
       const gap = si < ss.length - 1 ? SENT_GAP : LINE_GAP;
       parts.push([cleaned.pcm, gap]);
@@ -319,7 +323,7 @@ async function edgeBeat(subs, voice, rate, styles) {
   const pcm = new Float32Array(Math.round(t * SR));
   let o = 0;
   for (const [p, gap] of parts) { pcm.set(p, o); o += p.length + Math.round(gap * SR); }
-  return trimSilence(pcm, SR, bounds, { maxSilenceSec: 0.15, keepPadSec: 0.04 });
+  return trimSilence(pcm, SR, bounds, { maxSilenceSec: maxSil, keepPadSec: 0.03 });
 }
 
 // ---------- offline placeholder: speech-shaped buzz ----------
@@ -378,7 +382,9 @@ export async function makeVoice(deck, {
 
   const entries = beatEntries(deck);
   const lastKey = entries.at(-1)?.[0] || '';
-  const tailPad = isStoryDeck(deck) ? 0.25 : 0.45;
+  const storyMode = isStoryDeck(deck);
+  const tailPad = storyMode ? 0.25 : 0.45;
+  const ratePool = storyMode ? STORY_RATES : RATES;
 
   for (const [k, b] of entries) {
     const styles = styleOf(k, b.subs, lastKey);
@@ -390,7 +396,7 @@ export async function makeVoice(deck, {
     if (prev?.beats?.[k]?.key === key && existsSync(file)) { out.beats[k] = prev.beats[k]; log(`  ${k.padEnd(8)} reused`); continue; }
     const budget = b.duration - leadOf(k) - tailPad;
     let best = null;
-    for (const rate of RATES) {
+    for (const rate of ratePool) {
       let synth;
       if (fake) synth = fakeSynth(spokenSubs, rate);
       else if (engine === 'sarvam') {
@@ -402,10 +408,10 @@ export async function makeVoice(deck, {
           engine = 'edge';
           out.engine = 'edge';
           out.voice = voice;
-          synth = await edgeBeat(spokenSubs, voice, rate, styles);
+          synth = await edgeBeat(spokenSubs, voice, rate, styles, storyMode);
         }
       } else if (engine === 'edge') {
-        synth = await edgeBeat(spokenSubs, voice, rate, styles);
+        synth = await edgeBeat(spokenSubs, voice, rate, styles, storyMode);
       } else {
         synth = await azureSynth(ssml(spokenSubs.map((text, i) => ({ text, style: styles[i] })), voice, rate));
       }

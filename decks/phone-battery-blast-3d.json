@@ -7,104 +7,104 @@
     "kicker": "RAAT BHAR CHARGE?",
     "headline": "100% Battery Se Phone Kyun Phoolta?",
     "highlight": "100% Battery",
-    "stat": "80°C DANGER",
+    "stat": "85°C DANGER",
     "emoji": "🔋",
     "accent": "coral",
     "sceneImage": "story-assets/phone-battery-blast-3d/s0.jpg"
   },
   "beats": [
     {
-      "duration": 6.0,
+      "duration": 5.0,
       "accent": "coral",
       "badge": "NIGHT TRAP",
       "headlineTop": "RAAT BHAR 100% CHARGE?",
       "headlineBottom": "BATTERY PHOOL SAKTI HAI!",
       "hi": "PHOOL",
-      "subHi": "battery",
+      "subHi": "garam",
       "sceneImage": "story-assets/phone-battery-blast-3d/s0.jpg",
       "subs": [
-        "Raat bhar phone 100% pe chhodkar sote ho?",
-        "Andar battery dheere-dheere garam ho rahi!"
+        "Raat bhar 100% charge chhodne se phone",
+        "andar se garam bomb ban sakta hai!"
       ],
       "voiceSubs": [
-        "रात भर फ़ोन सौ परसेंट पे छोड़ कर सोते हो?",
-        "अंदर से बैटरी धीरे-धीरे गरम हो रही होती है!"
+        "रात भर सौ परसेंट चार्ज छोड़ने से फ़ोन",
+        "अंदर से गरम बम बन सकता है!"
       ],
-      "visual": { "kind": "alert", "emoji": "🔥", "label": "OVERNIGHT HEAT" }
+      "visual": { "kind": "alert", "emoji": "🔥", "label": "HEAT SPIKE", "metricFrom": 35, "metricTo": 85, "metricUnit": "°C" }
     },
     {
-      "duration": 6.5,
+      "duration": 5.4,
       "accent": "amber",
       "badge": "X-RAY INSIDE",
       "headlineTop": "SCREEN UPAR UTH GAYI!",
       "headlineBottom": "POUCH MEIN GAS BHARNA",
       "hi": "GAS",
-      "subHi": "pressure",
+      "subHi": "phool",
       "sceneImage": "story-assets/phone-battery-blast-3d/s1.jpg",
       "subs": [
-        "Lagatar full voltage rakhne se chemical toot kar",
-        "gas banate hain, aur battery phool jaati hai!"
+        "Full voltage rakhne se chemical tootkar gas",
+        "banate hain aur battery phool jaati hai!"
       ],
       "voiceSubs": [
-        "लगातार फुल वोल्टेज रखने से केमिकल टूट कर,",
-        "गैस बनाते हैं, और बैटरी फूल जाती है!"
+        "फुल वोल्टेज रखने से केमिकल टूटकर गैस",
+        "बनाते हैं और बैटरी फूल जाती है!"
       ],
-      "visual": { "kind": "meter", "emoji": "💥", "label": "HEAT BUILDUP", "metricFrom": 35, "metricTo": 85, "metricUnit": "°C" }
+      "visual": { "kind": "meter", "emoji": "💥", "label": "TEMP BUILDUP", "metricFrom": 35, "metricTo": 85, "metricUnit": "°C" }
     },
     {
-      "duration": 6.8,
+      "duration": 5.4,
       "accent": "blue",
       "badge": "MICROSCOPIC",
       "headlineTop": "COPPER NEEDLES!",
       "headlineBottom": "SEPARATOR TOOT GAYA",
       "hi": "NEEDLES",
-      "subHi": "dendrites",
+      "subHi": "suiyan",
       "sceneImage": "story-assets/phone-battery-blast-3d/s2.jpg",
       "subs": [
-        "Andar metal ki teekhi suiyan yaani dendrites",
-        "ugti hain — jo short-circuit aur aag lagati!"
+        "Andar metal ki teekhi suiyan ugti hain",
+        "jo short circuit aur aag lagati hain!"
       ],
       "voiceSubs": [
-        "अंदर मेटल की तीखी सुइयां यानी डेंड्राइट्स,",
-        "उगती हैं, जो शॉर्ट सर्किट और आग लगाती हैं!"
+        "अंदर मेटल की तीखी सुइयां उगती हैं",
+        "जो शॉर्ट सर्किट और आग लगाती हैं!"
       ],
       "visual": { "kind": "split", "emoji": "⚡", "label": "DENDRITE SPARK" }
     },
     {
-      "duration": 6.2,
+      "duration": 5.2,
       "accent": "emerald",
       "badge": "80% SHIELD",
       "headlineTop": "80% LIMIT ON KARO",
       "headlineBottom": "DOUBLE BATTERY LIFE!",
       "hi": "80% LIMIT",
-      "subHi": "80%",
+      "subHi": "double",
       "scenePrompt": "Dramatic 3D glowing microchip shield inside a smartphone stopping red electrical overload bolts cleanly, emerald neon energy, zero text",
       "subs": [
-        "Par 80% charging limit on karne par BMS chip",
-        "voltage rok kar life double kar deta hai!"
+        "Par 80% charging limit on hote hi",
+        "chip voltage roke aur life double kare!"
       ],
       "voiceSubs": [
-        "पर अस्सी परसेंट चार्जिंग लिमिट ऑन करने से चिप,",
-        "वोल्टेज रोक कर लाइफ डबल कर देता है!"
+        "पर अस्सी परसेंट चार्जिंग लिमिट ऑन होते ही",
+        "चिप वोल्टेज रोके और लाइफ डबल करे!"
       ],
       "visual": { "kind": "flow", "emoji": "🛡️", "label": "BMS SMART SHIELD" }
     },
     {
-      "duration": 6.0,
+      "duration": 5.0,
       "accent": "amber",
       "badge": "PRO TIP",
       "headlineTop": "20% SE 80% RULE",
       "headlineBottom": "COMMENT KARO 👇",
       "hi": "80% RULE",
-      "subHi": "percent",
+      "subHi": "kitne",
       "sceneImage": "story-assets/phone-battery-blast-3d/s4.jpg",
       "subs": [
-        "Abse phone hamesha 20 se 80% ke beech rakho!",
-        "Aapka phone kitne percent charge hai? Batao!"
+        "Phone hamesha 20 se 80% par rakho!",
+        "Aapka phone kitne percent charge hai batao?"
       ],
       "voiceSubs": [
-        "अब से फ़ोन हमेशा बीस से अस्सी के बीच रखो!",
-        "अभी आपका फ़ोन कितने परसेंट चार्ज है? बताओ!"
+        "फ़ोन हमेशा बीस से अस्सी पर रखो!",
+        "आपका फ़ोन कितने परसेंट चार्ज है बताओ?"
       ],
       "visual": { "kind": "verdict", "emoji": "✅", "label": "20%–80% SWEET SPOT" }
     }

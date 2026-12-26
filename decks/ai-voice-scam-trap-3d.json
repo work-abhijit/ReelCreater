@@ -14,7 +14,7 @@
   },
   "beats": [
     {
-      "duration": 6.0,
+      "duration": 5.0,
       "accent": "coral",
       "badge": "SCAM ALERT",
       "headlineTop": "PAPA KA URGENT CALL?!",
@@ -23,55 +23,55 @@
       "subHi": "aawaz",
       "sceneImage": "story-assets/ai-voice-scam-trap-3d/s0.jpg",
       "subs": [
-        "Raat 2 baje mummy-papa ki aawaz mein call:",
-        "\"Beta turant 50 hazaar bhejo, emergency hai!\""
+        "Raat 2 baje papa ki aawaz mein",
+        "urgent call aaye toh 1 second ruko!"
       ],
       "voiceSubs": [
-        "रात दो बजे मम्मी-पापा की आवाज़ में कॉल,",
-        "बेटा तुरंत पचास हज़ार भेजो, इमरजेंसी है!"
+        "रात दो बजे पापा की आवाज़ में",
+        "अर्जेंट कॉल आए तो एक सेकंड रुको!"
       ],
-      "visual": { "kind": "alert", "emoji": "📞", "label": "FAKE URGENT CALL" }
+      "visual": { "kind": "alert", "emoji": "📞", "label": "CLONE TIME", "metricFrom": 1, "metricTo": 3, "metricUnit": " SEC" }
     },
     {
-      "duration": 6.5,
+      "duration": 5.2,
       "accent": "violet",
       "badge": "3 SEC TRAP",
       "headlineTop": "REEL SE VOICE CHORI",
       "headlineBottom": "AI MASK NE COPY KIYA",
       "hi": "3 SECOND",
-      "subHi": "clone",
+      "subHi": "nakli",
       "scenePrompt": "Dramatic 3D cyberpunk cutaway showing soundwaves from a phone turning into a sinister glowing robotic mask emitting fake human voice lines, neon red and cyan lighting, zero text",
       "subs": [
-        "Scammer ko sirf 3 second ka voice note chahiye —",
-        "AI bilkul asli jaisi awaaz bolne lagta hai!"
+        "Scammer sirf 3 second clip se AI",
+        "dwara bilkul asli jaisi aawaz nikalega!"
       ],
       "voiceSubs": [
-        "स्कैमर को सिर्फ तीन सेकंड का वॉइस नोट चाहिए,",
-        "एआई बिल्कुल असली जैसी आवाज़ बोलने लगता है!"
+        "स्कैमर सिर्फ तीन सेकंड क्लिप से एआई",
+        "द्वारा बिल्कुल असली जैसी आवाज़ निकालेगा!"
       ],
       "visual": { "kind": "meter", "emoji": "🎙️", "label": "CLONE SAMPLE", "metricFrom": 1, "metricTo": 3, "metricUnit": " SEC" }
     },
     {
-      "duration": 6.5,
+      "duration": 5.2,
       "accent": "coral",
       "badge": "VAULT DRAIN",
       "headlineTop": "PANIC MEIN UPI PAY!",
       "headlineBottom": "ACCOUNT SEEDHA KHALI",
       "hi": "KHALI",
-      "subHi": "paisa",
+      "subHi": "khali",
       "sceneImage": "story-assets/ai-voice-scam-trap-3d/s2.jpg",
       "subs": [
         "Ghabrahat mein aap call kaate bina paisa",
-        "bhej dete ho — aur hacker loot le jaata hai!"
+        "bhejte ho aur account khali hota hai!"
       ],
       "voiceSubs": [
-        "घबराहट में आप कॉल काटे बिना पैसा भेज देते हो,",
-        "और हैकर सारा अकाउंट खाली कर देता है!"
+        "घबराहट में आप कॉल काटे बिना पैसा",
+        "भेजते हो और अकाउंट खाली होता है!"
       ],
       "visual": { "kind": "split", "emoji": "💸", "label": "PANIC TRANSFER" }
     },
     {
-      "duration": 6.5,
+      "duration": 5.4,
       "accent": "emerald",
       "badge": "3 SEC RULE",
       "headlineTop": "CALL KAAT KE CHECK KARO",
@@ -80,31 +80,31 @@
       "subHi": "code",
       "scenePrompt": "3D Pixar stylized young Indian student cutting a fake glowing phone call and setting a glowing green family shield password on two smartphones side by side, uplifting emerald lighting, zero text",
       "subs": [
-        "Bina soche mat bhejo: pehle call kaat ke",
-        "original number par dial karo ya code poocho!"
+        "Bina soche mat bhejo pehle call kaat",
+        "asli number milao ya code word poocho!"
       ],
       "voiceSubs": [
-        "बिना सोचे मत भेजो, पहले कॉल काट कर,",
-        "असली नंबर पर डायल करो या कोड पूछो!"
+        "बिना सोचे मत भेजो पहले कॉल काट",
+        "असली नंबर मिलाओ या कोड वर्ड पूछो!"
       ],
       "visual": { "kind": "flow", "emoji": "🔐", "label": "CALLBACK & CODEWORD" }
     },
     {
-      "duration": 5.5,
+      "duration": 4.8,
       "accent": "amber",
       "badge": "BE SAFE",
       "headlineTop": "APNO KO SHARE KARO!",
-      "headlineBottom": "KYA YEH CALL AAYA? 👇",
+      "headlineBottom": "FAMILY SHIELD ON 👇",
       "hi": "SHARE",
       "subHi": "share",
       "scenePrompt": "Warm uplifting 3D Pixar scene of smiling Indian parents and son safely talking over video call protected by a glowing golden cybersecurity shield dome, zero text",
       "subs": [
-        "Yeh scam mummy-papa ko sabse zyada target karta!",
-        "Family group pe abhi share karo! Comment 👇"
+        "Yeh scam mummy-papa ko zyada target karta!",
+        "Family group pe abhi yeh share karo!"
       ],
       "voiceSubs": [
-        "ये स्कैम मम्मी-पापा को सबसे ज़्यादा टारगेट करता है!",
-        "फैमिली ग्रुप पे अभी शेयर करो और कमेंट बताओ!"
+        "ये स्कैम मम्मी-पापा को ज़्यादा टारगेट करता!",
+        "फैमिली ग्रुप पे अभी ये शेयर करो!"
       ],
       "visual": { "kind": "verdict", "emoji": "🛡️", "label": "PROTECT FAMILY" }
     }

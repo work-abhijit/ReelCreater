@@ -7,33 +7,33 @@
     "kicker": "5 MANZIL GIRI?",
     "headline": "Lift Gir Jaye To Kya Kare?",
     "highlight": "Kya Kare?",
-    "stat": "6 LOG • 3D TRUTH",
+    "stat": "3 LOG • 3D TRUTH",
     "emoji": "🛗",
     "accent": "coral",
     "sceneImage": "story-assets/lift-fall-physics-3d/s0.jpg"
   },
   "beats": [
     {
-      "duration": 6.0,
+      "duration": 4.8,
       "accent": "coral",
       "badge": "EMERGENCY",
-      "headlineTop": "LIFT MEIN THE 6 LOG",
+      "headlineTop": "3 LOG PHANSE!",
       "headlineBottom": "5 MANZIL GIRI!",
       "hi": "5 MANZIL",
       "subHi": "lift",
       "sceneImage": "story-assets/lift-fall-physics-3d/s0.jpg",
       "subs": [
-        "Darwaza band hua, andar 6 log...",
-        "aur achanak lift 5 manzil neeche!"
+        "Achanak 5 manzil se lift girne lagi!",
+        "Andar phanse 3 log ab kaise bachenge?"
       ],
       "voiceSubs": [
-        "लिफ्ट का दरवाज़ा बंद हुआ, अंदर छह लोग थे,",
-        "और अचानक लिफ्ट पांच मंज़िल नीचे गिरने लगी!"
+        "अचानक पांच मंज़िल से लिफ्ट गिरने लगी!",
+        "अंदर फंसे तीन लोग अब कैसे बचेंगे?"
       ],
-      "visual": { "kind": "alert", "emoji": "🛗", "label": "5 FLOORS DROP!" }
+      "visual": { "kind": "alert", "emoji": "🛗", "label": "FLOOR", "metricPrefix": "0", "metricFrom": 5, "metricTo": 1 }
     },
     {
-      "duration": 6.8,
+      "duration": 5.0,
       "accent": "amber",
       "badge": "STEEL CABLES",
       "headlineTop": "EK RASSI NAHI!",
@@ -42,17 +42,17 @@
       "subHi": "cables",
       "sceneImage": "story-assets/lift-fall-physics-3d/s1.jpg",
       "subs": [
-        "Par asli sach — lift ek rassi pe nahi,",
-        "5 mote steel cables pe tiki hoti hai!"
+        "Asli sach lift 1 rassi par nahi",
+        "5 mote steel cables par tiki hai!"
       ],
       "voiceSubs": [
-        "लेकिन असली सच ये है, लिफ्ट एक रस्सी पे नहीं,",
-        "पांच मोटे स्टील केबल्स पे टिकी होती है!"
+        "असली सच लिफ्ट एक रस्सी पर नहीं",
+        "पांच मोटे स्टील केबल्स पर टिकी है!"
       ],
       "visual": { "kind": "meter", "emoji": "⛓️", "label": "STEEL CABLES", "metricFrom": 1, "metricTo": 5, "metricUnit": " CABLES" }
     },
     {
-      "duration": 6.8,
+      "duration": 5.0,
       "accent": "blue",
       "badge": "AUTO BRAKE",
       "headlineTop": "GOVERNOR ACTIVATE!",
@@ -61,36 +61,36 @@
       "subHi": "lock",
       "sceneImage": "story-assets/lift-fall-physics-3d/s2.jpg",
       "subs": [
-        "Jaise hi speed badhi, upar wala governor",
-        "lohe ke jabdon ko rail pe lock kar deta!"
+        "Jaise hi speed badhi upar wala governor",
+        "lohe ke jabdon ko turant lock karega!"
       ],
       "voiceSubs": [
-        "जैसे ही स्पीड बढ़ी, ऊपर वाला गवर्नर,",
-        "लोहे के जबड़ों को रेल पे लॉक कर देता है!"
+        "जैसे ही स्पीड बढ़ी ऊपर वाला गवर्नर",
+        "लोहे के जबड़ों को तुरंत लॉक करेगा!"
       ],
       "visual": { "kind": "flow", "emoji": "⚙️", "label": "IRON JAWS LOCK" }
     },
     {
-      "duration": 6.8,
+      "duration": 5.0,
       "accent": "coral",
       "badge": "MYTH BUSTED",
       "headlineTop": "KOODNA MAT!",
       "headlineBottom": "SAR TAKRAYEGA",
       "hi": "KOODNA",
-      "subHi": "koodne",
+      "subHi": "koodna",
       "sceneImage": "story-assets/lift-fall-physics-3d/s3.jpg",
       "subs": [
-        "Par kabhi sach mein gire, toh last second",
-        "pe koodne ki galti bilkul mat karna!"
+        "Agar phir bhi gire toh koodna mat",
+        "varna chhat se sar takra kar tootega!"
       ],
       "voiceSubs": [
-        "पर अगर कभी सच में गिरे, तो आख़िरी सेकंड,",
-        "पे कूदने की गलती बिल्कुल मत करना!"
+        "अगर फिर भी गिरे तो कूदना मत",
+        "वरना छत से सर टकरा कर टूटेगा!"
       ],
       "visual": { "kind": "split", "emoji": "🚨", "label": "NEVER JUMP UP!" }
     },
     {
-      "duration": 6.8,
+      "duration": 5.0,
       "accent": "emerald",
       "badge": "SURVIVAL POSE",
       "headlineTop": "ASLI SURVIVAL TRICK",
@@ -99,31 +99,31 @@
       "subHi": "gardan",
       "sceneImage": "story-assets/lift-fall-physics-3d/s4.jpg",
       "subs": [
-        "Bachne ke liye farsh pe seedhe let kar",
-        "haathon se apna sar aur gardan dhak lo!"
+        "Niche springs hain! Farsh pe seedhe letein",
+        "haathon se sar aur gardan dhak lein!"
       ],
       "voiceSubs": [
-        "बचने के लिए फर्श पे सीधे लेट कर,",
-        "दोनों हाथों से अपना सर और गर्दन ढक लो!"
+        "नीचे स्प्रिंग्स हैं! फर्श पे सीधे लेटें",
+        "हाथों से सर और गर्दन ढक लें!"
       ],
-      "visual": { "kind": "cards", "emoji": "🛡️", "label": "LIE FLAT ON BACK" }
+      "visual": { "kind": "cards", "emoji": "🛡️", "label": "LIE FLAT • COVER HEAD" }
     },
     {
-      "duration": 6.0,
+      "duration": 4.6,
       "accent": "amber",
       "badge": "SAFE EXIT",
       "headlineTop": "FORCE BANT JAATA HAI",
-      "headlineBottom": "COMMENT KARO 👇",
+      "headlineBottom": "SHARE KARO 👇",
       "hi": "FORCE",
-      "subHi": "comment",
+      "subHi": "bhejo",
       "sceneImage": "story-assets/lift-fall-physics-3d/s5.jpg",
       "subs": [
-        "Isse jhatka poore shareer mein bant jaata!",
-        "Kya yeh trick pata thi? Comment karo!"
+        "Jhatka poore shareer mein bant jaata hai!",
+        "Ab yeh video sabhi apno ko bhejo!"
       ],
       "voiceSubs": [
-        "इससे झटका पूरे शरीर में बंट जाता है!",
-        "क्या आपको ये ट्रिक पता थी? कमेंट में बताओ!"
+        "झटका पूरे शरीर में बंट जाता है!",
+        "अब ये वीडियो सभी अपनों को भेजो!"
       ],
       "visual": { "kind": "verdict", "emoji": "✅", "label": "SHARE & SAVE" }
     }

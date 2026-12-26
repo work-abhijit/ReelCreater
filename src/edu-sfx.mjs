@@ -144,20 +144,21 @@ export function buildEduSfxSamples(totalSec, beatFractions = [0, 0.22, 0.44, 0.6
   beatFractions.forEach((frac, idx) => {
     const t = frac * totalSec;
     if (idx === 0) {
-      putPop(L, R, 0.06, 0.28, 620, 210, 0.14, 0);
-      putSparkle(L, R, 0.18, 0.10);
-      putThud(L, R, 0.10, 0.16);
+      putThud(L, R, 0.02, 0.28, 0.28);
+      putPop(L, R, 0.05, 0.30, 680, 210, 0.13, 0);
+      putWhoosh(L, R, 0.12, 0.18, 0.28, 11, 1);
+      putSparkle(L, R, 0.22, 0.10);
     } else if (idx === beatFractions.length - 1) {
-      putWhoosh(L, R, Math.max(0, t - 0.12), 0.16, 0.34, 100 + idx, 1);
-      putDing(L, R, t + 0.05, 0.18);
-      putSparkle(L, R, t + 0.16, 0.09, [1567.98, 2093, 2637]);
+      putWhoosh(L, R, Math.max(0, t - 0.10), 0.17, 0.26, 100 + idx, 1);
+      putDing(L, R, t + 0.04, 0.20);
+      putSparkle(L, R, t + 0.14, 0.09, [1567.98, 2093, 2637]);
     } else {
-      putWhoosh(L, R, Math.max(0, t - 0.12), 0.15, 0.32, 20 + idx * 17, idx % 2 === 0 ? 1 : -1);
-      putPop(L, R, t + 0.04, 0.24, 520 + idx * 35, 195, 0.13, idx % 2 === 0 ? -0.15 : 0.15);
-      putSparkle(L, R, t + 0.14, 0.08);
+      putWhoosh(L, R, Math.max(0, t - 0.10), 0.17, 0.24, 20 + idx * 17, idx % 2 === 0 ? 1 : -1);
+      putPop(L, R, t + 0.03, 0.25, 540 + idx * 35, 195, 0.12, idx % 2 === 0 ? -0.15 : 0.15);
+      putSparkle(L, R, t + 0.12, 0.08);
       if (idx === beatFractions.length - 2) {
-        putThud(L, R, t + 0.06, 0.17);
-        putTrail(L, R, t + 0.22, Math.min(2.2, totalSec * 0.12), 0.04);
+        putThud(L, R, t + 0.05, 0.20);
+        putTrail(L, R, t + 0.20, Math.min(2.0, totalSec * 0.12), 0.045);
       }
     }
   });
