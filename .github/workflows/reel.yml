@@ -228,6 +228,7 @@ jobs:
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
           TTS_VOICE: ${{ vars.TTS_VOICE }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           REQUIRE_VOICE: ${{ github.event_name == 'schedule' || inputs.require_voice }}
         run: |
           EXTRA=""
