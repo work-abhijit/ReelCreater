@@ -63,4 +63,16 @@ const badMotionErrs = await validateDeck(badMotion);
 const badMotionOk = badMotionErrs.length > 0 && badMotionErrs.some((e) => /cameraTarget|motion/.test(e));
 console.log(`${badMotionOk ? '✓' : '✗'} rejects: invalid motion cameraTarget`);
 
-process.exit(fail || goodV1.length || goodV2.length || motionErrs.length || !badMotionOk ? 1 : 0);
+const baseV5 = JSON.parse(await readFile(new URL('../src/sample-podcast-clip-deck.json', import.meta.url), 'utf8'));
+const cloneV5 = () => structuredClone(baseV5);
+
+const goodV5 = await validateDeck(cloneV5());
+console.log(`${goodV5.length ? '✗' : '✓'} accepts: unmodified v5 PodcastClipDeck ${goodV5.join(', ')}`);
+
+const badV5 = cloneV5();
+badV5.words = [{ w: 'oops', s: 5, e: 2 }];
+const badV5Errs = await validateDeck(badV5);
+const badV5Ok = badV5Errs.length > 0 && badV5Errs.some((e) => /end|words/.test(e));
+console.log(`${badV5Ok ? '✓' : '✗'} rejects: v5 word end before start`);
+
+process.exit(fail || goodV1.length || goodV2.length || motionErrs.length || !badMotionOk || goodV5.length || !badV5Ok ? 1 : 0);

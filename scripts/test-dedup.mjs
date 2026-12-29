@@ -51,4 +51,25 @@ ok('the same incident is caught by its words even without a brand or a date', ()
   assert.ok(termsOf('Outage down crash 2026 global').size === 0, 'generic words are ignored');
 });
 
+ok('v5 PodcastClipDeck titles, hooks, and transcripts participate in deduplication', () => {
+  const v5Decks = [
+    ...decks,
+    {
+      schemaVersion: 5,
+      id: 'ww1014-china-22k-ev',
+      clipVideo: 'clips/ww1014-china-22k-ev/edited.mp4',
+      title: 'How Tech Bans Taught China To Build Better $22K EVs! #shorts',
+      hookHeadline: '3X BETTER $22,000 EVs THAN US CARS?!',
+      showTitle: 'Windows Weekly · Ep. 1014',
+      thumbnail: { headline: 'Tech Bans Backfired Hard!' },
+      words: [{ w: 'Huawei' }, { w: 'battery' }, { w: 'electric' }, { w: 'Mexico' }],
+    },
+  ];
+  const v5Covered = coveredItems(v5Decks, pub);
+  assert.equal(
+    findDuplicate('Huawei electric Mexico cars tariff backfired 22000', v5Covered, { now })?.id,
+    'ww1014-china-22k-ev',
+  );
+});
+
 console.log(`\n${n} dedup checks passed`);

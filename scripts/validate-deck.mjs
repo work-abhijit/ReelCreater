@@ -6,30 +6,38 @@ import { readFile } from 'node:fs/promises';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { isLongFormDeck, isStoryDeck, semanticErrors, totalDuration } from '../src/timing.mjs';
+import { isEditorialDocDeck, isLongFormDeck, isPodcastClipDeck, isStoryDeck, semanticErrors, totalDuration } from '../src/timing.mjs';
 import { validateSchema } from '../src/schema-lite.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const schemaV1 = JSON.parse(await readFile(path.join(root, 'schema/reel-deck.schema.json'), 'utf8'));
 const schemaV2 = JSON.parse(await readFile(path.join(root, 'schema/story-deck.schema.json'), 'utf8'));
 const schemaV3 = JSON.parse(await readFile(path.join(root, 'schema/longform-deck.schema.json'), 'utf8'));
+const schemaV4 = JSON.parse(await readFile(path.join(root, 'schema/editorial-doc-deck.schema.json'), 'utf8'));
+const schemaV5 = JSON.parse(await readFile(path.join(root, 'schema/podcast-clip-deck.schema.json'), 'utf8'));
 
 let ajvV1 = null;
 let ajvV2 = null;
 let ajvV3 = null;
+let ajvV4 = null;
+let ajvV5 = null;
 try {
   const { default: Ajv2020 } = await import('ajv/dist/2020.js');
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   ajvV1 = ajv.compile(schemaV1);
   ajvV2 = ajv.compile(schemaV2);
   ajvV3 = ajv.compile(schemaV3);
+  ajvV4 = ajv.compile(schemaV4);
+  ajvV5 = ajv.compile(schemaV5);
 } catch { /* Ajv not installed: fall back to schema-lite */ }
 
 export async function validateDeck(deck) {
-  const isV3 = isLongFormDeck(deck) || deck?.schemaVersion === 3;
-  const isV2 = !isV3 && (isStoryDeck(deck) || deck?.schemaVersion === 2);
-  const schema = isV3 ? schemaV3 : isV2 ? schemaV2 : schemaV1;
-  const ajvValidate = isV3 ? ajvV3 : isV2 ? ajvV2 : ajvV1;
+  const isV5 = isPodcastClipDeck(deck) || deck?.schemaVersion === 5;
+  const isV4 = !isV5 && (isEditorialDocDeck(deck) || deck?.schemaVersion === 4);
+  const isV3 = !isV5 && !isV4 && (isLongFormDeck(deck) || deck?.schemaVersion === 3);
+  const isV2 = !isV5 && !isV4 && !isV3 && (isStoryDeck(deck) || deck?.schemaVersion === 2);
+  const schema = isV5 ? schemaV5 : isV4 ? schemaV4 : isV3 ? schemaV3 : isV2 ? schemaV2 : schemaV1;
+  const ajvValidate = isV5 ? ajvV5 : isV4 ? ajvV4 : isV3 ? ajvV3 : isV2 ? ajvV2 : ajvV1;
   let errors;
   if (ajvValidate) {
     errors = ajvValidate(deck) ? [] : ajvValidate.errors.map((e) => `${e.instancePath.slice(1).replaceAll('/', '.') || 'deck'}: ${e.message}${e.params?.additionalProperty ? ` "${e.params.additionalProperty}"` : ''}`);

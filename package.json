@@ -8,28 +8,36 @@
   },
   "scripts": {
     "validate": "node scripts/validate-deck.mjs decks/*.json",
-    "test": "node scripts/test-validator.mjs && node scripts/test-timing.mjs && node scripts/test-analytics.mjs && node scripts/test-dedup.mjs && node scripts/test-publish-meta.mjs",
+    "test": "node scripts/test-validator.mjs && node scripts/test-timing.mjs && node scripts/test-analytics.mjs && node scripts/test-dedup.mjs && node scripts/test-publish-meta.mjs && node scripts/test-miner.mjs",
     "studio": "node scripts/build-studio.mjs",
     "audit": "node scripts/audit-browser.mjs",
     "voice": "node scripts/make-voice.mjs",
     "audio": "node scripts/make-audio.mjs",
     "generate": "node scripts/generate-deck.mjs",
+    "mine": "node scripts/mine-podcast.mjs",
+    "clip": "node scripts/clip-podcast.mjs",
     "render": "node scripts/render-reel.mjs",
+    "render:batch": "node scripts/render-batch.mjs",
     "preview": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
     "@google/genai": "^3.12.0",
+    "@react-three/fiber": "^9.8.2",
     "@remotion/bundler": "4.0.550",
     "@remotion/cli": "4.0.550",
     "@remotion/renderer": "4.0.550",
+    "@remotion/three": "^4.0.550",
+    "@types/three": "^0.188.0",
     "ajv": "^8.20.0",
+    "maplibre-gl": "^6.23.1",
     "microsoft-cognitiveservices-speech-sdk": "^1.53.0",
     "msedge-tts": "^2.1.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "remotion": "4.0.550"
+    "remotion": "4.0.550",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

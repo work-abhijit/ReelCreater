@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildStudio } from './build-studio.mjs';
-import { isStoryDeck, totalDuration } from '../src/timing.mjs';
+import { isPodcastClipDeck, isStoryDeck, totalDuration } from '../src/timing.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const findChrome = () => [process.env.CHROME_PATH,
@@ -57,6 +57,12 @@ export function auditStoryDeck(deck) {
 
 /** Audit one deck object: v2 StoryDecks use direct structural fit audit; v1 decks use studio Chrome DOM audit. */
 export async function auditDeck(deck) {
+  if (isPodcastClipDeck(deck)) {
+    const fit = [];
+    if ([...(deck.hookHeadline || '')].length > 64) fit.push('hookHeadline: > 64 chars');
+    if (!deck.thumbnail?.headline || [...deck.thumbnail.headline].length > 46) fit.push('thumbnail.headline: > 46 chars');
+    return { html: null, report: [{ id: deck.id, seconds: +totalDuration(deck).toFixed(1), beatTimes: [], errors: [], fit, story: true }] };
+  }
   if (isStoryDeck(deck)) return { html: null, report: auditStoryDeck(deck) };
   profile ??= mkdtempSync(path.join(tmpdir(), 'reel-qa-'));
   const { out } = await buildStudio({ decks: [deck], out: path.join(profile, `studio-${deck.id}.html`) });

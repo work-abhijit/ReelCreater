@@ -123,4 +123,108 @@ export interface LongFormDeck {
   [k: string]: unknown;
 }
 
-export type AnyDeck = Deck | StoryDeck | LongFormDeck;
+export type EditorialDocMode =
+  | 'three-gorge'
+  | 'three-xray'
+  | 'three-wind'
+  | 'three-damper'
+  | 'map-dem'
+  | 'media-ui'
+  | 'cta-cube';
+
+export interface EditorialDocCallout {
+  label: string;
+  x: number;
+  y: number;
+  targetX?: number;
+  targetY?: number;
+  tone?: 'dark' | 'accent';
+}
+
+export interface EditorialDocBeat {
+  duration: number;
+  mode: EditorialDocMode;
+  accent: Accent;
+  headline: string;
+  highlight?: string;
+  subBadge?: string;
+  media?: string;
+  mediaCrop?: 'center' | 'top-clean';
+  uiVariant?: 'none' | 'wind-cutoff' | 'cyclone-1964' | 'anemometer' | 'specs-compare';
+  sfx?: 'whoosh' | 'thud' | 'scan' | 'alert' | 'chime' | 'click';
+  source?: { label: string; detail?: string };
+  quote?: { text: string; author: string; meta?: string };
+  mapBar?: { left: string; right: string; statLeft: string; statRight: string };
+  callouts?: EditorialDocCallout[];
+  subs: string[];
+  voiceSubs: string[];
+  voice?: { lines: number[][] };
+}
+
+export interface EditorialDocDeck {
+  schemaVersion: 4;
+  id: string;
+  title: string;
+  channelHandle?: string;
+  brandTitle?: string;
+  ctaKeyword?: string;
+  ctaPrompt?: string;
+  showCaptions?: boolean;
+  thumbnail: StoryThumbnail;
+  beats: EditorialDocBeat[];
+  [k: string]: unknown;
+}
+
+export interface PodcastClipWord {
+  w: string;
+  s: number;
+  e: number;
+  hi?: boolean;
+}
+
+export interface PodcastClipSegment {
+  from: number;
+  to: number;
+  mode: 'solo' | 'split-2' | 'evidence' | 'wide';
+  speaker: string;
+  label?: string;
+}
+
+export interface PodcastClipCallout {
+  from: number;
+  to: number;
+  kicker: string;
+  quote: string;
+  highlight?: string;
+  source?: string;
+}
+
+export interface PodcastClipDeck {
+  schemaVersion: 5;
+  id: string;
+  title: string;
+  channelHandle?: string;
+  showTitle: string;
+  episodeLabel?: string;
+  sourceUrl: string;
+  license?: string;
+  accent?: Accent;
+  clipVideo: string;
+  clipDuration?: number;
+  duration: number;
+  lastFrameImage?: string;
+  hookTop: string;
+  hookHeadline: string;
+  hookHighlight?: string;
+  hookDuration?: number;
+  ctaQuestion?: string;
+  ctaPrompt?: string;
+  thumbnail: StoryThumbnail;
+  segments?: PodcastClipSegment[];
+  callouts?: PodcastClipCallout[];
+  words: PodcastClipWord[];
+  [k: string]: unknown;
+}
+
+export type AnyDeck = Deck | StoryDeck | LongFormDeck | EditorialDocDeck | PodcastClipDeck;
+

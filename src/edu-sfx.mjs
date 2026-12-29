@@ -198,3 +198,106 @@ export function buildEduSfxWav(totalSec, beatFractions = [0, 0.22, 0.44, 0.66, 0
   }
   return buf;
 }
+
+/** Tactile mechanical UI tap / keyboard click for CTA typing & button press. */
+function putClick(L, R, t0, amp = 0.2, freq = 1450) {
+  const dur = 0.032;
+  const n = Math.floor(dur * SR);
+  const s0 = Math.floor(t0 * SR);
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const t = i / SR;
+    const env = Math.min(1, p * 45) * Math.pow(1 - p, 4.2);
+    const v = (Math.sin(2 * Math.PI * freq * t) + 0.55 * Math.sin(2 * Math.PI * freq * 2.1 * t)) * env * amp;
+    addSample(L, R, s0 + i, v, 0);
+  }
+}
+
+/** Clean two-tone digital radar/telemetry ping for warning & anemometer cards. */
+function putAlertPing(L, R, t0, amp = 0.16) {
+  [987.77, 1318.5].forEach((freq, idx) => {
+    const dur = 0.18;
+    const n = Math.floor(dur * SR);
+    const s0 = Math.floor((t0 + idx * 0.11) * SR);
+    for (let i = 0; i < n; i++) {
+      const p = i / n;
+      const t = i / SR;
+      const env = Math.min(1, p * 40) * Math.pow(1 - p, 2.8);
+      addSample(L, R, s0 + i, Math.sin(2 * Math.PI * freq * t) * env * amp, idx === 0 ? -0.15 : 0.15);
+    }
+  });
+}
+
+/** Smooth X-ray cyan CAD holographic scan shimmer sweep. */
+function putScanSweep(L, R, t0, dur = 1.1, amp = 0.09) {
+  const n = Math.floor(dur * SR);
+  const s0 = Math.floor(t0 * SR);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const freq = 260 + 520 * Math.sin(p * Math.PI);
+    ph += (2 * Math.PI * freq) / SR;
+    const env = Math.sin(p * Math.PI) ** 1.4;
+    addSample(L, R, s0 + i, Math.sin(ph) * env * amp, (p * 2 - 1) * 0.4);
+  }
+}
+
+/** Subtle rhythmic documentary tension sub-pulse + airy pad beneath narration without masking speech clarity. */
+function putDocPulseBed(L, R, totalSec) {
+  const n = L.length;
+  const bpm = 112;
+  const beatHz = bpm / 60;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const fadeIn = Math.min(1, t / 0.35);
+    const fadeOut = Math.min(1, Math.max(0, (totalSec - t) / 0.55));
+    const phase = (t * beatHz) % 1;
+    const pulseEnv = Math.exp(-phase * 7.5);
+    const subPulse = Math.sin(2 * Math.PI * 65.4 * t) * pulseEnv * 0.032;
+    const warmHarm = (Math.sin(2 * Math.PI * 196.0 * t) * 0.65 + Math.sin(2 * Math.PI * 293.66 * t) * 0.45 + Math.sin(2 * Math.PI * 349.23 * t) * 0.25) * 0.012;
+    const v = (subPulse + warmHarm) * fadeIn * fadeOut;
+    L[i] += v;
+    R[i] += v * 0.96;
+  }
+}
+
+/** Build stereo 48 kHz documentary SFX & ambient bed tailored to EditorialDocBeat metadata. */
+export function buildDocSfxSamples(totalSec, beats = []) {
+  const samples = Math.ceil(totalSec * SR);
+  const L = new Float32Array(samples);
+  const R = new Float32Array(samples);
+
+  putDocPulseBed(L, R, totalSec);
+
+  let t = 0;
+  beats.forEach((b, idx) => {
+    const dur = Math.max(1, Number(b?.duration || 5));
+    const cue = b?.sfx || (b?.mode === 'cta-cube' ? 'click' : 'whoosh');
+    if (idx > 0) {
+      putWhoosh(L, R, Math.max(0, t - 0.14), 0.19, 0.24, 30 + idx * 13, idx % 2 ? 1 : -1);
+    }
+    if (cue === 'thud') {
+      putThud(L, R, t + 0.04, 0.26, 0.28);
+      putSparkle(L, R, t + dur * 0.36, 0.07);
+    } else if (cue === 'scan') {
+      putPop(L, R, t + 0.05, 0.2, 620, 260, 0.12);
+      putScanSweep(L, R, t + dur * 0.18, Math.min(1.4, dur * 0.35), 0.09);
+    } else if (cue === 'alert') {
+      putPop(L, R, t + 0.04, 0.2, 540, 220, 0.11);
+      putAlertPing(L, R, t + dur * 0.42, 0.16);
+    } else if (cue === 'click') {
+      // Tactile typing clicks matching "bridge" + high send tap + resolution ding
+      for (let k = 0; k < 6; k++) {
+        putClick(L, R, t + dur * (0.24 + k * 0.055), 0.22, 1320 + k * 65);
+      }
+      putClick(L, R, t + dur * 0.65, 0.28, 1950);
+      putDing(L, R, t + dur * 0.68, 0.16);
+    } else {
+      putPop(L, R, t + 0.04, 0.22, 580, 210, 0.12);
+      putTrail(L, R, t + 0.18, Math.min(2.2, dur * 0.45), 0.04);
+    }
+    t += dur;
+  });
+
+  return { L, R };
+}

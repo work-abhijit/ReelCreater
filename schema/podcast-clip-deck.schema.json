@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reel-studio.local/podcast-clip-deck.schema.json",
+  "title": "Podcast Clip Deck v5 — Smart 9:16 Podcast Edit",
+  "description": "Face-tracked, split-screen & word-synced 9:16 podcast clip deck rendered via PodcastClipReel.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "showTitle",
+    "sourceUrl",
+    "clipVideo",
+    "duration",
+    "hookTop",
+    "hookHeadline",
+    "thumbnail",
+    "words"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 5 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]{3,60}$" },
+    "title": { "type": "string", "minLength": 4, "maxLength": 110 },
+    "channelHandle": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "showTitle": { "type": "string", "minLength": 2, "maxLength": 72 },
+    "episodeLabel": { "type": "string", "maxLength": 48 },
+    "sourceUrl": { "type": "string", "minLength": 8, "maxLength": 300 },
+    "license": { "type": "string", "maxLength": 80 },
+    "accent": { "enum": ["blue", "emerald", "coral", "amber", "violet"] },
+    "clipVideo": { "type": "string", "minLength": 3, "maxLength": 200 },
+    "clipDuration": { "type": "number", "minimum": 10.0, "maximum": 120.0 },
+    "duration": { "type": "number", "minimum": 12.0, "maximum": 120.0 },
+    "lastFrameImage": { "type": "string", "maxLength": 200 },
+    "hookTop": { "type": "string", "minLength": 2, "maxLength": 40 },
+    "hookHeadline": { "type": "string", "minLength": 3, "maxLength": 72 },
+    "hookHighlight": { "type": "string", "maxLength": 32 },
+    "hookDuration": { "type": "number", "minimum": 1.5, "maximum": 6.5 },
+    "ctaQuestion": { "type": "string", "maxLength": 72 },
+    "ctaPrompt": { "type": "string", "maxLength": 80 },
+    "thumbnail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kicker", "headline", "highlight", "stat", "emoji", "accent"],
+      "properties": {
+        "kicker": { "type": "string", "minLength": 2, "maxLength": 28 },
+        "headline": { "type": "string", "minLength": 4, "maxLength": 56 },
+        "highlight": { "type": "string", "minLength": 1, "maxLength": 28 },
+        "stat": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "accent": { "enum": ["blue", "emerald", "coral", "amber", "violet"] },
+        "sceneImage": { "type": "string", "maxLength": 180 }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "mode", "speaker"],
+        "properties": {
+          "from": { "type": "number", "minimum": 0 },
+          "to": { "type": "number", "minimum": 0 },
+          "mode": { "enum": ["solo", "split-2", "evidence", "wide"] },
+          "speaker": { "type": "string", "maxLength": 48 },
+          "label": { "type": "string", "maxLength": 48 }
+        }
+      }
+    },
+    "callouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "kicker", "quote"],
+        "properties": {
+          "from": { "type": "number", "minimum": 0 },
+          "to": { "type": "number", "minimum": 0 },
+          "kicker": { "type": "string", "maxLength": 48 },
+          "quote": { "type": "string", "maxLength": 220 },
+          "highlight": { "type": "string", "maxLength": 64 },
+          "source": { "type": "string", "maxLength": 64 }
+        }
+      }
+    },
+    "words": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["w", "s", "e"],
+        "properties": {
+          "w": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "s": { "type": "number", "minimum": 0 },
+          "e": { "type": "number", "minimum": 0 },
+          "hi": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

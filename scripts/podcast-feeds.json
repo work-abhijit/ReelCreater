@@ -1,0 +1,39 @@
+{
+  "feeds": [
+    {
+      "slug": "im",
+      "name": "Intelligent Machines",
+      "rss": "https://feeds.twit.tv/twig_video_hd.xml",
+      "accent": "violet",
+      "topics": ["AI", "LLM", "Robotics", "Tech Ethics"]
+    },
+    {
+      "slug": "twit",
+      "name": "This Week in Tech",
+      "rss": "https://feeds.twit.tv/twit_video_hd.xml",
+      "accent": "blue",
+      "topics": ["Tech News", "Silicon Valley", "Hardware", "Cybersecurity"]
+    },
+    {
+      "slug": "ww",
+      "name": "Windows Weekly",
+      "rss": "https://feeds.twit.tv/ww_video_hd.xml",
+      "accent": "emerald",
+      "topics": ["Microsoft", "Windows", "Gaming", "EVs", "Tech Industry"]
+    },
+    {
+      "slug": "mbw",
+      "name": "MacBreak Weekly",
+      "rss": "https://feeds.twit.tv/mbw_video_hd.xml",
+      "accent": "amber",
+      "topics": ["Apple", "iPhone", "Vision Pro", "macOS"]
+    },
+    {
+      "slug": "sn",
+      "name": "Security Now",
+      "rss": "https://feeds.twit.tv/sn_video_hd.xml",
+      "accent": "coral",
+      "topics": ["Cybersecurity", "Encryption", "Privacy", "Hacking"]
+    }
+  ]
+}

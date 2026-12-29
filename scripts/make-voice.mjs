@@ -355,18 +355,124 @@ const hasSarvam = () => !!process.env.SARVAM_API_KEY;
 const hasAzure = () => !!(process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION);
 export const defaultEngine = () => (hasSarvam() ? 'sarvam' : hasAzure() ? 'azure' : 'edge');
 
+const DEFAULT_KOKORO_SCRATCH = '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/85023c7b-ccc3-4b8f-855b-f947d3fc73a6/scratch';
+function resolveKokoroPaths() {
+  const py = process.env.KOKORO_PYTHON || (existsSync(`${DEFAULT_KOKORO_SCRATCH}/venv_tts/bin/python`) ? `${DEFAULT_KOKORO_SCRATCH}/venv_tts/bin/python` : 'python3');
+  const model = process.env.KOKORO_MODEL || `${DEFAULT_KOKORO_SCRATCH}/kokoro/kokoro-v1.0.int8.onnx`;
+  const voices = process.env.KOKORO_VOICES || `${DEFAULT_KOKORO_SCRATCH}/kokoro/voices-v1.0.bin`;
+  return { py, model, voices };
+}
+
+function startKokoroWorker() {
+  const { py, model, voices } = resolveKokoroPaths();
+  if (!existsSync(model) || !existsSync(voices)) {
+    throw new Error(`Kokoro ONNX model not found at ${model}`);
+  }
+  const pyLoop = `
+import sys, json, soundfile as sf
+from kokoro_onnx import Kokoro
+k = Kokoro(sys.argv[1], sys.argv[2])
+print("READY", flush=True)
+for line in sys.stdin:
+    line = line.strip()
+    if not line: continue
+    req = json.loads(line)
+    if req.get("quit"): break
+    samples, sr = k.create(req["text"], voice=req["voice"], speed=float(req["speed"]), lang="hi")
+    sf.write(req["out"], samples, sr)
+    print(json.dumps({"ok": True}), flush=True)
+`;
+  const proc = spawnSync ? null : null;
+  let child = null;
+  const ready = (async () => {
+    const { spawn } = await import('node:child_process');
+    child = spawn(py, ['-u', '-c', pyLoop, model, voices], { stdio: ['pipe', 'pipe', 'pipe'] });
+    await new Promise((resolve, reject) => {
+      let buf = '';
+      const onData = (d) => {
+        buf += d.toString();
+        if (buf.includes('READY')) {
+          child.stdout.off('data', onData);
+          resolve();
+        }
+      };
+      child.stdout.on('data', onData);
+      child.stderr.on('data', (d) => { if (!child.killed && String(d).includes('Error')) buf += d; });
+      child.once('error', reject);
+      child.once('exit', (c) => reject(new Error(`Kokoro worker exited ${c}: ${buf}`)));
+    });
+  })();
+  const synthOne = async (text, kokoroVoice, speed, outWav) => {
+    await ready;
+    await new Promise((resolve, reject) => {
+      let buf = '';
+      const onData = (d) => {
+        buf += d.toString();
+        if (buf.includes('\n')) {
+          child.stdout.off('data', onData);
+          resolve();
+        }
+      };
+      child.stdout.on('data', onData);
+      child.once('error', reject);
+      child.stdin.write(JSON.stringify({ text, voice: kokoroVoice, speed, out: outWav }) + '\n');
+    });
+  };
+  const close = () => {
+    try { child?.stdin?.write('{"quit":true}\n'); child?.stdin?.end(); } catch {}
+    try { child?.kill(); } catch {}
+  };
+  return { synthOne, close };
+}
+
+async function kokoroBeat(worker, spokenSubs, kokoroVoice = 'hf_beta', rate = 8) {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'reel-kokoro-'));
+  try {
+    const LINE_GAP = 0.12;
+    const SENT_GAP = 0.22;
+    const parts = [];
+    const bounds = [];
+    let t = 0;
+    const speed = Math.max(0.85, Math.min(1.25, 1.0 + rate / 100));
+    for (const [li, line] of spokenSubs.entries()) {
+      const ss = sentences(line);
+      for (const [si, text] of ss.entries()) {
+        const raw24 = path.join(tmp, `l${li}_s${si}_24.wav`);
+        const raw48 = path.join(tmp, `l${li}_s${si}_48.wav`);
+        await worker.synthOne(endPunct(text), kokoroVoice, speed, raw24);
+        spawnSync(ffmpegBin(), ['-y', '-loglevel', 'error', '-i', raw24, '-ac', '1', '-ar', String(SR), '-c:a', 'pcm_s16le', raw48]);
+        const clipped = trimSilence(readWav(readFileSync(raw48), SR), SR);
+        const dur = clipped.pcm.length / SR;
+        for (const x of estimateBounds(text, dur, li)) bounds.push({ ...x, t: t + x.t });
+        const gap = si < ss.length - 1 ? SENT_GAP : LINE_GAP;
+        parts.push([clipped.pcm, gap]);
+        t += dur + gap;
+      }
+    }
+    const pcm = new Float32Array(Math.round(t * SR));
+    let o = 0;
+    for (const [p, gap] of parts) {
+      pcm.set(p, o);
+      o += p.length + Math.round(gap * SR);
+    }
+    return trimSilence(pcm, SR, bounds);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 /** Synthesize (or reuse) every beat of a deck. Writes public/voice/<id>/<beat>.wav + voice/<id>.json. */
 export async function makeVoice(deck, {
   engine = defaultEngine(),
   fake = engine === 'fake',
-  voice = process.env.TTS_VOICE || process.env.AZURE_TTS_VOICE || (engine === 'edge' ? pickEdgeVoice(deck) : DEFAULT_VOICE),
+  voice = process.env.TTS_VOICE || process.env.AZURE_TTS_VOICE || (engine === 'kokoro' ? 'hf_beta' : engine === 'edge' ? pickEdgeVoice(deck) : DEFAULT_VOICE),
   sarvamModel = process.env.SARVAM_MODEL || DEFAULT_SARVAM_MODEL,
   sarvamSpeaker = process.env.SARVAM_SPEAKER || defaultSarvamSpeaker(process.env.SARVAM_MODEL || DEFAULT_SARVAM_MODEL),
   allowFallback = true,
   log = console.log,
 } = {}) {
   if (fake) engine = 'fake';
-  if (!['sarvam', 'edge', 'azure', 'fake'].includes(engine)) throw new Error(`unknown voice engine "${engine}" (sarvam, azure, edge or fake)`);
+  if (!['sarvam', 'edge', 'azure', 'kokoro', 'fake'].includes(engine)) throw new Error(`unknown voice engine "${engine}" (sarvam, azure, kokoro, edge or fake)`);
   if (engine === 'sarvam' && !hasSarvam()) {
     if (!allowFallback) throw new Error('engine sarvam needs SARVAM_API_KEY');
     log('  ⚠ SARVAM_API_KEY not set; falling back to free Edge TTS');
@@ -385,7 +491,9 @@ export async function makeVoice(deck, {
   const storyMode = isStoryDeck(deck);
   const tailPad = storyMode ? 0.25 : 0.45;
   const ratePool = storyMode ? STORY_RATES : RATES;
+  const kokoroWorker = !fake && engine === 'kokoro' ? startKokoroWorker() : null;
 
+  try {
   for (const [k, b] of entries) {
     const styles = styleOf(k, b.subs, lastKey);
     const hasVoiceSubs = Array.isArray(b.voiceSubs) && b.voiceSubs.length === b.subs.length;
@@ -399,7 +507,9 @@ export async function makeVoice(deck, {
     for (const rate of ratePool) {
       let synth;
       if (fake) synth = fakeSynth(spokenSubs, rate);
-      else if (engine === 'sarvam') {
+      else if (engine === 'kokoro') {
+        synth = await kokoroBeat(kokoroWorker, spokenSubs, voice, rate);
+      } else if (engine === 'sarvam') {
         try {
           synth = await sarvamBeat(spokenSubs, rate, styles, sarvamModel, sarvamSpeaker);
         } catch (e) {
@@ -436,6 +546,9 @@ export async function makeVoice(deck, {
     const over = best.dur > budget ? `  (beat stretches ${b.duration}s → ${Math.ceil((leadOf(k) + best.dur + tailPad) * 10) / 10}s)` : '';
     log(`  ${k.padEnd(8)} ${best.dur.toFixed(2)} s at +${best.rate}%${over}`);
   }
+  } finally {
+    kokoroWorker?.close();
+  }
   mkdirSync(path.dirname(voiceFile(deck.id)), { recursive: true });
   writeFileSync(voiceFile(deck.id), JSON.stringify(out, null, 1) + '\n');
   return out;
@@ -448,11 +561,11 @@ export function loadClips(voice, sr) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const file = process.argv.slice(2).find((a) => !a.startsWith('--'));
-  if (!file) { console.error('usage: node scripts/make-voice.mjs decks/<id>.json [--engine sarvam|azure|edge|fake] [--voice name] [--no-fallback]'); process.exit(2); }
+  if (!file) { console.error('usage: node scripts/make-voice.mjs decks/<id>.json [--engine sarvam|azure|kokoro|edge|fake] [--voice name] [--no-fallback]'); process.exit(2); }
   const opt = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
   const deck = JSON.parse(readFileSync(file, 'utf8'));
   const engine = process.argv.includes('--fake') ? 'fake' : opt('--engine') || defaultEngine();
-  const voice = opt('--voice') || process.env.TTS_VOICE || process.env.AZURE_TTS_VOICE || DEFAULT_VOICE;
+  const voice = opt('--voice') || process.env.TTS_VOICE || process.env.AZURE_TTS_VOICE || (engine === 'kokoro' ? 'hf_beta' : DEFAULT_VOICE);
   console.log(`• voice for ${deck.id}: ${engine === 'fake' ? 'FAKE placeholder (pipeline tests only)' : `${engine === 'sarvam' ? 'Sarvam Bulbul' : voice} via ${engine}`}`);
   try { await makeVoice(deck, { engine, voice, allowFallback: !process.argv.includes('--no-fallback') }); console.log(`✓ ${path.relative(process.cwd(), voiceFile(deck.id))}`); }
   catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }

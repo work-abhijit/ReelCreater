@@ -43,4 +43,28 @@ ok('loadMeta output has no angle brackets anywhere YouTube reads', () => {
   assert.match(youtube.title, /IndiGo flights grounded under 2h/);
 });
 
+ok('loadMeta handles v5 PodcastClipDeck with en language and attribution', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'reel-pod-meta-'));
+  const v5Deck = {
+    schemaVersion: 5,
+    id: 'pod-test-clip',
+    title: 'Did AI Crack Crypto?!',
+    showTitle: 'TWiT · Ep. 1113',
+    episodeLabel: 'Dec 2026',
+    sourceUrl: 'https://twit.tv/shows/twit/1113',
+    license: 'TWiT.tv (CC BY-NC-SA 4.0)',
+    clipVideo: 'clips/pod-test-clip/edited.mp4',
+    duration: 28,
+    hookTop: 'BREAKING',
+    hookHeadline: 'DID AI CRACK CRYPTO?!',
+    ctaQuestion: 'Real risk -> fake hype?',
+    ctaPrompt: 'Comment below',
+  };
+  const { youtube } = loadMeta(v5Deck, { metaPath: path.join(dir, 'missing.json'), briefPath: path.join(dir, 'missing.md') });
+  assert.equal(youtube.defaultLanguage, 'en');
+  assert.match(youtube.title, /#Shorts$/);
+  assert.match(youtube.description, /TWiT\.tv \(CC BY-NC-SA 4\.0\)/);
+  assert.ok(!/[<>]/.test(youtube.pinnedComment));
+});
+
 console.log(`\n${n} publish-metadata checks passed`);

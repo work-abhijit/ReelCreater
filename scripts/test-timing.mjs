@@ -27,11 +27,11 @@ ok('glowOpacities: fades in from dark, cross-fades in 0.8 s, never leaves [0,1]'
 });
 
 import { readFile } from 'node:fs/promises';
-import { isStoryDeck, storyBeatFractions } from '../src/timing.mjs';
-import { buildEduSfxSamples } from '../src/edu-sfx.mjs';
+import { isEditorialDocDeck, isLongFormDeck, isPodcastClipDeck, isStoryDeck, storyBeatFractions } from '../src/timing.mjs';
+import { buildDocSfxSamples, buildEduSfxSamples } from '../src/edu-sfx.mjs';
 
 const loaded = await loadDecks();
-const v1Loaded = loaded.filter(({ deck }) => !isStoryDeck(deck));
+const v1Loaded = loaded.filter(({ deck }) => !isStoryDeck(deck) && !isLongFormDeck(deck) && !isEditorialDocDeck(deck) && !isPodcastClipDeck(deck));
 const v1List = v1Loaded.length ? v1Loaded : [{ file: 'src/sample-deck.json', deck: JSON.parse(await readFile(new URL('../src/sample-deck.json', import.meta.url), 'utf8')) }];
 
 for (const { file, deck } of v1List) {
@@ -223,5 +223,22 @@ ok('sanitizeStoryDeck fixes missing thumbnail highlight, x% meter prefix, missin
   assert.equal(fixed.beats[0].visual.metricPrefix, '');
   assert.ok(fixed.beats[0].subHi && fixed.beats[0].subHi.length > 0, 'subHi auto-filled');
 });
+
+const docSample = JSON.parse(await readFile(new URL('../decks/chenab-bridge-wind.json', import.meta.url), 'utf8'));
+ok('EditorialDocDeck v4: timing helpers and documentary Foley SFX track align cleanly', () => {
+  assert.ok(isEditorialDocDeck(docSample));
+  const dur = totalDuration(docSample);
+  assert.ok(dur >= 30 && dur <= 180, `unexpected doc duration ${dur}s`);
+  const { L, R } = buildDocSfxSamples(dur, docSample.beats);
+  assert.equal(L.length, R.length);
+  assert.equal(L.length, Math.ceil(dur * 48000));
+});
+
+const podSample = JSON.parse(await readFile(new URL('../src/sample-podcast-clip-deck.json', import.meta.url), 'utf8'));
+ok('PodcastClipDeck v5: isPodcastClipDeck and totalDuration validate cleanly', () => {
+  assert.ok(isPodcastClipDeck(podSample));
+  assert.equal(totalDuration(podSample), podSample.duration);
+});
 console.log(`\n${n} checks passed`);
+
 

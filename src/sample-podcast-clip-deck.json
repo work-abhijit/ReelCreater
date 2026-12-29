@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 5,
+  "id": "im902-claude-commandments",
+  "title": "Claude's Rule: Don't Kill a 'LARGE' Fraction of Humanity?! 🤯 #shorts #ai",
+  "channelHandle": "@TechDecoded30s",
+  "showTitle": "Intelligent Machines · Ep. 902",
+  "episodeLabel": "Dec 23, 2026",
+  "sourceUrl": "https://twit.tv/shows/intelligent-machines/episodes/902",
+  "license": "TWiT.tv (CC BY-NC-SA 4.0)",
+  "accent": "amber",
+  "clipVideo": "clips/im902-claude-commandments/edited.mp4",
+  "clipDuration": 30.63,
+  "duration": 33.1,
+  "lastFrameImage": "clips/im902-claude-commandments/last-frame.jpg",
+  "hookTop": "ANTHROPIC'S NEW RULE",
+  "hookHeadline": "DOES CLAUDE ALLOW HALF OF HUMANITY?!",
+  "hookHighlight": "HALF OF HUMANITY",
+  "hookDuration": 3.8,
+  "ctaQuestion": "50% OF HUMANITY = OKAY?! 🤯",
+  "ctaPrompt": "Real AI safety rule or tech ego? Comment below 👇",
+  "thumbnail": {
+    "kicker": "CLAUDE CONSTITUTION",
+    "headline": "Half of Humanity Okay?!",
+    "highlight": "Half",
+    "stat": "RULE #1 🤯",
+    "emoji": "🤖",
+    "accent": "amber",
+    "sceneImage": "clips/im902-claude-commandments/thumb-face.jpg"
+  },
+  "words": [
+    { "w": "Well,", "s": 0.0, "e": 0.3 },
+    { "w": "let's", "s": 0.58, "e": 0.88 },
+    { "w": "talk", "s": 0.88, "e": 1.06 },
+    { "w": "about", "s": 1.06, "e": 1.42 },
+    { "w": "the", "s": 1.42, "e": 2.06 },
+    { "w": "seven", "s": 2.06, "e": 2.4, "hi": true },
+    { "w": "commandments", "s": 2.4, "e": 2.78, "hi": true },
+    { "w": "for", "s": 2.78, "e": 3.24 },
+    { "w": "Claude.", "s": 3.24, "e": 3.5, "hi": true }
+  ]
+}

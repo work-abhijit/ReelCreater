@@ -1,0 +1,271 @@
+# 100% Open-Source GitHub Actions Podcast-to-Shorts Pipeline
+# Schedule: 3x daily in IST — 09:00 IST (03:30 UTC), 14:00 IST (08:30 UTC), 20:00 IST (14:30 UTC).
+# Runs completely on GitHub-hosted ubuntu-24.04 runners (zero external VM dependency).
+# Staging/Dry-Run Safety: keeps publish-youtube.mjs in --dry-run while staging MP4/thumb/meta releases
+# in private vars.DATA_REPO until YT_LIVE_PUBLISH=true (or explicit live dispatch) is enabled.
+name: podcast-shorts
+
+on:
+  schedule:
+    - cron: "30 3 * * *"              # 09:00 IST daily
+    - cron: "30 8 * * *"              # 14:00 IST daily
+    - cron: "30 14 * * *"             # 20:00 IST daily
+  workflow_dispatch:
+    inputs:
+      feed:
+        description: "Podcast feed slug (all, im, twit, ww, mbw, sn)"
+        type: choice
+        options: [all, im, twit, ww, mbw, sn]
+        default: all
+      clip_job:
+        description: "Optional explicit clip job JSON path (skips RSS mining)"
+        required: false
+      publish_youtube:
+        description: "YouTube mode (default: dry-run staging only)"
+        type: choice
+        options: [dry-run, skip, public, unlisted, private]
+        default: dry-run
+      force_republish:
+        description: "Republish even if id exists in published.json"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: podcast-shorts
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CHROME_PATH: /usr/bin/google-chrome-stable
+    steps:
+      - name: Verify private data repo config
+        env:
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: |
+          if [ -z "$DATA_REPO" ] || [ -z "$DATA_REPO_TOKEN" ]; then
+            echo "::error::Set repo variable DATA_REPO (e.g. user/ReelCreater-data) and secret DATA_REPO_TOKEN before running."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Checkout private data repo
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: _data
+
+      - name: Hydrate decks, published state, and analytics from DATA_REPO
+        run: |
+          [ -d _data/decks ] && mkdir -p decks && cp -r _data/decks/. decks/ 2>/dev/null || true
+          [ -d _data/analytics ] && mkdir -p analytics && cp -r _data/analytics/. analytics/ 2>/dev/null || true
+          [ -f _data/published.json ] && cp _data/published.json published.json || true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install system packages (ffmpeg, Python venv, fonts, Chromium libs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            ffmpeg python3 python3-venv python3-pip \
+            fonts-inter fonts-jetbrains-mono fonts-noto-core fonts-noto-color-emoji \
+            libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 libpango-1.0-0 libcairo2
+          fc-cache -f
+
+      - run: npm ci
+
+      - name: Restore Python venv & Whisper/YuNet model cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            .venv
+            ~/.cache/huggingface
+            ~/.cache/face_detection_yunet_2023mar.onnx
+          key: podcast-py-${{ runner.os }}-v1
+          restore-keys: |
+            podcast-py-${{ runner.os }}-
+
+      - name: Ensure Python dependencies (faster-whisper, opencv, numpy)
+        run: |
+          if [ ! -x .venv/bin/python3 ] || ! .venv/bin/python3 -c "import faster_whisper, cv2, numpy" 2>/dev/null; then
+            python3 -m venv .venv
+            .venv/bin/pip install --upgrade pip -q
+            .venv/bin/pip install -q faster-whisper opencv-python-headless numpy
+          fi
+          echo "${PWD}/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Unit tests & TypeScript typecheck
+        run: |
+          npm test
+          npm run typecheck
+
+      - name: Discover & align viral podcast clip
+        id: mine
+        env:
+          FEED: ${{ inputs.feed || 'all' }}
+          CLIP_JOB: ${{ inputs.clip_job }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: |
+          mkdir -p out
+          if [ -n "$CLIP_JOB" ]; then
+            [ -f "$CLIP_JOB" ] || { echo "clip_job not found: $CLIP_JOB"; exit 1; }
+            ID="$(node -e "const fs=require('fs'); console.log(JSON.parse(fs.readFileSync(process.env.CLIP_JOB,'utf8')).id);")"
+            echo "job=$CLIP_JOB" >> "$GITHUB_OUTPUT"
+            echo "id=$ID" >> "$GITHUB_OUTPUT"
+          else
+            ARGS=(scripts/mine-podcast.mjs --episodes 4 --out out/mined-job.json)
+            if [ "$FEED" != "all" ] && [ -n "$FEED" ]; then
+              ARGS+=(--feed "$FEED")
+            fi
+            node "${ARGS[@]}"
+          fi
+
+      - name: Slice CDN video, face-track (YuNet), transcribe & validate v5 deck
+        env:
+          ID: ${{ steps.mine.outputs.id }}
+          JOB: ${{ steps.mine.outputs.job }}
+        run: |
+          node scripts/clip-podcast.mjs --config "$JOB" --no-render
+          node scripts/validate-deck.mjs "decks/${ID}.json"
+
+      - name: Render 1080x1920 Short, Custom Thumbnail & QA Gate
+        env:
+          ID: ${{ steps.mine.outputs.id }}
+        run: |
+          node scripts/render-batch.mjs --decks "decks/${ID}.json" --concurrency 2
+          {
+            echo "id=${ID}"
+            echo "deck=decks/${ID}.json"
+            echo "title=$(node -e "const fs=require('fs'); console.log(JSON.parse(fs.readFileSync('decks/' + process.env.ID + '.json','utf8')).title);")"
+          } >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Stage deck in private DATA_REPO
+        env:
+          ID: ${{ steps.mine.outputs.id }}
+        run: |
+          mkdir -p _data/decks
+          cp "decks/${ID}.json" "_data/decks/${ID}.json"
+          cd _data
+          git config user.name "reel-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "decks/${ID}.json"
+          if git diff --cached --quiet; then
+            echo "Deck ${ID} unchanged in _data."
+            exit 0
+          fi
+          git commit -m "podcast: stage ${ID}"
+          git pull --rebase
+          git push
+
+      - name: Stage rendered MP4/Thumb/Meta Release in private DATA_REPO
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          ID: ${{ steps.mine.outputs.id }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          TAG="podcast-${ID}-${RUN_NUMBER}"
+          NOTES="out/${ID}.brief.md"
+          printf "Staged Podcast Short \`%s\` from GitHub Actions run #%s.\n- Master: \`out/%s.mp4\` (1080x1920 30fps, -14 LUFS)\n- Thumbnail: \`out/%s-thumb.jpg\`\n- Metadata: \`out/%s.meta.json\`\n" \
+            "$ID" "$RUN_NUMBER" "$ID" "$ID" "$ID" > "$NOTES"
+          gh release create "$TAG" \
+            "out/${ID}.mp4" "out/${ID}-thumb.jpg" "out/${ID}.meta.json" \
+            --repo "$DATA_REPO" \
+            --title "Staged: ${ID}" \
+            --notes-file "$NOTES"
+
+      - name: Upload preview workflow artifact
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: podcast-short-${{ steps.mine.outputs.id }}
+          path: |
+            out/${{ steps.mine.outputs.id }}.mp4
+            out/${{ steps.mine.outputs.id }}-thumb.jpg
+            out/${{ steps.mine.outputs.id }}.meta.json
+            decks/${{ steps.mine.outputs.id }}.json
+          retention-days: 14
+
+      - name: Publish or Dry-Run YouTube Shorts check
+        if: inputs.publish_youtube != 'skip'
+        env:
+          ID: ${{ steps.mine.outputs.id }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_PUB: ${{ inputs.publish_youtube }}
+          LIVE_VAR: ${{ vars.YT_LIVE_PUBLISH }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_AUTO_COMMENT: ${{ vars.YT_AUTO_COMMENT }}
+          FORCE: ${{ inputs.force_republish }}
+        run: |
+          SHOULD_LIVE="false"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ "$INPUT_PUB" = "public" ] || [ "$INPUT_PUB" = "unlisted" ] || [ "$INPUT_PUB" = "private" ]; }; then
+            SHOULD_LIVE="true"
+            PRIVACY="$INPUT_PUB"
+          elif [ "$LIVE_VAR" = "true" ] && [ "$INPUT_PUB" != "dry-run" ]; then
+            SHOULD_LIVE="true"
+            PRIVACY="${YT_DEFAULT_PRIVACY:-public}"
+          fi
+
+          if [ "$SHOULD_LIVE" = "true" ]; then
+            EXTRA=""
+            [ "$FORCE" = "true" ] && EXTRA="--force"
+            node scripts/publish-youtube.mjs \
+              --deck "decks/${ID}.json" \
+              --video "out/${ID}.mp4" \
+              --thumb "out/${ID}-thumb.jpg" \
+              --meta "out/${ID}.meta.json" \
+              --privacy "$PRIVACY" \
+              --patch "out/yt-patch.json" \
+              $EXTRA
+          else
+            echo "• Staging/dry-run mode active (YT_LIVE_PUBLISH != 'true'); validating upload payload without publishing to YouTube."
+            node scripts/publish-youtube.mjs \
+              --deck "decks/${ID}.json" \
+              --video "out/${ID}.mp4" \
+              --thumb "out/${ID}-thumb.jpg" \
+              --meta "out/${ID}.meta.json" \
+              --dry-run
+          fi
+
+      - name: Record live publish state to private DATA_REPO (when live)
+        env:
+          ID: ${{ steps.mine.outputs.id }}
+        run: |
+          if [ ! -f out/yt-patch.json ]; then
+            echo "Dry-run or skipped upload; published.json unchanged."
+            exit 0
+          fi
+          node -e "
+            const fs = require('fs');
+            const stateFile = '_data/published.json';
+            const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : {};
+            const { deckId, platform, entry } = JSON.parse(fs.readFileSync('out/yt-patch.json', 'utf8'));
+            state[deckId] = state[deckId] || {};
+            state[deckId][platform] = entry;
+            fs.writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n');
+          "
+          cd _data
+          git config user.name "reel-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add published.json
+          if git diff --cached --quiet; then
+            echo "published.json unchanged."
+            exit 0
+          fi
+          git commit -m "chore: record YouTube Short upload for ${ID}"
+          git pull --rebase
+          git push

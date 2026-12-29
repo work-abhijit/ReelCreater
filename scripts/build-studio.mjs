@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateDeck } from './validate-deck.mjs';
-import { isStoryDeck } from '../src/timing.mjs';
+import { isEditorialDocDeck, isLongFormDeck, isPodcastClipDeck, isStoryDeck } from '../src/timing.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const r = (p) => readFile(path.join(root, p), 'utf8');
@@ -24,7 +24,7 @@ export async function loadDecks(dir = path.join(root, 'decks')) {
 }
 
 export async function buildStudio({ decks, out = path.join(root, 'reel-studio.html') }) {
-  const v1Decks = decks.filter((d) => !isStoryDeck(d));
+  const v1Decks = decks.filter((d) => !isStoryDeck(d) && !isLongFormDeck(d) && !isEditorialDocDeck(d) && !isPodcastClipDeck(d));
   const studioDecks = v1Decks.length ? v1Decks : [JSON.parse(await r('src/sample-deck.json'))];
   const libFiles = ['src/timing.mjs', 'src/engine.mjs', 'src/audio.mjs', 'src/schema-lite.mjs'];
   const lib = (await Promise.all(libFiles.map(r))).map(strip).join('\n');

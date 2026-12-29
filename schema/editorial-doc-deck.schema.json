@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reel-studio.local/editorial-doc-deck.schema.json",
+  "title": "Editorial Doc Deck v4 — 9:16 3D/DEM Documentary Reel",
+  "description": "Unpacking Bits-style vertical engineering/journalism mini-documentary mixing Three.js 3D/X-ray CAD scenes, MapLibre 3D DEM flyovers, Wikimedia photography, UI overlays, citations, and 3D CTA end-card.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "title", "thumbnail", "beats"],
+  "properties": {
+    "schemaVersion": { "const": 4 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]{3,50}$" },
+    "title": { "type": "string", "minLength": 4, "maxLength": 110 },
+    "channelHandle": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "brandTitle": { "type": "string", "minLength": 2, "maxLength": 40 },
+    "ctaKeyword": { "type": "string", "minLength": 1, "maxLength": 24 },
+    "ctaPrompt": { "type": "string", "maxLength": 80 },
+    "showCaptions": { "type": "boolean" },
+    "thumbnail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kicker", "headline", "highlight", "stat", "emoji", "accent"],
+      "properties": {
+        "kicker": { "type": "string", "minLength": 2, "maxLength": 28 },
+        "headline": { "type": "string", "minLength": 4, "maxLength": 56 },
+        "highlight": { "type": "string", "minLength": 1, "maxLength": 28 },
+        "stat": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "accent": { "enum": ["blue", "emerald", "coral", "amber", "violet"] },
+        "sceneImage": { "type": "string", "maxLength": 180 }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["duration", "mode", "accent", "headline", "subs", "voiceSubs"],
+        "properties": {
+          "duration": { "type": "number", "minimum": 3.0, "maximum": 24.0 },
+          "mode": {
+            "enum": [
+              "three-gorge",
+              "three-xray",
+              "three-wind",
+              "three-damper",
+              "map-dem",
+              "media-ui",
+              "cta-cube"
+            ]
+          },
+          "accent": { "enum": ["blue", "emerald", "coral", "amber", "violet"] },
+          "headline": { "type": "string", "minLength": 1, "maxLength": 72 },
+          "highlight": { "type": "string", "maxLength": 32 },
+          "subBadge": { "type": "string", "maxLength": 64 },
+          "media": { "type": "string", "maxLength": 200 },
+          "mediaCrop": { "enum": ["center", "top-clean"] },
+          "uiVariant": { "enum": ["none", "wind-cutoff", "cyclone-1964", "anemometer", "specs-compare"] },
+          "sfx": { "enum": ["whoosh", "thud", "scan", "alert", "chime", "click"] },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label"],
+            "properties": {
+              "label": { "type": "string", "maxLength": 64 },
+              "detail": { "type": "string", "maxLength": 96 }
+            }
+          },
+          "quote": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "author"],
+            "properties": {
+              "text": { "type": "string", "maxLength": 180 },
+              "author": { "type": "string", "maxLength": 64 },
+              "meta": { "type": "string", "maxLength": 72 }
+            }
+          },
+          "mapBar": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["left", "right", "statLeft", "statRight"],
+            "properties": {
+              "left": { "type": "string", "maxLength": 24 },
+              "right": { "type": "string", "maxLength": 24 },
+              "statLeft": { "type": "string", "maxLength": 40 },
+              "statRight": { "type": "string", "maxLength": 40 }
+            }
+          },
+          "callouts": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "x", "y"],
+              "properties": {
+                "label": { "type": "string", "maxLength": 36 },
+                "x": { "type": "number", "minimum": 5, "maximum": 95 },
+                "y": { "type": "number", "minimum": 10, "maximum": 90 },
+                "targetX": { "type": "number", "minimum": 5, "maximum": 95 },
+                "targetY": { "type": "number", "minimum": 10, "maximum": 90 },
+                "tone": { "enum": ["dark", "accent"] }
+              }
+            }
+          },
+          "subs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+          },
+          "voiceSubs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": { "type": "string", "minLength": 1, "maxLength": 220 }
+          }
+        }
+      }
+    }
+  }
+}

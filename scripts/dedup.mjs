@@ -61,6 +61,19 @@ export function termsOf(text) {
 
 /** The text that identifies a deck: slug, hook/thumbnail title, impact headline and its published titles. */
 export function deckText(deck, pub) {
+  if (deck?.schemaVersion === 5 || typeof deck?.clipVideo === 'string') {
+    const snippet = Array.isArray(deck.words) ? deck.words.slice(0, 48).map((w) => w?.w || '').join(' ') : '';
+    return [
+      deck.id.replaceAll('-', ' '),
+      deck.title,
+      deck.hookHeadline,
+      deck.thumbnail?.headline,
+      deck.showTitle,
+      snippet,
+      pub?.youtube?.title,
+      pub?.instagram?.caption?.split('\n')[0],
+    ].filter(Boolean).join(' · ');
+  }
   const hookTitle = Array.isArray(deck.beats)
     ? [deck.thumbnail?.headline, deck.beats[0]?.headlineTop, deck.beats[0]?.headlineBottom].filter(Boolean).join(' ')
     : deck.beats?.hook?.title;

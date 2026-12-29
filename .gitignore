@@ -7,9 +7,11 @@ decks/*.json
 !decks/*-3d.json
 reel-studio.html
 public/audio/
+public/clips/
 public/voice/
 public/broll/
 voice/
+.venv/
 .env
 .env.*
 *.log

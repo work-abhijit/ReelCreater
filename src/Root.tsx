@@ -5,15 +5,21 @@ import { StoryThumbnail, type ThumbnailProps } from './Thumbnail';
 import { LongFormReel, LongFormThumbnail, type LongFormReelProps, type LongFormThumbnailProps } from './LongFormReel';
 import { WukongStory, type WukongStoryProps } from './WukongStory';
 import { ViralShort, type ViralShortProps } from './ViralShort';
+import { EditorialDocReel, type EditorialDocReelProps } from './EditorialDocReel';
+import { PodcastClipReel, type PodcastClipReelProps } from './PodcastClipReel';
 import { totalDuration } from './timing.mjs';
 import defaultDeck from './sample-story-deck.json';
 import defaultLongFormDeck from './sample-longform-deck.json';
 import wukongDeck from './wukong-hindi-deck.json';
-import type { LongFormDeck, StoryDeck } from './deck';
+import chenabDocDeck from '../decks/chenab-bridge-wind.json';
+import samplePodcastDeckJson from './sample-podcast-clip-deck.json';
+import type { EditorialDocDeck, LongFormDeck, PodcastClipDeck, StoryDeck } from './deck';
 
 const sampleStory = defaultDeck as StoryDeck;
 const sampleLongForm = defaultLongFormDeck as LongFormDeck;
 const sampleWukong = wukongDeck as StoryDeck;
+const sampleDoc = chenabDocDeck as EditorialDocDeck;
+const samplePodcast = samplePodcastDeckJson as PodcastClipDeck;
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -91,5 +97,26 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ deck: sampleStory, voice: null, broll: null } satisfies ViralShortProps}
       calculateMetadata={({ props }) => ({ durationInFrames: Math.round(totalDuration(props.deck) * FPS) })}
     />
+    <Composition
+      id="EditorialDocReel"
+      component={EditorialDocReel}
+      width={720}
+      height={1280}
+      fps={FPS}
+      durationInFrames={Math.round(totalDuration(sampleDoc) * FPS)}
+      defaultProps={{ deck: sampleDoc, voice: null } satisfies EditorialDocReelProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.round(totalDuration(props.deck) * FPS) })}
+    />
+    <Composition
+      id="PodcastClipReel"
+      component={PodcastClipReel}
+      width={1080}
+      height={1920}
+      fps={FPS}
+      durationInFrames={Math.round(totalDuration(samplePodcast) * FPS)}
+      defaultProps={{ deck: samplePodcast } satisfies PodcastClipReelProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.round(totalDuration(props.deck) * FPS) })}
+    />
   </>
 );
+

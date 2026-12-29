@@ -192,9 +192,16 @@ export function subWindows(subs, D) {
 }
 export const STORY_RULES = { minTotal: 20, maxTotal: 54, maxCps: 19 };
 export const LONGFORM_RULES = { minTotal: 18, maxTotal: 900, maxCps: 20 };
+export const DOC_RULES = { minTotal: 30, maxTotal: 240, maxCps: 24 };
+export const PODCAST_CLIP_RULES = { minTotal: 12, maxTotal: 120 };
 export const isStoryDeck = (deck) => deck?.schemaVersion === 2 && Array.isArray(deck?.beats);
 export const isLongFormDeck = (deck) => deck?.schemaVersion === 3 && Array.isArray(deck?.beats);
-export const beatEntries = (deck) => (isStoryDeck(deck) || isLongFormDeck(deck) ? deck.beats.map((b, i) => [`b${i}`, b]) : BEAT_ORDER.map((k) => [k, deck.beats[k]]));
+export const isEditorialDocDeck = (deck) => deck?.schemaVersion === 4 && Array.isArray(deck?.beats);
+export const isPodcastClipDeck = (deck) => deck?.schemaVersion === 5 && Array.isArray(deck?.words);
+export const beatEntries = (deck) => {
+  if (isPodcastClipDeck(deck)) return [];
+  return isStoryDeck(deck) || isLongFormDeck(deck) || isEditorialDocDeck(deck) ? deck.beats.map((b, i) => [`b${i}`, b]) : BEAT_ORDER.map((k) => [k, deck.beats[k]]);
+};
 
 // ---------- voiceover + karaoke subtitles ----------
 // The voiceover reads each beat's subs. A voice file (voice/<id>.json, from scripts/make-voice.mjs) has, per beat,
@@ -204,11 +211,11 @@ export const VOICE = { lead: 0.25, hookLead: 0.05, tail: 0.45, slack: 0.6 }; // 
 export const leadOf = (type) => (type === 'hook' ? VOICE.hookLead : type === 'b0' ? 0.04 : /^b\d+$/.test(String(type)) ? 0.14 : VOICE.lead);
 export const words = (s) => String(s).trim().split(/\s+/).filter(Boolean);
 
-/** A copy of the deck paced by its narration. Supports both v1 (object beats) and v2 (array beats). */
+/** A copy of the deck paced by its narration. Supports both v1 (object beats) and v2/v3/v4 (array beats). */
 export function fitToVoice(deck, voice) {
   const d = JSON.parse(JSON.stringify(deck));
-  const tail = isStoryDeck(d) ? 0.25 : VOICE.tail;
-  const slack = isStoryDeck(d) ? 0.35 : VOICE.slack;
+  const tail = isStoryDeck(d) ? 0.25 : isEditorialDocDeck(d) ? 0.22 : VOICE.tail;
+  const slack = isStoryDeck(d) ? 0.35 : isEditorialDocDeck(d) ? 0.28 : VOICE.slack;
   for (const [k, b] of beatEntries(d)) {
     const v = voice?.beats?.[k];
     if (!v) continue;
@@ -253,7 +260,7 @@ export const subIndexAt = (wins, t) => { for (let i = 0; i < wins.length; i++) i
 export const glowAt = (glow, t) => glow.reduce((c, [at, tone]) => (t >= at ? tone : c), glow[0][1]);
 
 export const beatList = (deck) => BEAT_ORDER.map((type) => ({ type, ...deck.beats[type] }));
-export const totalDuration = (deck) => beatEntries(deck).reduce((s, [, b]) => s + b.duration, 0);
+export const totalDuration = (deck) => (isPodcastClipDeck(deck) ? Number(deck.duration || 0) : beatEntries(deck).reduce((s, [, b]) => s + b.duration, 0));
 
 /** Compute fractional beat start times [0, f1, f2, ...] for StoryDeck SFX sync. */
 export function storyBeatFractions(deck) {
@@ -265,8 +272,22 @@ export function storyBeatFractions(deck) {
 // Rules JSON Schema can't express. Returns an array of "path: message" strings.
 export function semanticErrors(deck) {
   const e = [];
-  if (isStoryDeck(deck) || isLongFormDeck(deck)) {
-    const rules = isLongFormDeck(deck) ? LONGFORM_RULES : STORY_RULES;
+  if (isPodcastClipDeck(deck)) {
+    const total = totalDuration(deck);
+    if (total < PODCAST_CLIP_RULES.minTotal || total > PODCAST_CLIP_RULES.maxTotal) {
+      e.push(`duration: total duration ${total.toFixed(1)}s must be ${PODCAST_CLIP_RULES.minTotal}-${PODCAST_CLIP_RULES.maxTotal}s`);
+    }
+    let prev = -1;
+    (deck.words || []).forEach((w, idx) => {
+      if (w.e < w.s) e.push(`words[${idx}]: end (${w.e}) < start (${w.s})`);
+      if (w.s < prev - 0.05) e.push(`words[${idx}]: timestamps not sorted (${w.s} < ${prev})`);
+      if (w.e > total + 0.5) e.push(`words[${idx}]: word end (${w.e}) exceeds total duration (${total})`);
+      prev = w.s;
+    });
+    return e;
+  }
+  if (isStoryDeck(deck) || isLongFormDeck(deck) || isEditorialDocDeck(deck)) {
+    const rules = isEditorialDocDeck(deck) ? DOC_RULES : isLongFormDeck(deck) ? LONGFORM_RULES : STORY_RULES;
     const total = totalDuration(deck);
     if (total < rules.minTotal || total > rules.maxTotal) {
       e.push(`beats: total duration ${total.toFixed(1)}s must be ${rules.minTotal}-${rules.maxTotal}s`);

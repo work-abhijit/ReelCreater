@@ -105,33 +105,46 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
       console.warn(`⚠ ignoring unreadable meta file ${candidate}: ${e.message}`);
     }
   }
-  const isLongForm = deck.schemaVersion === 3 || Array.isArray(deck.sections);
-  const isV2 = !isLongForm && deck.schemaVersion === 2 && Array.isArray(deck.beats);
+  const isPodcastClip = deck.schemaVersion === 5 && typeof deck.clipVideo === 'string';
+  const isLongForm = !isPodcastClip && (deck.schemaVersion === 3 || Array.isArray(deck.sections));
+  const isV2 = !isPodcastClip && !isLongForm && deck.schemaVersion === 2 && Array.isArray(deck.beats);
   const b = deck.beats;
   const s0 = isLongForm ? (deck.sections?.[0] || deck.beats?.[0]) : null;
   const sLast = isLongForm ? (deck.sections?.at(-1) || deck.beats?.at(-1)) : null;
-  const hookTitle = isLongForm
-    ? (deck.title || deck.thumbnail?.headline || `${s0?.headlineTop || s0?.headline || ''} ${s0?.headlineBottom || ''}`.trim() || deck.id)
-    : isV2
-      ? (deck.thumbnail?.headline || `${b[0]?.headlineTop || ''} ${b[0]?.headlineBottom || ''}`.trim())
-      : b.hook.title;
-  const impactLine = isLongForm
-    ? (deck.subtitle || s0?.subheadline || sLast?.headlineBottom || sLast?.headline || hookTitle)
-    : isV2
-      ? (b.at(-1)?.visual?.label || hookTitle)
-      : b.impact.headline;
-  const fixNote = isLongForm
-    ? (sLast?.subs?.join(' ') || '')
-    : isV2
-      ? (b.at(-1)?.subs?.join(' ') || '')
-      : b.fix.note;
-  const closeQuestion = isLongForm
-    ? (s0?.subs?.at(-1) || 'Aapka kya experience raha?')
-    : isV2
-      ? (b[0]?.subs?.at(-1) || 'Aapka kya experience raha?')
-      : b.close.question;
-  const closeCta = isLongForm || isV2 ? 'SUBSCRIBE & SHARE' : b.close.cta;
-  const hookDur = isLongForm ? (s0?.duration || 8) : isV2 ? (b[0]?.duration || 5) : (b.hook.duration || 6);
+  const hookTitle = isPodcastClip
+    ? (deck.title || deck.hookHeadline || deck.thumbnail?.headline || deck.id)
+    : isLongForm
+      ? (deck.title || deck.thumbnail?.headline || `${s0?.headlineTop || s0?.headline || ''} ${s0?.headlineBottom || ''}`.trim() || deck.id)
+      : isV2
+        ? (deck.thumbnail?.headline || `${b[0]?.headlineTop || ''} ${b[0]?.headlineBottom || ''}`.trim())
+        : b.hook.title;
+  const impactLine = isPodcastClip
+    ? (deck.hookHeadline || hookTitle)
+    : isLongForm
+      ? (deck.subtitle || s0?.subheadline || sLast?.headlineBottom || sLast?.headline || hookTitle)
+      : isV2
+        ? (b.at(-1)?.visual?.label || hookTitle)
+        : b.impact.headline;
+  const fixNote = isPodcastClip
+    ? [
+        deck.showTitle && `${deck.showTitle}${deck.episodeLabel ? ` (${deck.episodeLabel})` : ''}`,
+        deck.sourceUrl && `Source: ${deck.sourceUrl}`,
+        deck.license && `License: ${deck.license}`,
+      ].filter(Boolean).join('\n')
+    : isLongForm
+      ? (sLast?.subs?.join(' ') || '')
+      : isV2
+        ? (b.at(-1)?.subs?.join(' ') || '')
+        : b.fix.note;
+  const closeQuestion = isPodcastClip
+    ? (deck.ctaQuestion || 'What do you think?')
+    : isLongForm
+      ? (s0?.subs?.at(-1) || 'Aapka kya experience raha?')
+      : isV2
+        ? (b[0]?.subs?.at(-1) || 'Aapka kya experience raha?')
+        : b.close.question;
+  const closeCta = isPodcastClip ? (deck.ctaPrompt || 'Drop your take below') : isLongForm || isV2 ? 'SUBSCRIBE & SHARE' : b.close.cta;
+  const hookDur = isPodcastClip ? (deck.hookDuration || 3.8) : isLongForm ? (s0?.duration || 8) : isV2 ? (b[0]?.duration || 5) : (b.hook.duration || 6);
 
   const briefFile = briefPath || path.join(ROOT, 'out', `${deck.id}.brief.md`);
   const sourceUrls = existsSync(briefFile)
@@ -139,18 +152,22 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
     : [];
 
   const rawYtTitle = ytSafe(meta.youtube?.title || hookTitle).trim();
-  const ytTitle = isLongForm ? rawYtTitle.slice(0, 100) : rawYtTitle.slice(0, 72);
+  const ytTitle = isPodcastClip ? ensureShortsTag(rawYtTitle, 95) : isLongForm ? rawYtTitle.slice(0, 100) : rawYtTitle.slice(0, 72);
   const ytDescParts = [
-    meta.youtube?.description || `${impactLine}\n\n${fixNote}\n\n${closeQuestion}`,
-    isLongForm ? '\n#TechHindi #UPI #CyberSecurity #SystemDesign' : '\n#shorts #3danimation #hindifacts #techhindi',
+    meta.youtube?.description || [impactLine, '', fixNote, '', closeQuestion, isPodcastClip ? closeCta : ''].filter(Boolean).join('\n'),
+    isPodcastClip
+      ? '\n#shorts #podcast #tech #ai #techdecoded30s'
+      : isLongForm
+        ? '\n#TechHindi #UPI #CyberSecurity #SystemDesign'
+        : '\n#shorts #3danimation #hindifacts #techhindi',
   ].filter(Boolean);
   const ytDescription = truncateBytes(ytSafe(ytDescParts.join('\n')), 4900);
   const ytTags = dedupeTags([
     ...(meta.youtube?.tags || []).map(ytSafe).slice(0, 4),
-    ...(isLongForm ? ['tech hindi', 'UPI'] : ['shorts', '3d animation', 'hindi facts']),
+    ...(isPodcastClip ? ['shorts', 'podcast', 'tech', 'ai', 'technews'] : isLongForm ? ['tech hindi', 'UPI'] : ['shorts', '3d animation', 'hindi facts']),
   ]).slice(0, 6);
 
-  const igTags = dedupeHashtags(meta.instagram?.hashtags?.length ? meta.instagram.hashtags : DEFAULT_HASHTAGS).slice(0, 10);
+  const igTags = dedupeHashtags(meta.instagram?.hashtags?.length ? meta.instagram.hashtags : (isPodcastClip ? ['#podcast', '#tech', '#ai', '#shorts', '#technews'] : DEFAULT_HASHTAGS)).slice(0, 10);
   const igBody = meta.instagram?.caption || [
     `${hookTitle}`,
     '',
@@ -169,7 +186,8 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
       description: ytDescription,
       tags: ytTags,
       categoryId: String(meta.youtube?.categoryId || '28'),
-      pinnedComment: meta.youtube?.pinnedComment || `${closeQuestion} 👇`,
+      defaultLanguage: String(meta.youtube?.defaultLanguage || (isPodcastClip ? 'en' : 'hi')),
+      pinnedComment: ytSafe(meta.youtube?.pinnedComment || (isPodcastClip ? `${closeQuestion} ${closeCta}`.trim() : `${closeQuestion} 👇`)),
     },
     instagram: {
       caption: igCaption,

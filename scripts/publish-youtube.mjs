@@ -134,8 +134,8 @@ const payload = {
     description: meta.youtube.description,
     tags: meta.youtube.tags,
     categoryId: meta.youtube.categoryId,
-    defaultLanguage: 'hi',
-    defaultAudioLanguage: 'hi',
+    defaultLanguage: meta.youtube.defaultLanguage || 'hi',
+    defaultAudioLanguage: meta.youtube.defaultLanguage || 'hi',
   },
   status,
 };
