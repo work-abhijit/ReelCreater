@@ -11,7 +11,7 @@ import { totalDuration } from './timing.mjs';
 import defaultDeck from './sample-story-deck.json';
 import defaultLongFormDeck from './sample-longform-deck.json';
 import wukongDeck from './wukong-hindi-deck.json';
-import chenabDocDeck from '../decks/chenab-bridge-wind.json';
+import chenabDocDeck from './sample-editorial-doc-deck.json';
 import samplePodcastDeckJson from './sample-podcast-clip-deck.json';
 import type { EditorialDocDeck, LongFormDeck, PodcastClipDeck, StoryDeck } from './deck';
 

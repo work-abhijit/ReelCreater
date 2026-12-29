@@ -224,7 +224,7 @@ ok('sanitizeStoryDeck fixes missing thumbnail highlight, x% meter prefix, missin
   assert.ok(fixed.beats[0].subHi && fixed.beats[0].subHi.length > 0, 'subHi auto-filled');
 });
 
-const docSample = JSON.parse(await readFile(new URL('../decks/chenab-bridge-wind.json', import.meta.url), 'utf8'));
+const docSample = JSON.parse(await readFile(new URL('../src/sample-editorial-doc-deck.json', import.meta.url), 'utf8'));
 ok('EditorialDocDeck v4: timing helpers and documentary Foley SFX track align cleanly', () => {
   assert.ok(isEditorialDocDeck(docSample));
   const dur = totalDuration(docSample);

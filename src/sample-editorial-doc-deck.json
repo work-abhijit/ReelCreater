@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 4,
+  "id": "chenab-bridge-wind",
+  "title": "How India's 359m Chenab Rail Bridge Survives 266 km/h Winds",
+  "channelHandle": "@TechDecoded30s",
+  "brandTitle": "Tech Decoded",
+  "ctaPrompt": "To get the full structural blueprint, comment",
+  "ctaKeyword": "BRIDGE",
+  "showCaptions": true,
+  "thumbnail": {
+    "kicker": "CHENAB BRIDGE · 359M",
+    "headline": "266 KM/H STORM PROOF",
+    "highlight": "266 KM/H",
+    "stat": "359 m",
+    "emoji": "🚄",
+    "accent": "amber"
+  },
+  "beats": [
+    {
+      "mode": "three-gorge",
+      "duration": 6.8,
+      "accent": "blue",
+      "headline": "Won't bend at 266 km/h",
+      "highlight": "266 km/h",
+      "subBadge": "Chenab Rail Bridge · 359 m",
+      "uiVariant": "specs-compare",
+      "source": {
+        "label": "Ministry of Railways",
+        "detail": "Udhampur–Srinagar–Baramulla Link"
+      },
+      "callouts": [
+        {
+          "label": "359m Rail Deck",
+          "x": 28,
+          "y": 36,
+          "targetX": 44,
+          "targetY": 25,
+          "tone": "accent"
+        },
+        {
+          "label": "Eiffel 324m",
+          "x": 54,
+          "y": 53,
+          "targetX": 81,
+          "targetY": 48,
+          "tone": "dark"
+        }
+      ],
+      "subs": [
+        "266 km/h toofan mein bhi yeh 359m rail bridge toot-ta kyun nahi?",
+        "Eiffel Tower se bhi 35m ooncha!"
+      ],
+      "voiceSubs": [
+        "दो सौ छियासठ की आंधी में भी ये ब्रिज टूटता क्यों नहीं?",
+        "एफिल टावर से पैंतीस मीटर ऊँचा!"
+      ]
+    },
+    {
+      "mode": "media-ui",
+      "duration": 6.2,
+      "accent": "coral",
+      "headline": "1964 Dhanushkodi lesson",
+      "highlight": "1964",
+      "subBadge": "Pamban Tragedy · Cyclone Gusts",
+      "media": "doc-assets/chenab-bridge-wind/pamban_old.jpg",
+      "uiVariant": "cyclone-1964",
+      "source": {
+        "label": "1964 Pamban Cyclone",
+        "detail": "115+ passengers lost on exposed span"
+      },
+      "subs": [
+        "1964 Dhanushkodi cyclone ne puri train samundar mein gira di thi.",
+        "Engineers ne yeh galti phir nahi dohraayi."
+      ],
+      "voiceSubs": [
+        "साल चौंसठ के तूफ़ान में पूरी ट्रेन समुद्र में बह गई थी।",
+        "पर यहाँ वो गलती नामुमकिन है।"
+      ]
+    },
+    {
+      "mode": "media-ui",
+      "duration": 6.4,
+      "accent": "amber",
+      "headline": "Blocked winter mountain roads",
+      "highlight": "winter",
+      "subBadge": "NH-44 Landslides & Gorge Snow",
+      "media": "doc-assets/chenab-bridge-wind/chenab_main.jpg",
+      "mediaCrop": "top-clean",
+      "uiVariant": "wind-cutoff",
+      "subs": [
+        "Barf aur landslides Kashmir ke highways mahino band rakhte hain.",
+        "Isliye all-weather rail link zaroori tha."
+      ],
+      "voiceSubs": [
+        "बर्फ से कश्मीर के रास्ते महीनों बंद रहते हैं।",
+        "इसलिए पक्का रेल लिंक ज़रूरी था।"
+      ]
+    },
+    {
+      "mode": "map-dem",
+      "duration": 8.2,
+      "accent": "amber",
+      "headline": "Above the 359m gorge",
+      "highlight": "359m",
+      "subBadge": "Reasi District · River Chenab DEM",
+      "media": "doc-assets/chenab-bridge-wind/map_dem.mp4",
+      "mapBar": {
+        "left": "Kauri End",
+        "right": "Bakkal End",
+        "statLeft": "Span: 1,315 m",
+        "statRight": "Arch: 467 m"
+      },
+      "source": {
+        "label": "OpenFreeMap + AWS Terrarium DEM",
+        "detail": "1,315 m viaduct · 467 m main steel arch"
+      },
+      "subs": [
+        "Reasi ki V-shaped ghati teez hawa ko wind tunnel banati hai.",
+        "Jahan gusts sidha bridge par takrate hain."
+      ],
+      "voiceSubs": [
+        "रियासी की वी शेप्ड घाटी हवा को विंड टनल बना देती है।",
+        "जहाँ झोंके सीधे ब्रिज से टकराते हैं।"
+      ]
+    },
+    {
+      "mode": "three-xray",
+      "duration": 6.8,
+      "accent": "blue",
+      "headline": "Steel arch filled with concrete",
+      "highlight": "concrete",
+      "subBadge": "Concrete-Filled Steel Tubes (CFST)",
+      "source": {
+        "label": "28,660 tonnes Steel",
+        "detail": "Composite box arch ribs absorb wind flutter"
+      },
+      "callouts": [
+        {
+          "label": "Concrete Core",
+          "x": 30,
+          "y": 54,
+          "targetX": 46,
+          "targetY": 34,
+          "tone": "accent"
+        },
+        {
+          "label": "Steel Box Truss",
+          "x": 68,
+          "y": 60,
+          "targetX": 68,
+          "targetY": 37,
+          "tone": "dark"
+        }
+      ],
+      "subs": [
+        "Yeh arch khokhla nahi — steel tubes mein special concrete bhara hai.",
+        "Jo wind vibration ko khatam karta hai."
+      ],
+      "voiceSubs": [
+        "ये आर्च खोखला नहीं, स्टील में कंक्रीट भरा है।",
+        "जो सारा कंपन सोख लेता है।"
+      ]
+    },
+    {
+      "mode": "three-wind",
+      "duration": 7.0,
+      "accent": "blue",
+      "headline": "Twin-deck aerodynamic wind slot",
+      "highlight": "wind slot",
+      "subBadge": "1.2 m Center Pressure-Relief Gap",
+      "source": {
+        "label": "IIT Delhi Wind Tunnel Tested",
+        "detail": "Separated decks prevent vortex shedding"
+      },
+      "callouts": [
+        {
+          "label": "1.2m Vent Gap",
+          "x": 66,
+          "y": 36,
+          "targetX": 50,
+          "targetY": 49,
+          "tone": "accent"
+        },
+        {
+          "label": "Chamfered Girder",
+          "x": 28,
+          "y": 58,
+          "targetX": 42,
+          "targetY": 53,
+          "tone": "dark"
+        }
+      ],
+      "subs": [
+        "Solid deck ke badle beech mein 1.2m ka open gap diya hai.",
+        "Taki teez hawa bina pressure banaye nikal jaaye."
+      ],
+      "voiceSubs": [
+        "बीच में एक दशमलव दो मीटर का खुला गैप दिया है।",
+        "ताकि हवा दबाव बनाए बिना निकल जाए।"
+      ]
+    },
+    {
+      "mode": "three-damper",
+      "duration": 6.8,
+      "accent": "coral",
+      "headline": "Zone V shock & blast anchors",
+      "highlight": "Zone V",
+      "subBadge": "Hydraulic Dampers · 40 kg TNT Rated",
+      "source": {
+        "label": "Seismic Zone V Design",
+        "detail": "Lead-rubber isolators + hydraulic dampers"
+      },
+      "callouts": [
+        {
+          "label": "Lead-Rubber Pad",
+          "x": 33,
+          "y": 36,
+          "targetX": 47,
+          "targetY": 49,
+          "tone": "accent"
+        },
+        {
+          "label": "Hydraulic Damper",
+          "x": 62,
+          "y": 63,
+          "targetX": 87,
+          "targetY": 52,
+          "tone": "dark"
+        }
+      ],
+      "subs": [
+        "Zone V quake aur 40 kg blast ke liye heavy dampers lage hain.",
+        "Niche zameen hilegi, par track steady rahega."
+      ],
+      "voiceSubs": [
+        "भूकंप और ब्लास्ट झेलने को हाइड्रोलिक डैम्पर्स लगे हैं।",
+        "नीचे ज़मीन हिलेगी, पर ट्रैक स्थिर रहेगा।"
+      ]
+    },
+    {
+      "mode": "media-ui",
+      "duration": 6.8,
+      "accent": "blue",
+      "headline": "90 km/h automatic train cutoff",
+      "highlight": "90 km/h",
+      "subBadge": "Live Anemometer Signal Interlock",
+      "media": "doc-assets/chenab-bridge-wind/chenab_aerial.jpg",
+      "uiVariant": "anemometer",
+      "quote": {
+        "text": "\"At 90 km/h gusts, sensors automatically lock signals red before risk reaches the deck.\"",
+        "author": "Northern Railway Safety Protocol",
+        "meta": "120-Year Design Life · Continuous Telemetry"
+      },
+      "source": {
+        "label": "Northern Railway USBRL",
+        "detail": "Automated wind speed cutoff"
+      },
+      "subs": [
+        "90 km/h cross hote hi sensors train signal red kar dete hain.",
+        "120 saal tak yeh bridge bilkul safe rahega."
+      ],
+      "voiceSubs": [
+        "नब्बे की हवा पर सिग्नल तुरंत लाल हो जाते हैं।",
+        "एक सौ बीस साल तक ब्रिज सेफ है।"
+      ]
+    },
+    {
+      "mode": "cta-cube",
+      "duration": 3.2,
+      "accent": "amber",
+      "headline": "Tech Decoded",
+      "highlight": "Tech Decoded",
+      "subs": [
+        "Blueprint chahiye? Comment BRIDGE."
+      ],
+      "voiceSubs": [
+        "पूरा ब्लूप्रिंट चाहिए? कमेंट में ब्रिज लिखो।"
+      ]
+    }
+  ]
+}
