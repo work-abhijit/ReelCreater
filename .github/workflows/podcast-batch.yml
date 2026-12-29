@@ -1,0 +1,418 @@
+name: Podcast Shorts 20-Clip Batch
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_youtube:
+        description: "YouTube mode (dry-run stages private GitHub Releases only)"
+        type: choice
+        default: "dry-run"
+        options:
+          - dry-run
+          - private
+          - unlisted
+          - public
+      skip_existing_releases:
+        description: "Skip clips that already have a complete podcast-<id> release in DATA_REPO"
+        type: boolean
+        default: true
+      filter_ids:
+        description: "Optional comma-separated clip IDs to run (blank = all 20 from manifest.json)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  CHROME_PATH: /usr/bin/google-chrome-stable
+
+jobs:
+  prepare:
+    name: Plan 4 Shards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      shards_json: ${{ steps.plan.outputs.shards_json }}
+      all_ids: ${{ steps.plan.outputs.all_ids }}
+      pending_count: ${{ steps.plan.outputs.pending_count }}
+    steps:
+      - name: Verify private data repo config
+        run: |
+          if [ -z "${{ vars.DATA_REPO }}" ] || [ -z "${{ secrets.DATA_REPO_TOKEN }}" ]; then
+            echo "::error::Set repository variable DATA_REPO and secret DATA_REPO_TOKEN."
+            exit 1
+          fi
+
+      - name: Checkout private data repo
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: _data
+          fetch-depth: 1
+
+      - name: Build balanced shard plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          SKIP_EXISTING: ${{ inputs.skip_existing_releases }}
+          FILTER_IDS: ${{ inputs.filter_ids }}
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const { execFileSync } = require("child_process");
+
+          const manifest = JSON.parse(fs.readFileSync("_data/jobs/manifest.json", "utf8"));
+          let ids = Array.isArray(manifest.ids) ? manifest.ids : [];
+          const filterRaw = (process.env.FILTER_IDS || "").trim();
+          if (filterRaw) {
+            const want = new Set(filterRaw.split(",").map((s) => s.trim()).filter(Boolean));
+            ids = ids.filter((id) => want.has(id));
+          }
+          if (ids.length === 0) {
+            throw new Error("No clip IDs matched manifest / filter_ids.");
+          }
+
+          const pending = [];
+          for (const id of ids) {
+            if (!fs.existsSync(`_data/jobs/${id}.json`)) {
+              throw new Error(`Missing job config: _data/jobs/${id}.json`);
+            }
+            if (process.env.SKIP_EXISTING === "true") {
+              try {
+                const raw = execFileSync(
+                  "gh",
+                  ["release", "view", `podcast-${id}`, "-R", process.env.DATA_REPO, "--json", "assets"],
+                  { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
+                );
+                const assets = new Set((JSON.parse(raw).assets || []).map((a) => a.name));
+                if (assets.has(`${id}.mp4`) && assets.has(`${id}-thumb.jpg`) && assets.has(`${id}.meta.json`)) {
+                  console.log(`SKIP ${id} (release podcast-${id} already has all 3 assets)`);
+                  continue;
+                }
+              } catch {
+                // Release does not exist yet
+              }
+            }
+            pending.push(id);
+          }
+
+          const shards = { "0": [], "1": [], "2": [], "3": [] };
+          pending.forEach((id, i) => {
+            shards[String(i % 4)].push(id);
+          });
+
+          const out = process.env.GITHUB_OUTPUT;
+          fs.appendFileSync(out, `shards_json=${JSON.stringify(shards)}\n`);
+          fs.appendFileSync(out, `all_ids=${JSON.stringify(ids)}\n`);
+          fs.appendFileSync(out, `pending_count=${pending.length}\n`);
+          console.log("Shard plan:", JSON.stringify(shards, null, 2));
+          EOF
+
+  produce:
+    name: Shard ${{ matrix.shard }}
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - name: Check shard worklist
+        id: shard
+        env:
+          SHARDS_JSON: ${{ needs.prepare.outputs.shards_json }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const shards = JSON.parse(process.env.SHARDS_JSON);
+          const list = shards[String(process.env.SHARD)] || [];
+          const out = process.env.GITHUB_OUTPUT;
+          fs.appendFileSync(out, `has_work=${list.length > 0}\n`);
+          fs.appendFileSync(out, `ids_json=${JSON.stringify(list)}\n`);
+          fs.appendFileSync(out, `ids_space=${list.join(" ")}\n`);
+          console.log(`Shard ${process.env.SHARD} (${list.length} clips): ${list.join(", ") || "(empty)"}`);
+          EOF
+
+      - name: Checkout repository
+        if: steps.shard.outputs.has_work == 'true'
+        uses: actions/checkout@v7
+
+      - name: Checkout private data repo
+        if: steps.shard.outputs.has_work == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: _data
+          fetch-depth: 1
+
+      - name: Hydrate existing decks and analytics from DATA_REPO
+        if: steps.shard.outputs.has_work == 'true'
+        run: |
+          mkdir -p decks
+          cp -f _data/decks/*.json decks/ 2>/dev/null || true
+          if [ -d _data/analytics ]; then
+            mkdir -p analytics
+            cp -rf _data/analytics/* analytics/ 2>/dev/null || true
+          fi
+
+      - name: Setup Node.js 22
+        if: steps.shard.outputs.has_work == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install system packages (ffmpeg, Python venv, fonts, Chromium libs)
+        if: steps.shard.outputs.has_work == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            ffmpeg python3 python3-venv python3-pip \
+            fonts-inter fonts-jetbrains-mono fonts-noto-core fonts-noto-color-emoji \
+            libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 libpango-1.0-0 libcairo2
+          fc-cache -f
+
+      - name: Install npm dependencies
+        if: steps.shard.outputs.has_work == 'true'
+        run: npm ci
+
+      - name: Restore Python venv & Whisper/YuNet model cache
+        if: steps.shard.outputs.has_work == 'true'
+        uses: actions/cache@v6
+        with:
+          path: |
+            .venv
+            ~/.cache/huggingface
+            ~/.cache/face_detection_yunet_2023mar.onnx
+          key: podcast-py-${{ runner.os }}-v1
+          restore-keys: |
+            podcast-py-${{ runner.os }}-
+
+      - name: Ensure Python dependencies (faster-whisper, opencv, numpy)
+        if: steps.shard.outputs.has_work == 'true'
+        run: |
+          if [ ! -x .venv/bin/python3 ] || ! .venv/bin/python3 -c "import faster_whisper, cv2, numpy" 2>/dev/null; then
+            python3 -m venv .venv
+            .venv/bin/pip install --upgrade pip -q
+            .venv/bin/pip install -q faster-whisper opencv-python-headless numpy
+          fi
+          echo "${PWD}/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Unit tests & TypeScript typecheck
+        if: steps.shard.outputs.has_work == 'true' && matrix.shard == 0
+        run: |
+          npm test
+          npm run typecheck
+          npm run validate
+
+      - name: Slice CDN video, face-track (YuNet), transcribe & validate decks
+        if: steps.shard.outputs.has_work == 'true'
+        env:
+          IDS_SPACE: ${{ steps.shard.outputs.ids_space }}
+        run: |
+          set -euo pipefail
+          for ID in $IDS_SPACE; do
+            JOB="_data/jobs/${ID}.json"
+            echo "=== [${ID}] Clip, Track & Transcribe ==="
+            for attempt in 1 2; do
+              if node scripts/clip-podcast.mjs --config "$JOB" --no-render; then
+                break
+              fi
+              if [ "$attempt" -eq 2 ]; then
+                echo "::error::clip-podcast failed twice for ${ID}"
+                exit 1
+              fi
+              echo "Transient error for ${ID}; retrying in 5s..."
+              sleep 5
+            done
+            node scripts/validate-deck.mjs "decks/${ID}.json"
+          done
+
+      - name: Batch render 1080x1920 Shorts, Thumbnails & QA Gate
+        if: steps.shard.outputs.has_work == 'true'
+        env:
+          IDS_SPACE: ${{ steps.shard.outputs.ids_space }}
+        run: |
+          set -euo pipefail
+          DECK_ARGS=()
+          for ID in $IDS_SPACE; do
+            DECK_ARGS+=("decks/${ID}.json")
+          done
+          node scripts/render-batch.mjs --decks "${DECK_ARGS[@]}" --concurrency 2
+
+      - name: Dry-run publish check & stage private Releases in DATA_REPO
+        if: steps.shard.outputs.has_work == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          SHARD: ${{ matrix.shard }}
+          IDS_SPACE: ${{ steps.shard.outputs.ids_space }}
+          INPUT_PUB: ${{ inputs.publish_youtube }}
+          LIVE_VAR: ${{ vars.YT_LIVE_PUBLISH }}
+          YT_DEFAULT_PRIVACY: ${{ vars.YT_DEFAULT_PRIVACY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p staged-decks staged-out
+          for ID in $IDS_SPACE; do
+            if [ "$LIVE_VAR" = "true" ] && [ "$INPUT_PUB" != "dry-run" ]; then
+              node scripts/publish-youtube.mjs \
+                --deck "decks/${ID}.json" \
+                --video "out/${ID}.mp4" \
+                --thumb "out/${ID}-thumb.jpg" \
+                --meta "out/${ID}.meta.json" \
+                --privacy "$INPUT_PUB"
+            else
+              echo "• [${ID}] Dry-run YouTube metadata check (no live upload)"
+              node scripts/publish-youtube.mjs \
+                --deck "decks/${ID}.json" \
+                --video "out/${ID}.mp4" \
+                --thumb "out/${ID}-thumb.jpg" \
+                --meta "out/${ID}.meta.json" \
+                --dry-run
+            fi
+
+            TAG="podcast-${ID}"
+            gh release delete "$TAG" -R "$DATA_REPO" -y --cleanup-tag 2>/dev/null || true
+            gh api -X DELETE "repos/${DATA_REPO}/git/refs/tags/${TAG}" 2>/dev/null || true
+            NOTES=$(mktemp)
+            node -e '
+              const fs = require("fs");
+              const d = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+              const m = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+              console.log([
+                `# ${m.title || d.title}`,
+                "",
+                `- **ID:** ${d.id}`,
+                `- **Show:** ${d.showTitle} (${d.episodeLabel})`,
+                `- **Duration:** ${Number(d.duration || 0).toFixed(1)}s`,
+                `- **Source:** ${d.sourceUrl}`,
+                `- **License:** ${d.license}`,
+                `- **Rendered by:** GitHub Actions batch shard ${process.env.SHARD} (run ${process.env.GITHUB_RUN_ID})`
+              ].join("\n"));
+            ' "decks/${ID}.json" "out/${ID}.meta.json" > "$NOTES"
+
+            gh release create "$TAG" \
+              "out/${ID}.mp4" "out/${ID}-thumb.jpg" "out/${ID}.meta.json" \
+              --repo "$DATA_REPO" \
+              --title "Staged: ${ID}" \
+              --notes-file "$NOTES"
+            rm -f "$NOTES"
+
+            cp -f "decks/${ID}.json" "staged-decks/${ID}.json"
+            cp -f "out/${ID}.mp4" "out/${ID}-thumb.jpg" "out/${ID}.meta.json" staged-out/
+          done
+
+      - name: Upload shard decks artifact
+        if: steps.shard.outputs.has_work == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: batch-decks-shard-${{ matrix.shard }}
+          path: staged-decks/*.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload shard rendered Shorts artifact
+        if: steps.shard.outputs.has_work == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: podcast-batch-shard-${{ matrix.shard }}
+          path: |
+            staged-out/*.mp4
+            staged-out/*-thumb.jpg
+            staged-out/*.meta.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+  finalize:
+    name: Sync Decks & Verify All Releases
+    needs: [prepare, produce]
+    if: always() && needs.prepare.result == 'success' && needs.produce.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Checkout private data repo
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: _data
+          fetch-depth: 1
+
+      - name: Download shard decks
+        if: needs.prepare.outputs.pending_count != '0'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: batch-decks-shard-*
+          path: _shard_decks
+          merge-multiple: true
+
+      - name: Sync generated decks to DATA_REPO
+        if: needs.prepare.outputs.pending_count != '0'
+        run: |
+          mkdir -p _data/decks
+          if ls _shard_decks/*.json >/dev/null 2>&1; then
+            cp -f _shard_decks/*.json _data/decks/
+          fi
+          git -C _data config user.name "podcast-batch-bot"
+          git -C _data config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C _data add decks
+          if ! git -C _data diff --cached --quiet; then
+            git -C _data commit -m "chore: sync batch-generated decks (run ${{ github.run_id }})"
+            git -C _data push
+          else
+            echo "No deck diffs to commit."
+          fi
+
+      - name: Verify all expected Releases in DATA_REPO
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          ALL_IDS: ${{ needs.prepare.outputs.all_ids }}
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const { execFileSync } = require("child_process");
+
+          const ids = JSON.parse(process.env.ALL_IDS);
+          const rows = ["| # | Clip ID | Release Tag | MP4 MB | Assets |", "|---|---|---|---:|---|"];
+          let ok = 0;
+
+          ids.forEach((id, idx) => {
+            const tag = `podcast-${id}`;
+            const raw = execFileSync(
+              "gh",
+              ["release", "view", tag, "-R", process.env.DATA_REPO, "--json", "tagName,url,assets"],
+              { encoding: "utf8" }
+            );
+            const rel = JSON.parse(raw);
+            const byName = Object.fromEntries((rel.assets || []).map((a) => [a.name, a.size]));
+            const want = [`${id}.mp4`, `${id}-thumb.jpg`, `${id}.meta.json`];
+            for (const name of want) {
+              if (!byName[name] || byName[name] <= 0) {
+                throw new Error(`Missing or empty asset ${name} in release ${tag}`);
+              }
+            }
+            const mb = (byName[`${id}.mp4`] / (1024 * 1024)).toFixed(1);
+            rows.push(`| ${idx + 1} | \`${id}\` | [\`${tag}\`](${rel.url}) | ${mb} MB | 3/3 |`);
+            ok++;
+          });
+
+          const summary = `## Podcast Batch Verified: ${ok}/${ids.length} Releases\n\n` + rows.join("\n") + "\n";
+          console.log(summary);
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          }
+          EOF
