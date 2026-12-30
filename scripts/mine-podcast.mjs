@@ -504,7 +504,7 @@ export async function runMiner() {
       hookTop: pkg.hookTop,
       hookHeadline: pkg.hookHeadline,
       hookHighlight: pkg.hookHighlight,
-      hookDuration: 3.6,
+      hookDuration: 2.6,
       ctaQuestion: pkg.ctaQuestion,
       ctaPrompt: pkg.ctaPrompt,
       thumbnail: pkg.thumbnail,

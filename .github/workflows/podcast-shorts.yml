@@ -7,7 +7,7 @@ name: podcast-shorts
 
 on:
   schedule:
-    - cron: "0 10 * * *"              # 15:30 IST daily (1 fresh Short/day; publish-queue handles 3 staged Shorts/day)
+    - cron: "30 9 * * *"              # 15:00 IST daily (1 fresh Short/day; publish-queue handles 4 staged Shorts/day = 5/day total)
   workflow_dispatch:
     inputs:
       feed:
