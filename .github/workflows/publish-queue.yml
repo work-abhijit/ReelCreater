@@ -1,0 +1,170 @@
+name: Publish Staged Shorts Queue
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # Daily 14:30 IST (after YouTube API quota reset at 13:30 IST)
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Number of staged Shorts to upload & schedule today (1-5 within 10k API quota)"
+        type: choice
+        default: "3"
+        options: ["1", "2", "3", "4", "5"]
+      dry_run:
+        description: "Plan slots and validate metadata without uploading to YouTube"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-queue
+  cancel-in-progress: false
+
+jobs:
+  schedule-next:
+    name: Upload & Schedule Next Staged Shorts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Verify config
+        run: |
+          if [ -z "${{ vars.DATA_REPO }}" ] || [ -z "${{ secrets.DATA_REPO_TOKEN }}" ]; then
+            echo "::error::Set DATA_REPO and DATA_REPO_TOKEN."
+            exit 1
+          fi
+          if [ "${{ inputs.dry_run }}" != "true" ] && { [ -z "${{ secrets.YT_CLIENT_ID }}" ] || [ -z "${{ secrets.YT_CLIENT_SECRET }}" ] || [ -z "${{ secrets.YT_REFRESH_TOKEN }}" ]; }; then
+            echo "::error::Set YT_CLIENT_ID, YT_CLIENT_SECRET, and YT_REFRESH_TOKEN."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Checkout private data repo
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: _data
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Upload & schedule next queued Shorts (09:00, 14:00, 20:00 IST)
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_AUTO_COMMENT: ${{ vars.YT_AUTO_COMMENT }}
+          COUNT: ${{ inputs.count || '3' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const path = require("path");
+          const { execFileSync } = require("child_process");
+
+          const count = Math.min(5, Math.max(1, Number(process.env.COUNT || 3)));
+          const dryRun = process.env.DRY_RUN === "true";
+          const pubFile = "_data/published.json";
+          const published = fs.existsSync(pubFile) ? JSON.parse(fs.readFileSync(pubFile, "utf8")) : {};
+
+          // Collect ordered IDs from all staged manifests (Batch 1, Batch 2, etc.)
+          const manifests = ["_data/jobs/manifest.json", "_data/jobs_batch2/manifest.json"];
+          const queue = [];
+          const seen = new Set();
+          for (const mf of manifests) {
+            if (!fs.existsSync(mf)) continue;
+            const ids = JSON.parse(fs.readFileSync(mf, "utf8")).ids || [];
+            for (const id of ids) {
+              if (!seen.has(id) && !published[id]?.youtube?.id) {
+                seen.add(id);
+                queue.push(id);
+              }
+            }
+          }
+
+          console.log(`Queued unpublished staged Shorts: ${queue.length}`);
+          const batch = queue.slice(0, count);
+          if (!batch.length) {
+            console.log("All staged Shorts are already published/scheduled.");
+            process.exit(0);
+          }
+
+          // Find latest already-scheduled timestamp so new slots never collide
+          let anchorMs = Date.now() + 30 * 60 * 1000;
+          for (const entry of Object.values(published)) {
+            const pa = entry?.youtube?.publishAt;
+            if (pa) {
+              const t = Date.parse(pa);
+              if (!Number.isNaN(t) && t > anchorMs) anchorMs = t;
+            }
+          }
+
+          // IST slots in UTC: 03:30 (09:00 IST), 08:30 (14:00 IST), 14:30 (20:00 IST)
+          const UTC_SLOTS = [[3, 30], [8, 30], [14, 30]];
+          function nextSlots(afterMs, n) {
+            const slots = [];
+            const d = new Date(afterMs);
+            d.setUTCHours(0, 0, 0, 0);
+            for (let day = 0; day < 30 && slots.length < n; day++) {
+              for (const [hh, mm] of UTC_SLOTS) {
+                const cand = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + day, hh, mm, 0, 0);
+                if (cand > afterMs + 15 * 60 * 1000) {
+                  slots.push(new Date(cand).toISOString());
+                  if (slots.length >= n) break;
+                }
+              }
+            }
+            return slots;
+          }
+
+          const slots = nextSlots(anchorMs, batch.length);
+          fs.mkdirSync("/tmp/pub_queue", { recursive: true });
+
+          batch.forEach((id, idx) => {
+            const slot = slots[idx];
+            const dir = `/tmp/pub_queue/${id}`;
+            fs.mkdirSync(dir, { recursive: true });
+            execFileSync(
+              "gh",
+              ["release", "download", `podcast-${id}`, "-R", process.env.DATA_REPO, "-D", dir, "--clobber"],
+              { stdio: "inherit" }
+            );
+            const deckPath = `_data/decks/${id}.json`;
+            const args = [
+              "scripts/publish-youtube.mjs",
+              "--deck", deckPath,
+              "--video", `${dir}/${id}.mp4`,
+              "--thumb", `${dir}/${id}-thumb.jpg`,
+              "--meta", `${dir}/${id}.meta.json`,
+              "--publish-at", slot,
+              "--state", pubFile,
+            ];
+            if (dryRun) args.push("--dry-run");
+            console.log(`=== [${idx + 1}/${batch.length}] ${id} -> ${slot} ===`);
+            execFileSync("node", args, { stdio: "inherit" });
+          });
+          EOF
+
+      - name: Commit updated published.json to DATA_REPO
+        if: inputs.dry_run != true
+        run: |
+          git -C _data config user.name "reel-bot"
+          git -C _data config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C _data add published.json
+          if ! git -C _data diff --cached --quiet; then
+            git -C _data commit -m "chore: schedule queued Shorts (run ${{ github.run_id }})"
+            git -C _data pull --rebase
+            git -C _data push
+          else
+            echo "published.json unchanged."
+          fi

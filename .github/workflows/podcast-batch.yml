@@ -20,6 +20,10 @@ on:
         description: "Optional comma-separated clip IDs to run (blank = all 20 from manifest.json)"
         type: string
         default: ""
+      jobs_dir:
+        description: "Subdirectory inside DATA_REPO containing manifest.json & job JSONs"
+        type: string
+        default: "jobs"
 
 permissions:
   contents: read
@@ -59,12 +63,14 @@ jobs:
           DATA_REPO: ${{ vars.DATA_REPO }}
           SKIP_EXISTING: ${{ inputs.skip_existing_releases }}
           FILTER_IDS: ${{ inputs.filter_ids }}
+          JOBS_DIR: ${{ inputs.jobs_dir || 'jobs' }}
         run: |
           node - <<'EOF'
           const fs = require("fs");
           const { execFileSync } = require("child_process");
 
-          const manifest = JSON.parse(fs.readFileSync("_data/jobs/manifest.json", "utf8"));
+          const jobsDir = (process.env.JOBS_DIR || "jobs").replace(/[^a-zA-Z0-9_-]/g, "");
+          const manifest = JSON.parse(fs.readFileSync(`_data/${jobsDir}/manifest.json`, "utf8"));
           let ids = Array.isArray(manifest.ids) ? manifest.ids : [];
           const filterRaw = (process.env.FILTER_IDS || "").trim();
           if (filterRaw) {
@@ -77,8 +83,8 @@ jobs:
 
           const pending = [];
           for (const id of ids) {
-            if (!fs.existsSync(`_data/jobs/${id}.json`)) {
-              throw new Error(`Missing job config: _data/jobs/${id}.json`);
+            if (!fs.existsSync(`_data/${jobsDir}/${id}.json`)) {
+              throw new Error(`Missing job config: _data/${jobsDir}/${id}.json`);
             }
             if (process.env.SKIP_EXISTING === "true") {
               try {
@@ -216,10 +222,12 @@ jobs:
         if: steps.shard.outputs.has_work == 'true'
         env:
           IDS_SPACE: ${{ steps.shard.outputs.ids_space }}
+          JOBS_DIR: ${{ inputs.jobs_dir || 'jobs' }}
         run: |
           set -euo pipefail
+          JOBS_DIR_CLEAN="${JOBS_DIR//[^a-zA-Z0-9_-]/}"
           for ID in $IDS_SPACE; do
-            JOB="_data/jobs/${ID}.json"
+            JOB="_data/${JOBS_DIR_CLEAN}/${ID}.json"
             echo "=== [${ID}] Clip, Track & Transcribe ==="
             for attempt in 1 2; do
               if node scripts/clip-podcast.mjs --config "$JOB" --no-render; then

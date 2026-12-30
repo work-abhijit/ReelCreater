@@ -379,7 +379,7 @@ function findAnchor(words, phrase, afterIdx = 0) {
   return best[0] >= 0.6 ? best : null;
 }
 
-function alignAudioCuts(cand, cid) {
+export function alignAudioCuts(cand, cid) {
   const tmpDir = path.join(ROOT, 'out', '.probe');
   mkdirSync(tmpDir, { recursive: true });
   const wav = path.join(tmpDir, `${cid}.wav`);
