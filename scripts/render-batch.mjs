@@ -72,7 +72,7 @@ for (let idx = 0; idx < deckFiles.length; idx++) {
   }
 
   const compId = isBreakout ? 'BreakoutShort' : isPodcastClipDeck(deck) ? 'PodcastClipReel' : isEditorialDocDeck(deck) ? 'EditorialDocReel' : isStoryDeck(deck) ? 'ViralShort' : 'Reel';
-  const glOpts = compId === 'EditorialDocReel' ? { chromiumOptions: { gl: 'swangle' } } : {};
+  const glOpts = compId === 'EditorialDocReel' || compId === 'BreakoutShort' ? { chromiumOptions: { gl: 'swangle' } } : {};
   const inputProps = { deck };
   const composition = await selectComposition({ serveUrl, id: compId, inputProps, ...glOpts });
 

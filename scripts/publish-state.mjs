@@ -160,33 +160,47 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
     ? [...new Set((readFileSync(briefFile, 'utf8').match(/https?:\/\/[^\s)>"']+/g) || []).slice(0, 5))]
     : [];
 
+  const isBreakout3d = isBreakout && (deck.archetype === '3d-cutaway' || (deck.beats || []).some((x) => x.sceneType === 'three-diorama'));
   const rawYtTitle = ytSafe(meta.youtube?.title || hookTitle).trim();
   const ytTitle = (isBreakout || isPodcastClip) ? ensureShortsTag(rawYtTitle, 95) : isLongForm ? rawYtTitle.slice(0, 100) : rawYtTitle.slice(0, 72);
+  const cleanLine = (s) => String(s || '').replace(/#(?:viral|fyp)\b/gi, '').trim();
   const ytDescParts = [
-    meta.youtube?.description || [impactLine, '', fixNote, '', closeQuestion, (isBreakout || isPodcastClip) ? closeCta : ''].filter(Boolean).join('\n'),
-    isBreakout
-      ? '\n#shorts #tech #ai #explained #techdecoded30s'
-      : isPodcastClip
-        ? '\n#shorts #podcast #tech #ai #techdecoded30s'
-        : isLongForm
-          ? '\n#TechHindi #UPI #CyberSecurity #SystemDesign'
-          : '\n#shorts #3danimation #hindifacts #techhindi',
+    cleanLine(meta.youtube?.description) || [impactLine, '', fixNote, isBreakout3d ? '' : closeQuestion, (!isBreakout3d && isPodcastClip) ? closeCta : ''].filter(Boolean).join('\n'),
+    isBreakout3d
+      ? '\n#3danimation #sciencehindi #shorts'
+      : isBreakout
+        ? '\n#shorts #tech #ai #explained #techdecoded30s'
+        : isPodcastClip
+          ? '\n#shorts #podcast #tech #ai #techdecoded30s'
+          : isLongForm
+            ? '\n#TechHindi #UPI #CyberSecurity #SystemDesign'
+            : '\n#shorts #3danimation #hindifacts #techhindi',
   ].filter(Boolean);
   const ytDescription = truncateBytes(ytSafe(ytDescParts.join('\n')), 4900);
   const ytTags = dedupeTags([
     ...(Array.isArray(deck.tags) ? deck.tags.map(ytSafe) : []),
     ...(meta.youtube?.tags || []).map(ytSafe).slice(0, 4),
-    ...(isBreakout ? ['shorts', 'tech', 'ai', 'explained', 'science'] : isPodcastClip ? ['shorts', 'podcast', 'tech', 'ai', 'technews'] : isLongForm ? ['tech hindi', 'UPI'] : ['shorts', '3d animation', 'hindi facts']),
-  ]).slice(0, 8);
+    ...(isBreakout3d ? ['3danimation', 'sciencehindi', 'shorts'] : isBreakout ? ['shorts', 'tech', 'ai', 'explained', 'science'] : isPodcastClip ? ['shorts', 'podcast', 'tech', 'ai', 'technews'] : isLongForm ? ['tech hindi', 'UPI'] : ['shorts', '3d animation', 'hindi facts']),
+  ])
+    .filter((t) => !/^(viral|fyp)$/i.test(t))
+    .slice(0, 8);
 
-  const igTags = dedupeHashtags(meta.instagram?.hashtags?.length ? meta.instagram.hashtags : ((isBreakout || isPodcastClip) ? ['#tech', '#ai', '#shorts', '#explained'] : DEFAULT_HASHTAGS)).slice(0, 10);
+  const igTags = dedupeHashtags(
+    meta.instagram?.hashtags?.length
+      ? meta.instagram.hashtags
+      : isBreakout3d
+        ? ['#3danimation', '#sciencehindi', '#shorts']
+        : (isBreakout || isPodcastClip)
+          ? ['#tech', '#ai', '#shorts', '#explained']
+          : DEFAULT_HASHTAGS,
+  )
+    .filter((h) => !/^#(viral|fyp)$/i.test(h))
+    .slice(0, 10);
   const igBody = meta.instagram?.caption || [
     `${hookTitle}`,
     '',
     `${impactLine}. ${fixNote}`,
-    '',
-    `❓ ${closeQuestion}`,
-    `🔖 ${closeCta}`,
+    ...(isBreakout3d ? [] : ['', `❓ ${closeQuestion}`, `🔖 ${closeCta}`]),
   ].join('\n');
   const igCaption = `${igBody.trim()}\n\n${igTags.join(' ')}`.slice(0, 2200);
   const defaultOffsetMs = Math.round(Math.max(1, hookDur * 0.55) * 1000);
@@ -197,9 +211,9 @@ export function loadMeta(deck, { metaPath = null, briefPath = null } = {}) {
       title: ytTitle,
       description: ytDescription,
       tags: ytTags,
-      categoryId: String(meta.youtube?.categoryId || '28'),
-      defaultLanguage: String(meta.youtube?.defaultLanguage || ((isBreakout || isPodcastClip) ? 'en' : 'hi')),
-      pinnedComment: ytSafe(meta.youtube?.pinnedComment || ((isBreakout || isPodcastClip) ? `${closeQuestion} ${closeCta}`.trim() : `${closeQuestion} 👇`)),
+      categoryId: String(meta.youtube?.categoryId || (isBreakout3d ? '27' : '28')),
+      defaultLanguage: String(meta.youtube?.defaultLanguage || (isBreakout3d ? 'hi' : (isBreakout || isPodcastClip) ? 'en' : 'hi')),
+      pinnedComment: ytSafe(meta.youtube?.pinnedComment || (isBreakout3d ? 'Agla kaunsa 3D cutaway dekhna chahte ho? 👇' : (isBreakout || isPodcastClip) ? `${closeQuestion} ${closeCta}`.trim() : `${closeQuestion} 👇`)),
     },
     instagram: {
       caption: igCaption,

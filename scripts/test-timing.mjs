@@ -28,7 +28,7 @@ ok('glowOpacities: fades in from dark, cross-fades in 0.8 s, never leaves [0,1]'
 
 import { readFile } from 'node:fs/promises';
 import { isBreakoutShortDeck, isEditorialDocDeck, isLongFormDeck, isPodcastClipDeck, isStoryDeck, storyBeatFractions } from '../src/timing.mjs';
-import { buildDocSfxSamples, buildEduSfxSamples } from '../src/edu-sfx.mjs';
+import { buildCutawayFoleySamples, buildDocSfxSamples, buildEduSfxSamples } from '../src/edu-sfx.mjs';
 
 const loaded = await loadDecks();
 const v1Loaded = loaded.filter(({ deck }) => !isStoryDeck(deck) && !isLongFormDeck(deck) && !isEditorialDocDeck(deck) && !isPodcastClipDeck(deck) && !isBreakoutShortDeck(deck));
@@ -252,6 +252,25 @@ ok('BreakoutShortDeck v6: isBreakoutShortDeck, beat boundaries, and totalDuratio
     if (i > 0) assert.ok(b.from >= breakoutSample.beats[i - 1].from);
   }
 });
+const liftDeckFoley = JSON.parse(await readFile(new URL('../decks/lift-fall-physics-3d.json', import.meta.url), 'utf8'));
+const foleyA = buildCutawayFoleySamples(liftDeckFoley.duration, liftDeckFoley.beats);
+const foleyB = buildCutawayFoleySamples(liftDeckFoley.duration, liftDeckFoley.beats);
+let foleyPeak = 0;
+for (let i = 0; i < foleyA.L.length; i++) {
+  const a = Math.abs(foleyA.L[i]);
+  if (a > foleyPeak) foleyPeak = a;
+}
+if (foleyA.L.length !== Math.round(liftDeckFoley.duration * 48000) || foleyA.R.length !== foleyA.L.length) {
+  throw new Error('Cutaway foley length mismatch');
+}
+if (foleyPeak <= 0.01) {
+  throw new Error('Cutaway foley amplitude unexpectedly silent');
+}
+if (foleyA.L[12000] !== foleyB.L[12000] || foleyA.R[48000] !== foleyB.R[48000]) {
+  throw new Error('Cutaway foley is not deterministic');
+}
+n++;
+
 console.log(`\n${n} checks passed`);
 
 

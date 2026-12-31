@@ -2,7 +2,7 @@
 // YouTube metadata must never contain '<' or '>' (the API answers 400 invalidDescription), and the description must
 // fit YouTube's 5000-byte limit. Checked on the kinds of text the LLM writes.
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { loadMeta, truncateBytes, ytSafe } from './publish-state.mjs';
@@ -65,6 +65,19 @@ ok('loadMeta handles v5 PodcastClipDeck with en language and attribution', () =>
   assert.match(youtube.title, /#Shorts$/);
   assert.match(youtube.description, /TWiT\.tv \(CC BY-NC-SA 4\.0\)/);
   assert.ok(!/[<>]/.test(youtube.pinnedComment));
+});
+
+ok('loadMeta enforces 3D niche hashtags (#3danimation #sciencehindi #shorts) and strips #viral/#fyp', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'meta3d-'));
+  const liftMetaDeck = JSON.parse(readFileSync(new URL('../decks/lift-fall-physics-3d.json', import.meta.url), 'utf8'));
+  liftMetaDeck.description = 'Girti lift ka 3D sach #viral #fyp';
+  const { youtube } = loadMeta(liftMetaDeck, { metaPath: path.join(dir, 'missing.json'), briefPath: path.join(dir, 'missing.md') });
+  assert.match(youtube.description, /#3danimation/);
+  assert.match(youtube.description, /#sciencehindi/);
+  assert.match(youtube.description, /#shorts/);
+  assert.ok(!/#viral|#fyp/i.test(youtube.description), `Forbidden hashtag remained: ${youtube.description}`);
+  assert.equal(youtube.defaultLanguage, 'hi');
+  assert.equal(youtube.categoryId, '27');
 });
 
 console.log(`\n${n} publish-metadata checks passed`);

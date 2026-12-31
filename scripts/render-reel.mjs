@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { validateDeck } from './validate-deck.mjs';
-import { beatEntries, isEditorialDocDeck, isPodcastClipDeck, isStoryDeck, totalDuration } from '../src/timing.mjs';
+import { beatEntries, isBreakoutShortDeck, isEditorialDocDeck, isPodcastClipDeck, isStoryDeck, totalDuration } from '../src/timing.mjs';
 import { writeSoundtrack, describe } from './make-audio.mjs';
 import { makeVoice, loadVoice, defaultEngine } from './make-voice.mjs';
 import { fetchBroll } from './fetch-broll.mjs';
@@ -22,8 +22,11 @@ const deck = JSON.parse(readFileSync(deckFile, 'utf8'));
 const errors = await validateDeck(deck);
 if (errors.length) { console.error(`✗ ${deckFile}\n  ${errors.join('\n  ')}`); process.exit(1); }
 
+const isBreakout = isBreakoutShortDeck(deck);
+const isPrebuiltAudio = isPodcastClipDeck(deck) || isBreakout;
+
 let voice = null;
-if (!process.argv.includes('--no-voice') && !isPodcastClipDeck(deck)) {
+if (!process.argv.includes('--no-voice') && !isPrebuiltAudio) {
   const engine = process.argv.includes('--fake-voice') ? 'fake' : arg('--voice-engine', defaultEngine());
   console.log(`• voiceover via ${engine === 'fake' ? 'FAKE placeholder' : engine}`);
   try { voice = await makeVoice(deck, { engine }); }
@@ -33,14 +36,19 @@ if (!process.argv.includes('--no-voice') && !isPodcastClipDeck(deck)) {
     if (process.argv.includes('--require-voice')) process.exit(1);
   }
 }
-if (!voice && !isPodcastClipDeck(deck)) console.log('• no voiceover: music + cues only');
+if (!voice && !isPrebuiltAudio) console.log('• no voiceover: music + cues only');
 if (voice?.fake) console.log('⚠ FAKE placeholder voice: do not publish this render');
 
-const snd = writeSoundtrack(deck, voice);
-console.log(`• soundtrack ${path.relative(root, snd.file)}  ${describe(snd)}`);
-const fitted = snd.deck;
+let fitted = deck;
+if (!isBreakout) {
+  const snd = writeSoundtrack(deck, voice);
+  console.log(`• soundtrack ${path.relative(root, snd.file)}  ${describe(snd)}`);
+  fitted = snd.deck;
+} else {
+  console.log(`• BreakoutShort v6 pre-mixed audio: public/${deck.audioFile} (${totalDuration(deck).toFixed(1)}s)`);
+}
 const total = totalDuration(fitted);
-if (voice && !isStoryDeck(fitted) && !isEditorialDocDeck(fitted) && !isPodcastClipDeck(fitted) && total > 58) console.log(`⚠ narration makes the reel ${total.toFixed(1)} s (target ≤ 58): shorten the subs`);
+if (voice && !isStoryDeck(fitted) && !isEditorialDocDeck(fitted) && !isPodcastClipDeck(fitted) && !isBreakout && total > 58) console.log(`⚠ narration makes the reel ${total.toFixed(1)} s (target ≤ 58): shorten the subs`);
 if (voice && isStoryDeck(fitted) && total > 52) console.log(`⚠ narration makes the StoryReel ${total.toFixed(1)} s (target ≤ 52): shorten subs`);
 
 const out = path.resolve(arg('--out', `out/${deck.id}.mp4`));
@@ -50,12 +58,12 @@ writeFileSync(outMeta, JSON.stringify(loadMeta(fitted), null, 2));
 const broll = isStoryDeck(fitted) ? await fetchBroll(fitted) : null;
 const inputProps = {
   deck: fitted,
-  ...(!isPodcastClipDeck(fitted) ? { voice: voice ? Object.fromEntries(Object.entries(voice.beats).map(([k, v]) => [k, { lines: v.lines }])) : null } : {}),
+  ...(!isPrebuiltAudio ? { voice: voice ? Object.fromEntries(Object.entries(voice.beats).map(([k, v]) => [k, { lines: v.lines }])) : null } : {}),
   ...(broll ? { broll } : {}),
 };
 
-const compId = arg('--composition', isPodcastClipDeck(fitted) ? 'PodcastClipReel' : isEditorialDocDeck(fitted) ? 'EditorialDocReel' : isStoryDeck(fitted) ? 'ViralShort' : 'Reel');
-const glOpts = compId === 'EditorialDocReel' ? { chromiumOptions: { gl: 'swangle' } } : {};
+const compId = arg('--composition', isBreakout ? 'BreakoutShort' : isPodcastClipDeck(fitted) ? 'PodcastClipReel' : isEditorialDocDeck(fitted) ? 'EditorialDocReel' : isStoryDeck(fitted) ? 'ViralShort' : 'Reel');
+const glOpts = compId === 'EditorialDocReel' || compId === 'BreakoutShort' ? { chromiumOptions: { gl: 'swangle' } } : {};
 console.log(`• bundling (${compId})…`);
 const serveUrl = await bundle({ entryPoint: path.join(root, 'src/index.ts'), publicDir: path.join(root, 'public') });
 const composition = await selectComposition({ serveUrl, id: compId, inputProps, ...glOpts });
@@ -79,7 +87,7 @@ if (!process.argv.includes('--stills-only')) {
 const thumbOut = arg('--thumb');
 if (thumbOut) {
   const firstScene = fitted.thumbnail?.sceneImage || fitted.beats?.[0]?.sceneImage || fitted.beats?.[0]?.media || (broll?.[0]?.kind === 'image' ? broll[0].src : '');
-  const thumbProps = (isStoryDeck(fitted) || isEditorialDocDeck(fitted) || isPodcastClipDeck(fitted)) && fitted.thumbnail
+  const thumbProps = (isStoryDeck(fitted) || isEditorialDocDeck(fitted) || isPodcastClipDeck(fitted) || isBreakout) && fitted.thumbnail
     ? {
         kicker: fitted.thumbnail.kicker,
         headline: fitted.thumbnail.headline,

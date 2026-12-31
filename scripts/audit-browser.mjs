@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildStudio } from './build-studio.mjs';
-import { isPodcastClipDeck, isStoryDeck, totalDuration } from '../src/timing.mjs';
+import { isBreakoutShortDeck, isPodcastClipDeck, isStoryDeck, totalDuration } from '../src/timing.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const findChrome = () => [process.env.CHROME_PATH,
@@ -57,6 +57,14 @@ export function auditStoryDeck(deck) {
 
 /** Audit one deck object: v2 StoryDecks use direct structural fit audit; v1 decks use studio Chrome DOM audit. */
 export async function auditDeck(deck) {
+  if (isBreakoutShortDeck(deck)) {
+    const fit = [];
+    if (!deck.thumbnail?.headline || [...deck.thumbnail.headline].length > 55) fit.push('thumbnail.headline: > 55 chars');
+    for (const [i, b] of (deck.beats || []).entries()) {
+      if (b.sceneType !== 'three-diorama' && [...(b.headline || '')].length > 140) fit.push(`beats[${i}].headline: > 140 chars`);
+    }
+    return { html: null, report: [{ id: deck.id, seconds: +totalDuration(deck).toFixed(1), beatTimes: [], errors: [], fit, story: true }] };
+  }
   if (isPodcastClipDeck(deck)) {
     const fit = [];
     if ([...(deck.hookHeadline || '')].length > 64) fit.push('hookHeadline: > 64 chars');

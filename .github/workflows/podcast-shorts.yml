@@ -1,13 +1,7 @@
-# 100% Open-Source GitHub Actions Podcast-to-Shorts Pipeline
-# Schedule: 3x daily in IST — 09:00 IST (03:30 UTC), 14:00 IST (08:30 UTC), 20:00 IST (14:30 UTC).
-# Runs completely on GitHub-hosted ubuntu-24.04 runners (zero external VM dependency).
-# Staging/Dry-Run Safety: keeps publish-youtube.mjs in --dry-run while staging MP4/thumb/meta releases
-# in private vars.DATA_REPO until YT_LIVE_PUBLISH=true (or explicit live dispatch) is enabled.
+# Podcast-to-Shorts Pipeline (paused scheduled uploads during 14-30 day channel unfreeze; manual dispatch only)
 name: podcast-shorts
 
 on:
-  schedule:
-    - cron: "30 9 * * *"              # 15:00 IST daily (1 fresh Short/day; publish-queue handles 4 staged Shorts/day = 5/day total)
   workflow_dispatch:
     inputs:
       feed:
@@ -210,12 +204,9 @@ jobs:
           FORCE: ${{ inputs.force_republish }}
         run: |
           SHOULD_LIVE="false"
-          if [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ "$INPUT_PUB" = "public" ] || [ "$INPUT_PUB" = "unlisted" ] || [ "$INPUT_PUB" = "private" ]; }; then
+          if [ "$LIVE_VAR" = "true" ] && [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ "$INPUT_PUB" = "public" ] || [ "$INPUT_PUB" = "unlisted" ] || [ "$INPUT_PUB" = "private" ]; }; then
             SHOULD_LIVE="true"
             PRIVACY="$INPUT_PUB"
-          elif [ "$LIVE_VAR" = "true" ] && [ "$INPUT_PUB" != "dry-run" ]; then
-            SHOULD_LIVE="true"
-            PRIVACY="${YT_DEFAULT_PRIVACY:-public}"
           fi
 
           if [ "$SHOULD_LIVE" = "true" ]; then

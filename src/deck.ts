@@ -246,13 +246,27 @@ export interface BreakoutSplit {
   rightText: string;
 }
 
+export type BreakoutSceneType =
+  | 'editorial-card'
+  | 'full-zoom'
+  | 'stat-slam'
+  | 'vs-battle'
+  | 'timeline-alert'
+  | 'split-reveal'
+  | 'three-diorama';
+
 export interface BreakoutBeat {
   id: string;
   from: number;
   to: number;
   line: string;
+  ttsLine?: string;
   powerWords?: string[];
-  sceneType: 'editorial-card' | 'full-zoom' | 'stat-slam' | 'vs-battle' | 'timeline-alert' | 'split-reveal';
+  sceneType: BreakoutSceneType;
+  scene3d?: string;
+  sceneKind3d?: string;
+  modelPath?: string;
+  sfxCue?: 'whoosh' | 'cable-hum' | 'brake-clamp' | 'thud' | 'slam' | 'scan';
   media?: string;
   mediaSource?: string;
   mediaQuery?: string;
@@ -280,7 +294,15 @@ export interface BreakoutShortDeck {
   audioFile: string;
   inspirationChannel?: string;
   inspirationUrl?: string;
-  archetype?: 'editorial-highlight' | 'timeline-alert' | 'vs-arena' | 'paradox-reveal' | 'mechanism-zoom' | 'breaking-spike';
+  archetype?:
+    | 'editorial-highlight'
+    | 'timeline-alert'
+    | 'vs-arena'
+    | 'paradox-reveal'
+    | 'mechanism-zoom'
+    | 'breaking-spike'
+    | '3d-cutaway';
+  scene3d?: string;
   thumbnail: StoryThumbnail;
   beats: BreakoutBeat[];
   words: PodcastClipWord[];

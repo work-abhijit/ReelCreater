@@ -87,4 +87,55 @@ const badV6Errs = await validateDeck(badV6);
 const badV6Ok = badV6Errs.length > 0 && badV6Errs.some((e) => /beats|total duration/.test(e));
 console.log(`${badV6Ok ? '✓' : '✗'} rejects: v6 fewer than 3 beats`);
 
-process.exit(fail || goodV1.length || goodV2.length || motionErrs.length || !badMotionOk || goodV5.length || !badV5Ok || goodV6.length || !badV6Ok ? 1 : 0);
+const lift3dDeck = JSON.parse(await readFile(new URL('../decks/lift-fall-physics-3d.json', import.meta.url), 'utf8'));
+const goodLift3d = await validateDeck(structuredClone(lift3dDeck));
+console.log(`${goodLift3d.length ? '✗' : '✓'} accepts: decks/lift-fall-physics-3d.json ${goodLift3d.join(', ')}`);
+
+const makeWordsFromBeats = (beats) => {
+  const out = [];
+  for (const b of beats) {
+    const toks = String(b.line || '').trim().split(/\s+/).filter(Boolean);
+    const dur = Math.max(0.5, b.to - b.from);
+    const step = dur / Math.max(1, toks.length);
+    toks.forEach((w, idx) => {
+      out.push({ w, s: Number((b.from + idx * step).toFixed(3)), e: Number((b.from + (idx + 0.9) * step).toFixed(3)) });
+    });
+  }
+  return out;
+};
+
+const short3d = structuredClone(lift3dDeck);
+short3d.beats = short3d.beats.map((b, i) => ({
+  ...b,
+  from: Number((i * 5.0).toFixed(2)),
+  to: Number(((i + 1) * 5.0).toFixed(2)),
+  line: 'Lift gir rahi hai.',
+}));
+short3d.duration = 25.0;
+short3d.words = makeWordsFromBeats(short3d.beats);
+const short3dErrs = await validateDeck(short3d);
+const short3dOk = short3dErrs.length > 0 && short3dErrs.some((e) => /65|word|spoken/i.test(e));
+console.log(`${short3dOk ? '✓' : '✗'} rejects: v6 3D script under 65 words (${short3dErrs[0] || 'none'})`);
+
+const slowIntro3d = structuredClone(lift3dDeck);
+slowIntro3d.beats[0] = {
+  ...slowIntro3d.beats[0],
+  line: 'Kya aap jaante hain lift ke andar kya hota hai jab steel ki rassi toot jaati hai?',
+};
+slowIntro3d.words = makeWordsFromBeats(slowIntro3d.beats);
+const slowIntro3dErrs = await validateDeck(slowIntro3d);
+const slowIntro3dOk = slowIntro3dErrs.length > 0 && slowIntro3dErrs.some((e) => /intro|0\.0s|fluff|kya aap/i.test(e));
+console.log(`${slowIntro3dOk ? '✓' : '✗'} rejects: v6 3D slow intro opening (${slowIntro3dErrs[0] || 'none'})`);
+
+const outro3d = structuredClone(lift3dDeck);
+const lastIdx = outro3d.beats.length - 1;
+outro3d.beats[lastIdx] = {
+  ...outro3d.beats[lastIdx],
+  line: 'Is tarah aap bach sakte hain toh video ko doston mein share karo aur channel ko subscribe karo!',
+};
+outro3d.words = makeWordsFromBeats(outro3d.beats);
+const outro3dErrs = await validateDeck(outro3d);
+const outro3dOk = outro3dErrs.length > 0 && outro3dErrs.some((e) => /outro|share|subscribe|loop/i.test(e));
+console.log(`${outro3dOk ? '✓' : '✗'} rejects: v6 3D share/subscribe outro (${outro3dErrs[0] || 'none'})`);
+
+process.exit(fail || goodV1.length || goodV2.length || motionErrs.length || !badMotionOk || goodV5.length || !badV5Ok || goodV6.length || !badV6Ok || goodLift3d.length || !short3dOk || !slowIntro3dOk || !outro3dOk ? 1 : 0);

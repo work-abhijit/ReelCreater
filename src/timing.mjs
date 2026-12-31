@@ -276,8 +276,26 @@ export function semanticErrors(deck) {
   const e = [];
   if (isBreakoutShortDeck(deck)) {
     const total = totalDuration(deck);
-    if (total < BREAKOUT_RULES.minTotal || total > BREAKOUT_RULES.maxTotal) {
-      e.push(`duration: total duration ${total.toFixed(1)}s must be ${BREAKOUT_RULES.minTotal}-${BREAKOUT_RULES.maxTotal}s`);
+    const is3d = deck.beats.some((b) => b.sceneType === 'three-diorama') || deck.archetype === '3d-cutaway';
+    const minT = is3d ? 24 : BREAKOUT_RULES.minTotal;
+    const maxT = is3d ? 32 : BREAKOUT_RULES.maxTotal;
+    if (total < minT || total > maxT) {
+      e.push(`duration: total duration ${total.toFixed(1)}s must be ${minT}-${maxT}s`);
+    }
+    if (is3d) {
+      const allLines = deck.beats.map((b) => String(b.line || '')).join(' ');
+      const wc = words(allLines).length;
+      if (wc < 65 || wc > 85) {
+        e.push(`beats: 3D ABT script has ${wc} words; must be 65-85 words`);
+      }
+      const firstLine = String(deck.beats[0]?.line || '').trim();
+      if (/^(kya aap jaante|aaj hum|hello|dosto|welcome|is video mein|aaiye)/i.test(firstLine)) {
+        e.push('beats[0].line: must start at 0.0s mid-action (no slow intro phrases like "Kya aap jaante")');
+      }
+      const lastLine = String(deck.beats.at(-1)?.line || '').trim();
+      if (/\b(share karo|subscribe|like karo|follow karo|bell icon|apno ko bhejo)\b/i.test(lastLine)) {
+        e.push('beats[last].line: remove share/subscribe/outro CTA so script loops seamlessly');
+      }
     }
     let prev = -1;
     (deck.words || []).forEach((w, idx) => {

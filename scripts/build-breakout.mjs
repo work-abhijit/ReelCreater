@@ -15,7 +15,9 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { readWav, wavBytes } from '../src/audio.mjs';
+import { activeRms, db, readWav, speechEnvelope, wavBytes } from '../src/audio.mjs';
+import { buildCutawayFoleySamples } from '../src/edu-sfx.mjs';
+import { normalizeForTTS } from '../src/pronunciation.mjs';
 import { trimSilence } from './make-voice.mjs';
 import { validateDeck } from './validate-deck.mjs';
 
@@ -97,6 +99,7 @@ async function resolveMediaCandidates(beat) {
 }
 
 async function ensureBeatMedia(beat, idx, mediaDir, deckId) {
+  if (beat.sceneType === 'three-diorama') return null;
   if (beat.media && existsSync(path.join(ROOT, 'public', beat.media))) {
     return beat.media;
   }
@@ -194,21 +197,60 @@ function addCutSfx(stereo, atSec, kind = 'whoosh') {
   }
 }
 
+function stereoWavBytes(L, R, sr) {
+  const n = L.length;
+  const bytes = n * 4;
+  const buf = new ArrayBuffer(44 + bytes);
+  const v = new DataView(buf);
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF');
+  v.setUint32(4, 36 + bytes, true);
+  str(8, 'WAVE');
+  str(12, 'fmt ');
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 2, true);
+  v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 4, true);
+  v.setUint16(32, 4, true);
+  v.setUint16(34, 16, true);
+  str(36, 'data');
+  v.setUint32(40, bytes, true);
+  for (let i = 0; i < n; i++) {
+    v.setInt16(44 + i * 4, Math.round(Math.max(-1, Math.min(1, L[i])) * 32767), true);
+    v.setInt16(44 + i * 4 + 2, Math.round(Math.max(-1, Math.min(1, R[i] ?? L[i])) * 32767), true);
+  }
+  return new Uint8Array(buf);
+}
+
 function alignWordsToDisplay(lineText, rawBounds, offsetSec, powerWords = []) {
   const displayTokens = String(lineText || '').trim().split(/\s+/).filter(Boolean);
-  const hiSet = new Set(powerWords.map((w) => w.toLowerCase().replace(/[^a-z0-9]/g, '')));
+  const hiSet = new Set(powerWords.map((w) => w.toLowerCase().replace(/[^a-z0-9\u0900-\u097F]/gi, '')));
   if (!displayTokens.length || !rawBounds.length) return [];
 
-  // Map synthesized WordBoundary entries cleanly onto display tokens
+  // Weighted alignment handles 1:1 Hinglish <-> Devanagari token mapping accurately even when lengths differ slightly
+  const weights = displayTokens.map((w) => Math.max(1, [...w].length + 1));
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  const startT = rawBounds[0].t;
+  const endT = Math.max(startT + 0.12, rawBounds.at(-1).t + rawBounds.at(-1).d);
+  const useDirect = rawBounds.length === displayTokens.length;
+
   const out = [];
+  let accW = 0;
   for (let i = 0; i < displayTokens.length; i++) {
-    const bIdx = Math.min(rawBounds.length - 1, Math.round((i / Math.max(1, displayTokens.length)) * rawBounds.length));
-    const b = rawBounds[bIdx];
-    const nextB = rawBounds[Math.min(rawBounds.length - 1, bIdx + 1)];
-    const s = +(offsetSec + b.t).toFixed(3);
-    const eRaw = i < displayTokens.length - 1 && nextB && nextB.t > b.t ? nextB.t : b.t + b.d;
-    const e = +Math.max(s + 0.08, offsetSec + Math.max(b.t + b.d, eRaw)).toFixed(3);
-    const clean = displayTokens[i].toLowerCase().replace(/[^a-z0-9]/g, '');
+    let sRel, eRel;
+    if (useDirect) {
+      sRel = rawBounds[i].t;
+      const nxt = rawBounds[i + 1];
+      eRel = nxt && nxt.t > sRel ? nxt.t : rawBounds[i].t + rawBounds[i].d;
+    } else {
+      sRel = startT + (accW / totalW) * (endT - startT);
+      accW += weights[i];
+      eRel = startT + (accW / totalW) * (endT - startT);
+    }
+    const s = +(offsetSec + sRel).toFixed(3);
+    const e = +Math.max(s + 0.08, offsetSec + eRel).toFixed(3);
+    const clean = displayTokens[i].toLowerCase().replace(/[^a-z0-9\u0900-\u097F]/gi, '');
     const isNum = /\d/.test(displayTokens[i]);
     const isHi = hiSet.has(clean) || isNum;
     out.push({ w: displayTokens[i], s, e, ...(isHi ? { hi: true } : {}) });
@@ -217,27 +259,32 @@ function alignWordsToDisplay(lineText, rawBounds, offsetSec, powerWords = []) {
 }
 
 export async function buildBreakout(specPath, outPathArg = null) {
-  const spec = JSON.parse(readFileSync(path.resolve(specPath), 'utf8'));
+  const spec = typeof specPath === 'object' ? specPath : JSON.parse(readFileSync(path.resolve(specPath), 'utf8'));
   const deckId = spec.id;
-  const preferredVoice = spec.voice === 'en-US-AndrewMultilingualNeural' ? 'en-US-AndrewNeural' : (spec.voice || 'en-US-AndrewNeural');
-  const voicePool = [...new Set([preferredVoice, 'en-US-AndrewNeural', 'en-US-BrianMultilingualNeural', 'en-US-GuyNeural'])];
+  const isHindiSpec = spec.lang === 'hi' || /^hi-/i.test(spec.voice || '') || spec.beats?.some((b) => b.ttsLine && /[\u0900-\u097F]/.test(b.ttsLine));
+  const defaultVoice = isHindiSpec ? 'hi-IN-MadhurNeural' : 'en-US-AndrewNeural';
+  const preferredVoice = spec.voice === 'en-US-AndrewMultilingualNeural' ? 'en-US-AndrewNeural' : (spec.voice || defaultVoice);
+  const voicePool = isHindiSpec
+    ? [...new Set([preferredVoice, 'hi-IN-MadhurNeural', 'hi-IN-SwaraNeural'])]
+    : [...new Set([preferredVoice, 'en-US-AndrewNeural', 'en-US-BrianMultilingualNeural', 'en-US-GuyNeural'])];
   let activeVoice = preferredVoice;
-  const ratePct = Number(spec.ratePct ?? 14);
+  const ratePct = Number(spec.ratePct ?? (isHindiSpec ? 12 : 14));
   const mediaTmp = mkdtempSync(path.join(os.tmpdir(), 'brk-media-'));
 
-  console.log(`• Building BreakoutShort [${deckId}] (${spec.beats.length} beats, voice=${activeVoice})...`);
+  const humanWavAbs = path.join(ROOT, 'public', 'voice', `${deckId}.wav`);
+  const hasHumanWav = existsSync(humanWavAbs);
+  console.log(`• Building BreakoutShort [${deckId}] (${spec.beats.length} beats, ${hasHumanWav ? `human=${path.relative(ROOT, humanWavAbs)}` : `voice=${activeVoice}`})...`);
 
   const parts = [];
   const allWords = [];
   const builtBeats = [];
-  let cursor = 0.03; // instant frame-1 voice start (zero scroll-away gap)
-  const CUT_GAP = 0.07;
+  let totalSec = 0;
 
-  async function synthWithFallback(line) {
+  async function synthWithFallback(text) {
     let lastErr;
     for (const v of [activeVoice, ...voicePool.filter((x) => x !== activeVoice)]) {
       try {
-        const r = await synthLine(line, v, ratePct);
+        const r = await synthLine(text, v, ratePct);
         activeVoice = v;
         return r;
       } catch (e) {
@@ -248,52 +295,151 @@ export async function buildBreakout(specPath, outPathArg = null) {
   }
 
   try {
-    for (let i = 0; i < spec.beats.length; i++) {
-      const b = spec.beats[i];
-      const [mediaRel, ttsRes] = await Promise.all([
-        ensureBeatMedia(b, i, mediaTmp, deckId),
-        synthWithFallback(b.line),
-      ]);
-      const dur = ttsRes.pcm.length / SR;
-      const from = i === 0 ? 0 : +cursor.toFixed(3);
-      const to = +(cursor + dur + (i === spec.beats.length - 1 ? 0.14 : CUT_GAP)).toFixed(3);
-      const wordsAligned = alignWordsToDisplay(b.line, ttsRes.bounds, cursor, b.powerWords || []);
-      allWords.push(...wordsAligned);
-      parts.push({ at: cursor, pcm: ttsRes.pcm, sceneType: b.sceneType });
-      builtBeats.push({
-        id: b.id || `b${i}`,
-        from,
-        to,
-        line: b.line,
-        ...(b.powerWords ? { powerWords: b.powerWords } : {}),
-        sceneType: b.sceneType,
-        media: mediaRel,
-        ...(b.kicker ? { kicker: b.kicker } : {}),
-        ...(b.headline ? { headline: b.headline } : {}),
-        ...(b.highlight ? { highlight: b.highlight } : {}),
-        ...(b.sourceLabel ? { sourceLabel: b.sourceLabel } : {}),
-        ...(b.statValue ? { statValue: b.statValue } : {}),
-        ...(b.statLabel ? { statLabel: b.statLabel } : {}),
-        ...(b.steps ? { steps: b.steps } : {}),
-        ...(b.bars ? { bars: b.bars } : {}),
-        ...(b.split ? { split: b.split } : {}),
-      });
-      cursor = to;
+    if (hasHumanWav) {
+      // Custom human recording override: trim dead air & map beats proportionally by token weights
+      const rawHuman = readWav(readFileSync(humanWavAbs), SR);
+      const trimmed = trimSilence(rawHuman, SR, [], { maxSilenceSec: 0.08, keepPadSec: 0.03, threshDb: -40 });
+      const totalHumanDur = Math.max(4, trimmed.pcm.length / SR);
+      const beatWeights = spec.beats.map((b) => Math.max(1, [...String(b.line || '')].length + 6));
+      const totalWeight = beatWeights.reduce((a, b) => a + b, 0);
+      let cursorSec = 0;
+      for (let i = 0; i < spec.beats.length; i++) {
+        const b = spec.beats[i];
+        const mediaRel = await ensureBeatMedia(b, i, mediaTmp, deckId);
+        const dur = (beatWeights[i] / totalWeight) * totalHumanDur;
+        const from = +cursorSec.toFixed(3);
+        const to = +(i === spec.beats.length - 1 ? totalHumanDur : cursorSec + dur).toFixed(3);
+        const sliceStart = Math.round(from * SR);
+        const sliceEnd = Math.min(trimmed.pcm.length, Math.round(to * SR));
+        const slicePcm = trimmed.pcm.subarray(sliceStart, sliceEnd);
+        const tokList = String(b.line || '').trim().split(/\s+/).filter(Boolean);
+        const fauxBounds = tokList.map((t, k) => ({
+          t: (k / Math.max(1, tokList.length)) * dur,
+          d: dur / Math.max(1, tokList.length),
+          text: t,
+        }));
+        allWords.push(...alignWordsToDisplay(b.line, fauxBounds, from, b.powerWords || []));
+        parts.push({ at: from, pcm: slicePcm, sceneType: b.sceneType });
+        builtBeats.push({
+          id: b.id || `b${i}`,
+          from,
+          to,
+          line: b.line,
+          ...(b.ttsLine ? { ttsLine: b.ttsLine } : {}),
+          ...(b.powerWords ? { powerWords: b.powerWords } : {}),
+          sceneType: b.sceneType,
+          ...(b.scene3d ? { scene3d: b.scene3d } : {}),
+          ...(b.sceneKind3d ? { sceneKind3d: b.sceneKind3d } : {}),
+          ...(b.modelPath ? { modelPath: b.modelPath } : {}),
+          ...(b.sfxCue ? { sfxCue: b.sfxCue } : {}),
+          ...(mediaRel ? { media: mediaRel } : {}),
+          ...(b.kicker ? { kicker: b.kicker } : {}),
+          ...(b.headline ? { headline: b.headline } : {}),
+          ...(b.highlight ? { highlight: b.highlight } : {}),
+          ...(b.sourceLabel ? { sourceLabel: b.sourceLabel } : {}),
+          ...(b.statValue ? { statValue: b.statValue } : {}),
+          ...(b.statLabel ? { statLabel: b.statLabel } : {}),
+          ...(b.steps ? { steps: b.steps } : {}),
+          ...(b.bars ? { bars: b.bars } : {}),
+          ...(b.split ? { split: b.split } : {}),
+        });
+        cursorSec = to;
+      }
+      totalSec = +totalHumanDur.toFixed(3);
+      activeVoice = 'human-recording';
+    } else {
+      let cursor = 0.03; // instant frame-1 voice start (zero scroll-away gap)
+      const CUT_GAP = 0.07;
+      for (let i = 0; i < spec.beats.length; i++) {
+        const b = spec.beats[i];
+        const spokenText = b.ttsLine || normalizeForTTS(b.line);
+        const [mediaRel, ttsRes] = await Promise.all([
+          ensureBeatMedia(b, i, mediaTmp, deckId),
+          synthWithFallback(spokenText),
+        ]);
+        const dur = ttsRes.pcm.length / SR;
+        const from = i === 0 ? 0 : +cursor.toFixed(3);
+        const to = +(cursor + dur + (i === spec.beats.length - 1 ? 0.14 : CUT_GAP)).toFixed(3);
+        const wordsAligned = alignWordsToDisplay(b.line, ttsRes.bounds, cursor, b.powerWords || []);
+        allWords.push(...wordsAligned);
+        parts.push({ at: cursor, pcm: ttsRes.pcm, sceneType: b.sceneType });
+        builtBeats.push({
+          id: b.id || `b${i}`,
+          from,
+          to,
+          line: b.line,
+          ...(b.ttsLine ? { ttsLine: b.ttsLine } : {}),
+          ...(b.powerWords ? { powerWords: b.powerWords } : {}),
+          sceneType: b.sceneType,
+          ...(b.scene3d ? { scene3d: b.scene3d } : {}),
+          ...(b.sceneKind3d ? { sceneKind3d: b.sceneKind3d } : {}),
+          ...(b.modelPath ? { modelPath: b.modelPath } : {}),
+          ...(b.sfxCue ? { sfxCue: b.sfxCue } : {}),
+          ...(mediaRel ? { media: mediaRel } : {}),
+          ...(b.kicker ? { kicker: b.kicker } : {}),
+          ...(b.headline ? { headline: b.headline } : {}),
+          ...(b.highlight ? { highlight: b.highlight } : {}),
+          ...(b.sourceLabel ? { sourceLabel: b.sourceLabel } : {}),
+          ...(b.statValue ? { statValue: b.statValue } : {}),
+          ...(b.statLabel ? { statLabel: b.statLabel } : {}),
+          ...(b.steps ? { steps: b.steps } : {}),
+          ...(b.bars ? { bars: b.bars } : {}),
+          ...(b.split ? { split: b.split } : {}),
+        });
+        cursor = to;
+      }
+      totalSec = +cursor.toFixed(3);
     }
   } finally {
     rmSync(mediaTmp, { recursive: true, force: true });
   }
 
-  const totalSec = +cursor.toFixed(3);
-  const mono = new Float32Array(Math.ceil(totalSec * SR));
+  const samplesN = Math.ceil(totalSec * SR);
+  const voiceMono = new Float32Array(samplesN);
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i];
     const startSample = Math.round(p.at * SR);
-    for (let k = 0; k < p.pcm.length && startSample + k < mono.length; k++) {
-      mono[startSample + k] += p.pcm[k];
+    for (let k = 0; k < p.pcm.length && startSample + k < voiceMono.length; k++) {
+      voiceMono[startSample + k] += p.pcm[k];
     }
-    if (i === 0 || p.sceneType === 'stat-slam') addCutSfx(mono, p.at, 'slam');
-    else addCutSfx(mono, builtBeats[i].from, 'whoosh');
+  }
+
+  const has3D = builtBeats.some((b) => b.sceneType === 'three-diorama');
+  const outL = new Float32Array(samplesN);
+  const outR = new Float32Array(samplesN);
+
+  if (has3D) {
+    // Rich tactile Foley SFX (whoosh, cable hum, brake-jaw clamp, impact thud) every 1.5-2.0s ducked under -16 dBFS voiceover
+    const { L: sfxL, R: sfxR } = buildCutawayFoleySamples(totalSec, builtBeats);
+    const env = speechEnvelope(voiceMono, SR);
+    const vRms = activeRms(voiceMono, SR) || 0.1;
+    const vGain = db(-16) / vRms;
+    let sfxPeak = 1e-4;
+    for (let i = 0; i < samplesN; i++) {
+      const aL = Math.abs(sfxL[i] || 0);
+      const aR = Math.abs(sfxR[i] || 0);
+      if (aL > sfxPeak) sfxPeak = aL;
+      if (aR > sfxPeak) sfxPeak = aR;
+    }
+    const sfxGain = db(-14) / sfxPeak;
+    const duck = 0.65; // duck SFX -9 dB beneath active speech syllables so voiceover sits crisp at -16 dBFS RMS
+    for (let i = 0; i < samplesN; i++) {
+      const d = 1 - duck * env[i];
+      const v = voiceMono[i] * vGain;
+      outL[i] = 0.95 * Math.tanh((v + (sfxL[i] || 0) * sfxGain * d) / 0.95);
+      outR[i] = 0.95 * Math.tanh((v + (sfxR[i] || 0) * sfxGain * d) / 0.95);
+    }
+  } else {
+    for (let i = 0; i < samplesN; i++) {
+      outL[i] = voiceMono[i];
+      outR[i] = voiceMono[i];
+    }
+    for (let i = 0; i < parts.length; i++) {
+      const at = i === 0 || parts[i].sceneType === 'stat-slam' ? parts[i].at : builtBeats[i].from;
+      const kind = i === 0 || parts[i].sceneType === 'stat-slam' ? 'slam' : 'whoosh';
+      addCutSfx(outL, at, kind);
+      addCutSfx(outR, at, kind);
+    }
   }
 
   // Write raw WAV then normalize to crisp -14 LUFS / -1.5 dBTP via ffmpeg
@@ -302,7 +448,7 @@ export async function buildBreakout(specPath, outPathArg = null) {
   const rawWav = path.join(ROOT, 'out', '.tmp_brk.wav');
   mkdirSync(path.dirname(audioAbs), { recursive: true });
   mkdirSync(path.dirname(rawWav), { recursive: true });
-  writeFileSync(rawWav, wavBytes(mono, SR));
+  writeFileSync(rawWav, stereoWavBytes(outL, outR, SR));
   const norm = spawnSync(
     ffmpegBin(),
     ['-y', '-v', 'error', '-i', rawWav, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-ac', '2', '-ar', String(SR), audioAbs],
@@ -325,6 +471,7 @@ export async function buildBreakout(specPath, outPathArg = null) {
     ...(spec.inspirationChannel ? { inspirationChannel: spec.inspirationChannel } : {}),
     ...(spec.inspirationUrl ? { inspirationUrl: spec.inspirationUrl } : {}),
     ...(spec.archetype ? { archetype: spec.archetype } : {}),
+    ...(spec.scene3d ? { scene3d: spec.scene3d } : {}),
     thumbnail: spec.thumbnail,
     beats: builtBeats,
     words: allWords,

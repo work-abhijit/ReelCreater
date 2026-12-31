@@ -1,131 +1,524 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 6,
   "id": "lift-fall-physics-3d",
-  "theme": "midnight-pro",
+  "title": "Girti Lift Mein Koodne Se Kya Hota Hai? #shorts",
+  "description": "Agar girti hui lift mein last second par koodoge toh kya hoga? 3D cutaway mein dekho 5 steel cables, overspeed governor aur asli survival pose.\n\n#3danimation #sciencehindi #shorts",
+  "tags": [
+    "3danimation",
+    "sciencehindi",
+    "shorts",
+    "elevatorsafety",
+    "physics"
+  ],
   "channelHandle": "@TechDecoded30s",
+  "accent": "coral",
+  "voice": "hi-IN-MadhurNeural",
+  "duration": 26.53,
+  "audioFile": "audio/lift-fall-physics-3d-breakout.wav",
+  "archetype": "3d-cutaway",
+  "scene3d": "elevator-fall",
   "thumbnail": {
-    "kicker": "5 MANZIL GIRI?",
-    "headline": "Lift Gir Jaye To Kya Kare?",
-    "highlight": "Kya Kare?",
-    "stat": "3 LOG • 3D TRUTH",
+    "kicker": "3D ELEVATOR MYTH",
+    "headline": "Girti Lift Mein Koodna = Maut?!",
+    "highlight": "Maut?!",
+    "stat": "5 CABLES • 3D",
     "emoji": "🛗",
-    "accent": "coral",
-    "sceneImage": "story-assets/lift-fall-physics-3d/s0.jpg"
+    "accent": "coral"
   },
   "beats": [
     {
-      "duration": 4.8,
-      "accent": "coral",
-      "badge": "EMERGENCY",
-      "headlineTop": "3 LOG PHANSE!",
-      "headlineBottom": "5 MANZIL GIRI!",
-      "hi": "5 MANZIL",
-      "subHi": "lift",
-      "sceneImage": "story-assets/lift-fall-physics-3d/s0.jpg",
-      "subs": [
-        "Achanak 5 manzil se lift girne lagi!",
-        "Andar phanse 3 log ab kaise bachenge?"
+      "id": "b0",
+      "from": 0,
+      "to": 5.18,
+      "line": "Agar girti hui lift mein tum last second par kood jaoge, toh jaan nahi bachegi",
+      "ttsLine": "अगर गिरती हुई लिफ्ट में तुम लास्ट सेकंड पर कूद जाओगे, तो जान नहीं बचेगी।",
+      "powerWords": [
+        "girti",
+        "last",
+        "nahi",
+        "bachegi"
       ],
-      "voiceSubs": [
-        "अचानक पांच मंज़िल से लिफ्ट गिरने लगी!",
-        "अंदर फंसे तीन लोग अब कैसे बचेंगे?"
-      ],
-      "visual": { "kind": "alert", "emoji": "🛗", "label": "FLOOR", "metricPrefix": "0", "metricFrom": 5, "metricTo": 1 }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "cab-drop",
+      "sfxCue": "whoosh"
     },
     {
-      "duration": 5.0,
-      "accent": "amber",
-      "badge": "STEEL CABLES",
-      "headlineTop": "EK RASSI NAHI!",
-      "headlineBottom": "5 STEEL CABLES",
-      "hi": "5 STEEL",
-      "subHi": "cables",
-      "sceneImage": "story-assets/lift-fall-physics-3d/s1.jpg",
-      "subs": [
-        "Asli sach lift 1 rassi par nahi",
-        "5 mote steel cables par tiki hai!"
+      "id": "b1",
+      "from": 5.18,
+      "to": 10.82,
+      "line": "Kyunki ek rassi tootne par bhi upar lagi paanch steel cables lift ko sambhale rakhti hain",
+      "ttsLine": "क्योंकि एक रस्सी टूटने पर भी ऊपर लगी पांच स्टील केबल्स लिफ्ट को संभाले रखती हैं।",
+      "powerWords": [
+        "paanch",
+        "steel",
+        "cables"
       ],
-      "voiceSubs": [
-        "असली सच लिफ्ट एक रस्सी पर नहीं",
-        "पांच मोटे स्टील केबल्स पर टिकी है!"
-      ],
-      "visual": { "kind": "meter", "emoji": "⛓️", "label": "STEEL CABLES", "metricFrom": 1, "metricTo": 5, "metricUnit": " CABLES" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "cables-xray",
+      "sfxCue": "cable-hum"
     },
     {
-      "duration": 5.0,
-      "accent": "blue",
-      "badge": "AUTO BRAKE",
-      "headlineTop": "GOVERNOR ACTIVATE!",
-      "headlineBottom": "IRON JAWS LOCK",
-      "hi": "LOCK",
-      "subHi": "lock",
-      "sceneImage": "story-assets/lift-fall-physics-3d/s2.jpg",
-      "subs": [
-        "Jaise hi speed badhi upar wala governor",
-        "lohe ke jabdon ko turant lock karega!"
+      "id": "b2",
+      "from": 10.82,
+      "to": 15.85,
+      "line": "Aur speed badhte hi governor ke laal brake jabde sidhe guide rails lock kar dete hain",
+      "ttsLine": "और स्पीड बढ़ते ही गवर्नर के लाल ब्रेक जबड़े सीधे गाइड रेल्स लॉक कर देते हैं।",
+      "powerWords": [
+        "governor",
+        "laal",
+        "lock"
       ],
-      "voiceSubs": [
-        "जैसे ही स्पीड बढ़ी ऊपर वाला गवर्नर",
-        "लोहे के जबड़ों को तुरंत लॉक करेगा!"
-      ],
-      "visual": { "kind": "flow", "emoji": "⚙️", "label": "IRON JAWS LOCK" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "governor-brake",
+      "sfxCue": "brake-clamp"
     },
     {
-      "duration": 5.0,
-      "accent": "coral",
-      "badge": "MYTH BUSTED",
-      "headlineTop": "KOODNA MAT!",
-      "headlineBottom": "SAR TAKRAYEGA",
-      "hi": "KOODNA",
-      "subHi": "koodna",
-      "sceneImage": "story-assets/lift-fall-physics-3d/s3.jpg",
-      "subs": [
-        "Agar phir bhi gire toh koodna mat",
-        "varna chhat se sar takra kar tootega!"
+      "id": "b3",
+      "from": 15.85,
+      "to": 20.86,
+      "line": "Par phir bhi koodne se tumhara sar seedhe lift ki chhat se takra kar toot sakta hai",
+      "ttsLine": "पर फिर भी कूदने से तुम्हारा सर सीधे लिफ्ट की छत से टकरा कर टूट सकता है।",
+      "powerWords": [
+        "koodne",
+        "chhat",
+        "toot"
       ],
-      "voiceSubs": [
-        "अगर फिर भी गिरे तो कूदना मत",
-        "वरना छत से सर टकरा कर टूटेगा!"
-      ],
-      "visual": { "kind": "split", "emoji": "🚨", "label": "NEVER JUMP UP!" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "jump-myth",
+      "sfxCue": "thud"
     },
     {
-      "duration": 5.0,
-      "accent": "emerald",
-      "badge": "SURVIVAL POSE",
-      "headlineTop": "ASLI SURVIVAL TRICK",
-      "headlineBottom": "FARSH PE LET JAO",
-      "hi": "LET JAO",
-      "subHi": "gardan",
-      "sceneImage": "story-assets/lift-fall-physics-3d/s4.jpg",
-      "subs": [
-        "Niche springs hain! Farsh pe seedhe letein",
-        "haathon se sar aur gardan dhak lein!"
+      "id": "b4",
+      "from": 20.86,
+      "to": 26.53,
+      "line": "Isliye farsh par seedhe let kar sar dhak lo taaki niche springs jhatka baant dein warna",
+      "ttsLine": "इसलिए फर्श पर सीधे लेट कर सर ढक लो ताकि नीचे स्प्रिंग्स झटका बांट दें, वरना",
+      "powerWords": [
+        "seedhe",
+        "springs",
+        "warna"
       ],
-      "voiceSubs": [
-        "नीचे स्प्रिंग्स हैं! फर्श पे सीधे लेटें",
-        "हाथों से सर और गर्दन ढक लें!"
-      ],
-      "visual": { "kind": "cards", "emoji": "🛡️", "label": "LIE FLAT • COVER HEAD" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "survival-pose",
+      "sfxCue": "thud"
+    }
+  ],
+  "words": [
+    {
+      "w": "Agar",
+      "s": 0.03,
+      "e": 0.293
     },
     {
-      "duration": 4.6,
-      "accent": "amber",
-      "badge": "SAFE EXIT",
-      "headlineTop": "FORCE BANT JAATA HAI",
-      "headlineBottom": "SHARE KARO 👇",
-      "hi": "FORCE",
-      "subHi": "bhejo",
-      "sceneImage": "story-assets/lift-fall-physics-3d/s5.jpg",
-      "subs": [
-        "Jhatka poore shareer mein bant jaata hai!",
-        "Ab yeh video sabhi apno ko bhejo!"
-      ],
-      "voiceSubs": [
-        "झटका पूरे शरीर में बंट जाता है!",
-        "अब ये वीडियो सभी अपनों को भेजो!"
-      ],
-      "visual": { "kind": "verdict", "emoji": "✅", "label": "SHARE & SAVE" }
+      "w": "girti",
+      "s": 0.293,
+      "e": 0.67,
+      "hi": true
+    },
+    {
+      "w": "hui",
+      "s": 0.67,
+      "e": 1.001
+    },
+    {
+      "w": "lift",
+      "s": 1.001,
+      "e": 1.272
+    },
+    {
+      "w": "mein",
+      "s": 1.272,
+      "e": 1.46
+    },
+    {
+      "w": "tum",
+      "s": 1.46,
+      "e": 1.732
+    },
+    {
+      "w": "last",
+      "s": 1.732,
+      "e": 2.121,
+      "hi": true
+    },
+    {
+      "w": "second",
+      "s": 2.121,
+      "e": 2.51
+    },
+    {
+      "w": "par",
+      "s": 2.51,
+      "e": 2.758
+    },
+    {
+      "w": "kood",
+      "s": 2.758,
+      "e": 3.064
+    },
+    {
+      "w": "jaoge,",
+      "s": 3.064,
+      "e": 3.772
+    },
+    {
+      "w": "toh",
+      "s": 3.772,
+      "e": 3.972
+    },
+    {
+      "w": "jaan",
+      "s": 3.972,
+      "e": 4.255
+    },
+    {
+      "w": "nahi",
+      "s": 4.255,
+      "e": 4.538,
+      "hi": true
+    },
+    {
+      "w": "bachegi",
+      "s": 4.538,
+      "e": 5.104,
+      "hi": true
+    },
+    {
+      "w": "Kyunki",
+      "s": 5.18,
+      "e": 5.598
+    },
+    {
+      "w": "ek",
+      "s": 5.598,
+      "e": 5.834
+    },
+    {
+      "w": "rassi",
+      "s": 5.834,
+      "e": 6.235
+    },
+    {
+      "w": "tootne",
+      "s": 6.235,
+      "e": 6.624
+    },
+    {
+      "w": "par",
+      "s": 6.624,
+      "e": 6.836
+    },
+    {
+      "w": "bhi",
+      "s": 6.836,
+      "e": 7.096
+    },
+    {
+      "w": "upar",
+      "s": 7.096,
+      "e": 7.497
+    },
+    {
+      "w": "lagi",
+      "s": 7.497,
+      "e": 7.827
+    },
+    {
+      "w": "paanch",
+      "s": 7.827,
+      "e": 8.192,
+      "hi": true
+    },
+    {
+      "w": "steel",
+      "s": 8.192,
+      "e": 8.617,
+      "hi": true
+    },
+    {
+      "w": "cables",
+      "s": 8.617,
+      "e": 9.1,
+      "hi": true
+    },
+    {
+      "w": "lift",
+      "s": 9.1,
+      "e": 9.454
+    },
+    {
+      "w": "ko",
+      "s": 9.454,
+      "e": 9.596
+    },
+    {
+      "w": "sambhale",
+      "s": 9.596,
+      "e": 10.103
+    },
+    {
+      "w": "rakhti",
+      "s": 10.103,
+      "e": 10.516
+    },
+    {
+      "w": "hain",
+      "s": 10.516,
+      "e": 10.75
+    },
+    {
+      "w": "Aur",
+      "s": 10.82,
+      "e": 10.99
+    },
+    {
+      "w": "speed",
+      "s": 10.99,
+      "e": 11.356
+    },
+    {
+      "w": "badhte",
+      "s": 11.356,
+      "e": 11.804
+    },
+    {
+      "w": "hi",
+      "s": 11.804,
+      "e": 11.981
+    },
+    {
+      "w": "governor",
+      "s": 11.981,
+      "e": 12.488,
+      "hi": true
+    },
+    {
+      "w": "ke",
+      "s": 12.488,
+      "e": 12.665
+    },
+    {
+      "w": "laal",
+      "s": 12.665,
+      "e": 12.972,
+      "hi": true
+    },
+    {
+      "w": "brake",
+      "s": 12.972,
+      "e": 13.314
+    },
+    {
+      "w": "jabde",
+      "s": 13.314,
+      "e": 13.726
+    },
+    {
+      "w": "sidhe",
+      "s": 13.726,
+      "e": 14.115
+    },
+    {
+      "w": "guide",
+      "s": 14.115,
+      "e": 14.434
+    },
+    {
+      "w": "rails",
+      "s": 14.434,
+      "e": 14.74
+    },
+    {
+      "w": "lock",
+      "s": 14.74,
+      "e": 15.012,
+      "hi": true
+    },
+    {
+      "w": "kar",
+      "s": 15.012,
+      "e": 15.224
+    },
+    {
+      "w": "dete",
+      "s": 15.224,
+      "e": 15.59
+    },
+    {
+      "w": "hain",
+      "s": 15.59,
+      "e": 15.78
+    },
+    {
+      "w": "Par",
+      "s": 15.85,
+      "e": 15.973
+    },
+    {
+      "w": "phir",
+      "s": 15.973,
+      "e": 16.233
+    },
+    {
+      "w": "bhi",
+      "s": 16.233,
+      "e": 16.421
+    },
+    {
+      "w": "koodne",
+      "s": 16.421,
+      "e": 16.87,
+      "hi": true
+    },
+    {
+      "w": "se",
+      "s": 16.87,
+      "e": 17.105
+    },
+    {
+      "w": "tumhara",
+      "s": 17.105,
+      "e": 17.671
+    },
+    {
+      "w": "sar",
+      "s": 17.671,
+      "e": 18.013
+    },
+    {
+      "w": "seedhe",
+      "s": 18.013,
+      "e": 18.438
+    },
+    {
+      "w": "lift",
+      "s": 18.438,
+      "e": 18.756
+    },
+    {
+      "w": "ki",
+      "s": 18.756,
+      "e": 18.921
+    },
+    {
+      "w": "chhat",
+      "s": 18.921,
+      "e": 19.181,
+      "hi": true
+    },
+    {
+      "w": "se",
+      "s": 19.181,
+      "e": 19.346
+    },
+    {
+      "w": "takra",
+      "s": 19.346,
+      "e": 19.712
+    },
+    {
+      "w": "kar",
+      "s": 19.712,
+      "e": 19.912
+    },
+    {
+      "w": "toot",
+      "s": 19.912,
+      "e": 20.183,
+      "hi": true
+    },
+    {
+      "w": "sakta",
+      "s": 20.183,
+      "e": 20.62
+    },
+    {
+      "w": "hai",
+      "s": 20.62,
+      "e": 20.79
+    },
+    {
+      "w": "Isliye",
+      "s": 20.86,
+      "e": 21.29
+    },
+    {
+      "w": "farsh",
+      "s": 21.29,
+      "e": 21.655
+    },
+    {
+      "w": "par",
+      "s": 21.655,
+      "e": 21.868
+    },
+    {
+      "w": "seedhe",
+      "s": 21.868,
+      "e": 22.328,
+      "hi": true
+    },
+    {
+      "w": "let",
+      "s": 22.328,
+      "e": 22.563
+    },
+    {
+      "w": "kar",
+      "s": 22.563,
+      "e": 22.846
+    },
+    {
+      "w": "sar",
+      "s": 22.846,
+      "e": 23.094
+    },
+    {
+      "w": "dhak",
+      "s": 23.094,
+      "e": 23.377
+    },
+    {
+      "w": "lo",
+      "s": 23.377,
+      "e": 23.589
+    },
+    {
+      "w": "taaki",
+      "s": 23.589,
+      "e": 23.99
+    },
+    {
+      "w": "niche",
+      "s": 23.99,
+      "e": 24.38
+    },
+    {
+      "w": "springs",
+      "s": 24.38,
+      "e": 24.875,
+      "hi": true
+    },
+    {
+      "w": "jhatka",
+      "s": 24.875,
+      "e": 25.276
+    },
+    {
+      "w": "baant",
+      "s": 25.276,
+      "e": 25.582
+    },
+    {
+      "w": "dein",
+      "s": 25.582,
+      "e": 25.948
+    },
+    {
+      "w": "warna",
+      "s": 25.948,
+      "e": 26.384,
+      "hi": true
     }
   ]
 }

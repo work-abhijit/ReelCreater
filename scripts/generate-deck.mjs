@@ -9,7 +9,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateDeck } from './validate-deck.mjs';
 import { loadDecks } from './build-studio.mjs';
-import { RULES, STORY_RULES, isStoryDeck, sanitizeStoryDeck, totalDuration } from '../src/timing.mjs';
+import { buildBreakout } from './build-breakout.mjs';
+import { RULES, STORY_RULES, isBreakoutShortDeck, isStoryDeck, sanitizeStoryDeck, totalDuration, words } from '../src/timing.mjs';
 import { formatItems, gatherTopicContext, gatherTrendingOutages } from './free-search.mjs';
 import { formatInsightsFeedback, loadAnalyticsInsights, readPublishedState } from './publish-state.mjs';
 import { coveredItems, deckText, findDuplicate } from './dedup.mjs';
@@ -20,15 +21,17 @@ const flag = (k) => argv.includes(k);
 const opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
 
 const USE_LEGACY_V1 = flag('--legacy-v1');
+const FORMAT_ARG = (opt('--format', process.env.REEL_FORMAT || (USE_LEGACY_V1 ? 'v1' : 'v2')) || 'v2').toLowerCase();
+const USE_V6_3D = FORMAT_ARG === 'v6' || flag('--v6');
 const GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
 const GROQ_KEY = process.env.GROQ_API_KEY || '';
-const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY || '';
+const ANTHROPIC_KEY = USE_V6_3D ? '' : (process.env.ANTHROPIC_API_KEY || '');
 const REQUESTED_PROVIDER = (opt('--provider', process.env.REEL_PROVIDER || 'auto') || 'auto').toLowerCase();
 const PROVIDER = REQUESTED_PROVIDER === 'auto'
-  ? (GEMINI_KEY ? 'gemini' : GROQ_KEY ? 'groq' : ANTHROPIC_KEY ? 'anthropic' : 'gemini')
+  ? (GROQ_KEY ? 'groq' : GEMINI_KEY ? 'gemini' : ANTHROPIC_KEY ? 'anthropic' : 'groq')
   : REQUESTED_PROVIDER;
 const MODEL = PROVIDER === 'gemini'
-  ? (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite')
+  ? (process.env.GEMINI_MODEL || 'gemini-2.5-flash')
   : PROVIDER === 'groq'
   ? (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile')
   : (process.env.REEL_MODEL || 'claude-opus-5-5');
@@ -40,8 +43,9 @@ let geminiClient;
 
 const schemaV1 = JSON.parse(readFileSync(path.join(root, 'schema/reel-deck.schema.json'), 'utf8'));
 const schemaV2 = JSON.parse(readFileSync(path.join(root, 'schema/story-deck.schema.json'), 'utf8'));
-const activeSchema = USE_LEGACY_V1 ? schemaV1 : schemaV2;
-const example = readFileSync(path.join(root, USE_LEGACY_V1 ? 'src/sample-deck.json' : 'src/sample-story-deck.json'), 'utf8');
+const schemaV6 = JSON.parse(readFileSync(path.join(root, 'schema/breakout-short-deck.schema.json'), 'utf8'));
+const activeSchema = USE_V6_3D ? schemaV6 : USE_LEGACY_V1 ? schemaV1 : schemaV2;
+const example = readFileSync(path.join(root, USE_V6_3D ? 'src/sample-breakout-deck.json' : USE_LEGACY_V1 ? 'src/sample-deck.json' : 'src/sample-story-deck.json'), 'utf8');
 
 const STRIP = new Set(['$schema', '$id', 'minLength', 'maxLength', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum',
   'multipleOf', 'pattern', 'minItems', 'maxItems', 'title']);
@@ -166,6 +170,10 @@ async function llmText(prompt, opts = {}) {
 const TODAY = new Date().toISOString().slice(0, 10);
 
 async function discoverTopTopics(avoid) {
+  if (USE_V6_3D) {
+    const prompt3d = `Today is ${TODAY}. Pick ONE viral everyday survival myth or hidden mechanical engineering mystery (like elevator emergency brakes, airplane cabin pressure, car hydroplaning, microwave door mesh, nuclear containment, submarine hull collapse, escalator comb plate) suitable for a 28-second 3D cutaway Short in conversational Hinglish.\nNever repeat:\n${avoid}\n\nReturn strictly:\n1. Top 3 high-curiosity everyday survival/hidden mechanics topics\n2. One line: \`SELECTED: #1 — <topic>\`.`;
+    return llmText(prompt3d, { useSearch: false });
+  }
   const live = PROVIDER !== 'anthropic' && !USE_GEMINI_GROUNDING ? formatItems(await gatherTrendingOutages()) : '';
   const prompt = `Today is ${TODAY}. We run a viral 9:16 Hinglish YouTube Shorts channel ("Learn with Abhi" — 24–36s visual explainers for Indian students, developers, and everyday smartphone/UPI users). Goal: maximize views, >90% watch-time, and comments in the next 7 days.
 
@@ -222,6 +230,20 @@ Write a concise fact brief (max 220 words):
   throw new Error('research did not finish');
 }
 
+const SYSTEM_V6_3D = `You write viral 25-30s Hindi/Hinglish 3D Cutaway YouTube Shorts locked strictly to ONE niche: "3D Everyday Survival & Hidden Mechanics" (BreakoutShort v6).
+
+STRICT SCRIPT & ABT FORMULA:
+1. Total spoken script across all 5 beats MUST be 65-85 words in conversational Romanized Hinglish (` + '"line"' + `) + natural Devanagari phonetic equivalent (` + '"ttsLine"' + `) for crystal-clear Hindi TTS pronunciation!
+2. BEAT 0 MUST START AT 0.0s MID-ACTION (NEVER write slow intros like "Kya aap jaante hain", "Aaj hum", or "Hello dosto").
+3. Structure all 5 beats using ABT (AND -> BUT -> THEREFORE):
+   - Beat 0 (AND): Immediate physical danger or mechanism failure ("Agar girti hui lift mein..."). sfxCue: "whoosh".
+   - Beat 1 (BUT): Surprising hidden engineering backup / structure revealed by X-ray cutaway. sfxCue: "cable-hum".
+   - Beat 2 (MECHANISM): Mechanical safety lock / internal physics reaction triggering. sfxCue: "brake-clamp".
+   - Beat 3 (MYTH BUST): What most people do wrong in panic & why it fails. sfxCue: "thud".
+   - Beat 4 (THEREFORE -> SEAMLESS LOOP): Exact survival posture/fix ending on an open grammatical connector clause that flows back into Beat 0's first word ("...kyunki"—ZERO "share karo", "subscribe", or "like" outros!). sfxCue: "thud".
+4. Every beat MUST set "sceneType": "three-diorama", descriptive "sceneKind3d", and "powerWords" (2-3 impact words).
+5. Output ONLY valid JSON with: id, title (<=56 chars + #3danimation #sciencehindi #shorts), description (concise 2-line Hinglish summary + STRICTLY "#3danimation #sciencehindi #shorts", NEVER "#viral" or "#fyp"), tags (["3danimation", "sciencehindi", "shorts", ...]), accent, lang: "hi", voice: "hi-IN-MadhurNeural", archetype: "3d-cutaway", scene3d, thumbnail, beats (5 items).`;
+
 const SYSTEM_V2 = `You write high-retention 25-32 second Hindi/Hinglish 3D Visual Storytelling Shorts ("StoryDeck v2") modeled on 3M-6M view YouTube Shorts (3D View Hindi, Just Khushal, Zack D. Films).
 
 CRITICAL STORYTELLING FORMULA (CHAIN OF CONSEQUENCES):
@@ -229,7 +251,7 @@ CRITICAL STORYTELLING FORMULA (CHAIN OF CONSEQUENCES):
 2. Beat 0 (0-4.8s INSTANT CRISIS HOOK): Start IN THE MIDDLE of physical danger or visual shock matched accurately to your scene artwork — NEVER a calm warmup like "Darwaza band hua" or textbook definition.
    Include "metricFrom", "metricTo", and "metricUnit" (or "metricPrefix") on Beat 0's visual when a countdown/temperature/timer fits (triggers animated corner HUD for mute scrollers).
 3. Beats 1..N-2 (ESCALATING CAUSE -> MECHANISM -> REVEAL CHAIN): Every beat reveals the hidden 3D X-ray mechanism or fatal mistake ("Lekin asli sach...", "Agar galti se...", "Niche springs...") so retention stays high.
-4. Final Beat ("verdict"): Deliver the surprising survival rule/solution + end cleanly on a crisp share/question hook with zero dead tail.
+4. Final Beat ("verdict"): Deliver the surprising survival rule/solution + end cleanly on an open grammatical loop back to Beat 0 (zero share/subscribe outro).
 5. Dual subtitles on every beat (STRICT 1:1 WORD PARITY & NO TRAILING COMMAS):
    - "subs": 2 ultra-short Romanized Hinglish lines (max 38 chars/line, readable <= ${STORY_RULES.maxCps} chars/s) rendered 3 words at a time in giant black-stroked captions. Do NOT end line 0 with a comma so TTS flows without dead air.
    - "voiceSubs": EXACT same number of lines AND EXACT SAME word/token count per line as "subs", written in natural conversational DEVANAGARI Hindi (e.g. "अचानक 5 मंज़िल से लिफ्ट गिरी!" matches "Achanak 5 manzil se lift giri!" = 6 words each) so karaoke highlights align 1:1!
@@ -249,7 +271,7 @@ ${capsDigest(schemaV1)}
 Example:
 ${example}`;
 
-const SYSTEM = USE_LEGACY_V1 ? SYSTEM_V1 : SYSTEM_V2;
+const SYSTEM = USE_V6_3D ? SYSTEM_V6_3D : USE_LEGACY_V1 ? SYSTEM_V1 : SYSTEM_V2;
 
 const REVIEW_SCHEMA = {
   type: 'object',
@@ -289,7 +311,99 @@ ${JSON.stringify(deck)}`;
   return JSON.parse(raw);
 }
 
+const V6_SPEC_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['id', 'title', 'description', 'tags', 'accent', 'thumbnail', 'beats'],
+  properties: {
+    id: { type: 'string' },
+    title: { type: 'string' },
+    description: { type: 'string' },
+    tags: { type: 'array', items: { type: 'string' } },
+    accent: { type: 'string', enum: ['amber', 'coral', 'blue', 'emerald', 'violet'] },
+    lang: { type: 'string' },
+    voice: { type: 'string' },
+    archetype: { type: 'string' },
+    scene3d: { type: 'string' },
+    thumbnail: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['kicker', 'headline', 'highlight', 'stat', 'emoji', 'accent'],
+      properties: {
+        kicker: { type: 'string' },
+        headline: { type: 'string' },
+        highlight: { type: 'string' },
+        stat: { type: 'string' },
+        emoji: { type: 'string' },
+        accent: { type: 'string', enum: ['amber', 'coral', 'blue', 'emerald', 'violet'] },
+      },
+    },
+    beats: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['id', 'sceneType', 'sceneKind3d', 'sfxCue', 'line', 'ttsLine', 'powerWords'],
+        properties: {
+          id: { type: 'string' },
+          sceneType: { type: 'string', enum: ['three-diorama'] },
+          sceneKind3d: { type: 'string' },
+          sfxCue: { type: 'string', enum: ['whoosh', 'cable-hum', 'brake-clamp', 'thud', 'slam', 'scan'] },
+          line: { type: 'string' },
+          ttsLine: { type: 'string' },
+          powerWords: { type: 'array', items: { type: 'string' } },
+        },
+      },
+    },
+  },
+};
+
+async function writeV63dDeck(brief, { avoidIds }) {
+  const initialPrompt = `Niche: 3D Everyday Survival & Hidden Mechanics (Hinglish ABT).\nTopic brief:\n${brief}\n\nChoose a unique kebab-case id not in: ${avoidIds.join(', ')}.\nStrict rules: 5 beats, total 65-85 words in Hinglish 'line' + matching Devanagari 'ttsLine', 0.0s mid-action start, seamless loop ending (zero share/subscribe outro), 3 niche hashtags #3danimation #sciencehindi #shorts only.`;
+  let historyPrompt = initialPrompt;
+  let lastErrors = [];
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    console.error(`• writing v6 3D ABT spec via free-tier ${PROVIDER} (${MODEL}, attempt ${attempt}/${ATTEMPTS})…`);
+    const raw = await llmText(historyPrompt, { system: SYSTEM_V6_3D, jsonSchema: V6_SPEC_SCHEMA });
+    let spec;
+    const errors = [];
+    try { spec = JSON.parse(raw); } catch (e) { errors.push(`invalid JSON: ${e.message}`); }
+    if (spec) {
+      if (!/^[a-z0-9-]{3,48}$/.test(spec.id || '')) errors.push('id: must be 3-48 lowercase kebab-case chars');
+      if (avoidIds.includes(spec.id)) errors.push(`id: "${spec.id}" already exists`);
+      if (!Array.isArray(spec.beats) || spec.beats.length !== 5) errors.push('beats: must contain exactly 5 continuous 3D beats');
+      const fullText = (spec.beats || []).map((b) => String(b.line || '')).join(' ');
+      const wc = words(fullText).length;
+      if (wc < 65 || wc > 85) errors.push(`beats: total word count is ${wc}; must be 65-85 words`);
+      const first = String(spec.beats?.[0]?.line || '').trim();
+      if (/^(kya aap jaante|aaj hum|hello|dosto|welcome|is video mein|aaiye)/i.test(first)) {
+        errors.push('beats[0].line: must start at 0.0s mid-action without intro fluff');
+      }
+      if (/\b(share karo|subscribe|like karo|follow karo|bell icon|apno ko bhejo)\b/i.test(fullText)) {
+        errors.push('beats: remove share/subscribe/outro CTA lines so Short loops cleanly');
+      }
+      if (/#(?:viral|fyp)\b/i.test(`${spec.title || ''} ${spec.description || ''}`)) {
+        errors.push('tags/description: remove #viral and #fyp; keep only #3danimation #sciencehindi #shorts');
+      }
+    }
+    if (!errors.length) {
+      spec.lang = 'hi';
+      spec.voice = 'hi-IN-MadhurNeural';
+      spec.archetype = '3d-cutaway';
+      spec.tags = ['3danimation', 'sciencehindi', 'shorts'];
+      spec.description = `${String(spec.description || '').replace(/#[^\s#]+/g, '').trim()}\n\n#3danimation #sciencehindi #shorts`.trim();
+      spec.beats = spec.beats.map((b, i) => ({ ...b, id: b.id || `b${i}`, sceneType: 'three-diorama' }));
+      const built = await buildBreakout(spec, path.join(root, 'decks', `${spec.id}.json`));
+      return built.deck;
+    }
+    lastErrors = errors;
+    historyPrompt = `${initialPrompt}\n\nFix these exact issues and return full valid JSON:\n- ${errors.join('\n- ')}`;
+  }
+  throw new Error(`no valid v6 3D deck after ${ATTEMPTS} attempts:\n  ${lastErrors.join('\n  ')}`);
+}
+
 async function writeDeck(brief, { tag, avoidIds }) {
+  if (USE_V6_3D) return writeV63dDeck(brief, { avoidIds });
   const initialPrompt = `Fact brief:\n${brief}\n\n${feedbackBlock ? `${feedbackBlock}\n\n` : ''}Write the deck. Use hud {"series":"TECH SECRETS","tag":"${tag}"}.
 Choose a new kebab-case id (not one of: ${avoidIds.join(', ')}).`;
   const messages = [{ role: 'user', content: initialPrompt }];
@@ -401,19 +515,22 @@ const META_SCHEMA = {
 };
 
 async function generateMeta(deck, brief) {
-  const hookTitle = isStoryDeck(deck) ? deck.thumbnail.headline : deck.beats.hook.title;
-  const summary = isStoryDeck(deck)
+  const isV6 = isBreakoutShortDeck(deck);
+  const hookTitle = isV6 ? deck.title : isStoryDeck(deck) ? deck.thumbnail.headline : deck.beats.hook.title;
+  const summary = isV6
+    ? { id: deck.id, hook: deck.title, takeaway: deck.beats.map((b) => b.line).join(' ') }
+    : isStoryDeck(deck)
     ? { id: deck.id, hook: deck.thumbnail.headline, stat: deck.thumbnail.stat, takeaway: deck.beats.at(-1)?.subs?.join(' ') }
     : { id: deck.id, hook: deck.beats.hook.title, impact: deck.beats.impact.headline, fix: deck.beats.fix.note };
 
-  const prompt = `Write high-CTR YouTube Shorts & Instagram Reels metadata for this 25-32s Hindi 3D visual story.
+  const prompt = `Write high-CTR YouTube Shorts metadata for this 25-32s Hindi 3D cutaway Short ("3D Everyday Survival & Hidden Mechanics").
 STRICT RULES:
-- youtube.title: STRICTLY <= 52 characters! Short curiosity/shock Hinglish story hook with 1 emoji max and ZERO colons, ZERO pipes, and ZERO "#Shorts" clutter (e.g. "Lift Gir Jaye To Kya Hoga? 😨" or "Phone 100% Charge Karne Ki Galti? 🔥").
-- youtube.description: 2 short suspenseful Hinglish story lines + 1 comment question + 3 hashtags (#shorts #3danimation #hindifacts). NO URLs!
-- youtube.tags: 3-4 concise tags max (no "#").
-- youtube.pinnedComment: 1 relatable Hinglish question for viewers.
-- instagram.caption: punchy 2-line Hinglish hook + question (<= 400 chars).
-- instagram.hashtags: 5 targeted tags with "#".
+- youtube.title: STRICTLY <= 52 characters! Short curiosity/shock Hinglish story hook with 1 emoji max and ZERO colons, ZERO pipes, and ZERO "#Shorts" clutter.
+- youtube.description: 2 short suspenseful Hinglish story lines + ONLY 3 niche hashtags (#3danimation #sciencehindi #shorts). NEVER use #viral or #fyp. NO URLs!
+- youtube.tags: ["3danimation", "sciencehindi", "shorts", ...1-2 topic keywords].
+- youtube.pinnedComment: 1 relatable Hinglish curiosity question.
+- instagram.caption: punchy 2-line Hinglish hook (<= 400 chars).
+- instagram.hashtags: ["#3danimation", "#sciencehindi", "#shorts"].
 ${feedbackBlock ? `\n${feedbackBlock}\n` : ''}
 Fact brief:
 ${brief}
@@ -434,7 +551,7 @@ ${JSON.stringify(summary)}`;
   if (meta?.youtube?.title && meta.youtube.title.length > 58) {
     meta.youtube.title = meta.youtube.title.replace(/#shorts\b/gi, '').trim().slice(0, 56).trim();
   }
-  const hookDur = isStoryDeck(deck) ? (deck.beats[0]?.duration || 5) : (deck.beats.hook.duration || 6);
+  const hookDur = isV6 ? (deck.beats[0]?.to || 4) : isStoryDeck(deck) ? (deck.beats[0]?.duration || 5) : (deck.beats.hook.duration || 6);
   meta.instagram.thumbOffsetMs = Math.round(Math.max(1, hookDur * 0.55) * 1000);
   void hookTitle;
   return meta;
@@ -449,7 +566,7 @@ if (PROVIDER === 'gemini' && !GEMINI_KEY && !GROQ_KEY) { console.error('✗ GEMI
 if (PROVIDER === 'groq' && !GROQ_KEY) { console.error('✗ GROQ_API_KEY is not set.'); process.exit(1); }
 if (PROVIDER === 'anthropic' && !ANTHROPIC_KEY) { console.error('✗ ANTHROPIC_API_KEY is not set.'); process.exit(1); }
 
-console.error(`• provider: ${PROVIDER} (${MODEL}) · format: ${USE_LEGACY_V1 ? 'v1' : 'StoryDeck v2'}`);
+console.error(`• provider: ${PROVIDER} (${MODEL}) · format: ${USE_V6_3D ? 'BreakoutShort v6 (3D Cutaway)' : USE_LEGACY_V1 ? 'v1' : 'StoryDeck v2'}`);
 const existing = (await loadDecks()).map((x) => x.deck);
 const pubState = readPublishedState();
 const insights = loadAnalyticsInsights();
@@ -459,8 +576,8 @@ const avoidIds = existing.map((d) => d.id);
 const avoid = existing.map((d) => {
   const yt = pubState?.[d.id]?.youtube;
   const extra = yt?.title ? ` | published "${yt.title}" (${(yt.publishedAt || '').slice(0, 10)})` : '';
-  const hook = isStoryDeck(d) ? (d.thumbnail?.headline || d.beats[0]?.headlineTop) : d.beats?.hook?.title;
-  const impact = isStoryDeck(d) ? d.beats.at(-1)?.visual?.label : d.beats?.impact?.headline;
+  const hook = isBreakoutShortDeck(d) ? d.title : isStoryDeck(d) ? (d.thumbnail?.headline || d.beats[0]?.headlineTop) : d.beats?.hook?.title;
+  const impact = isBreakoutShortDeck(d) ? d.beats.at(-1)?.line : isStoryDeck(d) ? d.beats.at(-1)?.visual?.label : d.beats?.impact?.headline;
   return `- ${d.id}: ${hook} / ${impact}${extra}`;
 }).join('\n');
 const covered = coveredItems(existing, pubState);
@@ -587,7 +704,7 @@ try {
     const durSec = totalDuration(deck).toFixed(1);
     console.error(`✓ ${path.relative(root, file)}  (${tag}, ${durSec} s, v${deck.schemaVersion || 1})`);
     if (process.env.GITHUB_STEP_SUMMARY) {
-      const hookStr = isStoryDeck(deck) ? deck.thumbnail.headline : deck.beats.hook.title;
+      const hookStr = isBreakoutShortDeck(deck) ? deck.title : isStoryDeck(deck) ? deck.thumbnail.headline : deck.beats.hook.title;
       const summary = [
         `## Generated Deck: \`${deck.id}\` (${tag})`,
         `- **Mode:** \`${mode}\` · **Format:** v${deck.schemaVersion || 1} (${durSec}s)`,

@@ -301,3 +301,114 @@ export function buildDocSfxSamples(totalSec, beats = []) {
 
   return { L, R };
 }
+
+/** Metallic steel-cable tension resonance hum for elevator & mechanical cutaways. */
+function putCableHum(L, R, t0, dur = 2.0, amp = 0.08) {
+  const n = Math.floor(dur * SR);
+  const s0 = Math.floor(t0 * SR);
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const t = i / SR;
+    const env = Math.min(1, p * 8) * Math.sin(Math.min(1, p) * Math.PI);
+    const vib = 1 + 0.015 * Math.sin(2 * Math.PI * 6 * t);
+    const v =
+      (Math.sin(2 * Math.PI * 96 * vib * t) * 0.55 +
+        Math.sin(2 * Math.PI * 192 * vib * t) * 0.3 +
+        Math.sin(2 * Math.PI * 288 * vib * t) * 0.15) *
+      env *
+      amp;
+    addSample(L, R, s0 + i, v, -0.15);
+  }
+}
+
+/** Heavy metallic iron brake-jaw slam + high-Q steel screech on rail clamp. */
+function putBrakeClamp(L, R, t0, amp = 0.24) {
+  putThud(L, R, t0, amp * 1.15, 0.24);
+  const dur = 0.42;
+  const n = Math.floor(dur * SR);
+  const s0 = Math.floor(t0 * SR);
+  const rnd = seededRand(907);
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const t = i / SR;
+    const env = Math.min(1, p * 35) * Math.pow(1 - p, 2.2);
+    const clang = Math.sin(2 * Math.PI * 1680 * t) * 0.45 + Math.sin(2 * Math.PI * 2460 * t) * 0.35;
+    const spark = (rnd() * 2 - 1) * Math.sin(2 * Math.PI * 3200 * t) * 0.22;
+    addSample(L, R, s0 + i, (clang + spark) * env * amp, 0.2);
+  }
+}
+
+/** Heavy mechanical collision thud + spring recoil punch. */
+function putImpactThud(L, R, t0, amp = 0.30, dur = 0.34) {
+  putThud(L, R, t0, amp, dur);
+  const n = Math.floor(0.2 * SR);
+  const s0 = Math.floor(t0 * SR);
+  const rnd = seededRand(311);
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    const env = Math.pow(1 - p, 3.2);
+    addSample(L, R, s0 + i, (rnd() * 2 - 1) * 0.14 * amp * env, 0);
+  }
+}
+
+/**
+ * Tactile 48 kHz stereo Foley SFX for BreakoutShort 3D cutaway decks:
+ * triggers beat-aligned mechanical cues (cable hum, brake-jaw clamp, impact thud, camera whooshes)
+ * plus subtle sub-cuts every 1.5-2.0s so every scene cut feels physical on phone speakers.
+ */
+export function buildCutawayFoleySamples(totalSec, beats = []) {
+  const samples = Math.ceil(totalSec * SR);
+  const L = new Float32Array(samples);
+  const R = new Float32Array(samples);
+
+  // Subtle dark obsidian room tone pulse
+  for (let i = 0; i < samples; i++) {
+    const t = i / SR;
+    const fadeIn = Math.min(1, t / 0.25);
+    const fadeOut = Math.min(1, Math.max(0, (totalSec - t) / 0.25));
+    const sub = Math.sin(2 * Math.PI * 58 * t) * 0.012 + Math.sin(2 * Math.PI * 116 * t) * 0.006;
+    const v = sub * fadeIn * fadeOut;
+    L[i] += v;
+    R[i] += v;
+  }
+
+  let nextCutMark = 1.65;
+  beats.forEach((b, idx) => {
+    const t0 = Number(b?.from ?? 0);
+    const t1 = Number(b?.to ?? Math.min(totalSec, t0 + 5));
+    const cue = b?.sfxCue || (idx === 1 ? 'cable-hum' : idx === 2 ? 'brake-clamp' : idx >= 3 ? 'thud' : 'whoosh');
+
+    if (idx === 0) {
+      putWhoosh(L, R, 0.02, 0.22, 0.30, 17, 1);
+      putCableHum(L, R, 0.15, Math.min(2.2, t1 - t0), 0.055);
+    } else {
+      putWhoosh(L, R, Math.max(0, t0 - 0.08), 0.20, 0.26, 41 + idx * 19, idx % 2 ? 1 : -1);
+    }
+
+    if (cue === 'cable-hum') {
+      putCableHum(L, R, t0 + 0.12, Math.max(1.2, (t1 - t0) * 0.78), 0.09);
+      putPop(L, R, t0 + 1.65, 0.18, 620, 260, 0.11, 0.1);
+    } else if (cue === 'brake-clamp') {
+      putCableHum(L, R, t0 + 0.1, 1.4, 0.07);
+      putBrakeClamp(L, R, Math.min(t1 - 0.45, t0 + (t1 - t0) * 0.42), 0.26);
+    } else if (cue === 'thud' || cue === 'slam') {
+      putImpactThud(L, R, Math.min(t1 - 0.4, t0 + (t1 - t0) * 0.50), 0.30);
+    } else if (cue === 'scan') {
+      putScanSweep(L, R, t0 + 0.15, Math.min(1.3, t1 - t0), 0.09);
+    }
+
+    while (nextCutMark < t1 - 0.35) {
+      if (nextCutMark - t0 > 0.75) {
+        putWhoosh(L, R, nextCutMark, 0.14, 0.20, Math.round(nextCutMark * 31) + 9, idx % 2 ? -1 : 1);
+        putClick(L, R, nextCutMark + 0.05, 0.12, 1280);
+      }
+      nextCutMark += 1.75;
+    }
+  });
+
+  // Seamless tail whoosh wrapping back into 0.0s loop
+  putWhoosh(L, R, Math.max(0, totalSec - 0.32), 0.16, 0.28, 881, -1);
+
+  return { L, R };
+}
+

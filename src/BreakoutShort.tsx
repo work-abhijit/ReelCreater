@@ -1,4 +1,5 @@
 import React from 'react';
+import { ThreeCanvas } from '@remotion/three';
 import {
   AbsoluteFill,
   Easing,
@@ -12,9 +13,10 @@ import {
   useVideoConfig,
 } from 'remotion';
 import type { Accent, BreakoutBeat, BreakoutShortDeck, PodcastClipWord } from './deck';
+import { resolveScene3D } from './scenes3d';
 
 export const FPS = 30;
-const FONT_SANS = 'Inter, "Segoe UI", system-ui, -apple-system, "Noto Color Emoji", sans-serif';
+const FONT_SANS = 'Inter, "Noto Sans Devanagari", "Segoe UI", system-ui, -apple-system, "Noto Color Emoji", sans-serif';
 const FONT_MONO = '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
 
 const ACCENTS: Record<Accent, { main: string; ink: string; marker: string; tint: string }> = {
@@ -137,7 +139,7 @@ const BeatBackdrop: React.FC<{
 
 export const BreakoutShort: React.FC<BreakoutShortProps> = ({ deck }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   const t = frame / fps;
   const total = Math.max(1, deck.duration || deck.beats.at(-1)?.to || 18);
   const acc = ACCENTS[deck.accent || 'amber'] || ACCENTS.amber;
@@ -149,61 +151,91 @@ export const BreakoutShort: React.FC<BreakoutShortProps> = ({ deck }) => {
   const beatDur = Math.max(0.4, beat.to - beat.from);
   const beatFrame = Math.round(localSec * fps);
 
+  const isThreeDiorama = beat.sceneType === 'three-diorama';
+  const cutLen = 2.25;
+  const subCutIdx = Math.floor(localSec / cutLen);
+  const subCutProgress = Math.min(1, (localSec % cutLen) / cutLen);
+  const Scene3DComp = isThreeDiorama ? resolveScene3D(beat.scene3d || deck.scene3d, deck.id) : null;
+
   const enterSpr = spring({ frame: beatFrame, fps, config: { damping: 14, stiffness: 210 } });
-  const punchScale = beatIdx > 0 && beatFrame < 6 ? interpolate(beatFrame, [0, 6], [1.055, 1], { easing: EASE_OUT }) : 1;
-  const cutFlash = beatIdx > 0 && beatFrame < 4 ? interpolate(beatFrame, [0, 4], [0.24, 0], { extrapolateRight: 'clamp' }) : 0;
+  const punchScale = !isThreeDiorama && beatIdx > 0 && beatFrame < 6 ? interpolate(beatFrame, [0, 6], [1.055, 1], { easing: EASE_OUT }) : 1;
+  const cutFlash = !isThreeDiorama && beatIdx > 0 && beatFrame < 4 ? interpolate(beatFrame, [0, 4], [0.24, 0], { extrapolateRight: 'clamp' }) : 0;
 
   const groups = React.useMemo(() => groupRapidWords(deck.words || []), [deck.words]);
   const activeGroup = groups.find((g) => t >= g.from - 0.03 && t <= g.to) || null;
   const progressPct = Math.min(100, Math.max(0, (t / total) * 100));
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0B101B', fontFamily: FONT_SANS, overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: `scale(${punchScale.toFixed(4)})` }}>
-        <BeatBackdrop beat={beat} idx={beatIdx} localSec={localSec} durationSec={beatDur} accent={acc} />
-      </AbsoluteFill>
+    <AbsoluteFill style={{ backgroundColor: isThreeDiorama ? '#080B12' : '#0B101B', fontFamily: FONT_SANS, overflow: 'hidden' }}>
+      {isThreeDiorama && Scene3DComp ? (
+        <ThreeCanvas
+          width={width}
+          height={height}
+          camera={{ position: [2.6, -0.4, 7.2], fov: 42 }}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+        >
+          <Scene3DComp
+            deck={deck}
+            beatIndex={beatIdx}
+            beat={beat}
+            localSec={localSec}
+            beatDur={beatDur}
+            globalSec={t}
+            totalSec={total}
+            subCutIdx={subCutIdx}
+            subCutProgress={subCutProgress}
+          />
+        </ThreeCanvas>
+      ) : (
+        <AbsoluteFill style={{ transform: `scale(${punchScale.toFixed(4)})` }}>
+          <BeatBackdrop beat={beat} idx={beatIdx} localSec={localSec} durationSec={beatDur} accent={acc} />
+        </AbsoluteFill>
+      )}
 
       {cutFlash > 0 && (
         <AbsoluteFill style={{ backgroundColor: '#FFFFFF', opacity: cutFlash, pointerEvents: 'none' }} />
       )}
 
-      {/* Top continuous progress bar (viewers see clip is ultra-fast ~18s) */}
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 7, background: 'rgba(255,255,255,0.16)', zIndex: 20 }}>
-        <div style={{ width: `${progressPct.toFixed(2)}%`, height: '100%', background: acc.main }} />
-      </div>
-
-      {/* Top non-blocking kicker badge when present */}
-      {beat.kicker && beat.sceneType !== 'editorial-card' && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 130,
-            left: 56,
-            right: 56,
-            display: 'flex',
-            justifyContent: 'center',
-            opacity: enterSpr,
-            transform: `translateY(${((1 - enterSpr) * -14).toFixed(1)}px)`,
-            zIndex: 10,
-          }}
-        >
-          <div
-            style={{
-              background: 'rgba(15, 23, 42, 0.88)',
-              border: `2px solid ${acc.main}`,
-              color: '#FFFFFF',
-              padding: '12px 28px',
-              borderRadius: 999,
-              fontSize: 30,
-              fontWeight: 900,
-              letterSpacing: 1.4,
-              textTransform: 'uppercase',
-              boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
-            }}
-          >
-            {beat.kicker}
+      {/* Top progress bar & non-blocking kicker only on non-3D card beats */}
+      {!isThreeDiorama && (
+        <>
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 7, background: 'rgba(255,255,255,0.16)', zIndex: 20 }}>
+            <div style={{ width: `${progressPct.toFixed(2)}%`, height: '100%', background: acc.main }} />
           </div>
-        </div>
+
+          {beat.kicker && beat.sceneType !== 'editorial-card' && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 130,
+                left: 56,
+                right: 56,
+                display: 'flex',
+                justifyContent: 'center',
+                opacity: enterSpr,
+                transform: `translateY(${((1 - enterSpr) * -14).toFixed(1)}px)`,
+                zIndex: 10,
+              }}
+            >
+              <div
+                style={{
+                  background: 'rgba(15, 23, 42, 0.88)',
+                  border: `2px solid ${acc.main}`,
+                  color: '#FFFFFF',
+                  padding: '12px 28px',
+                  borderRadius: 999,
+                  fontSize: 30,
+                  fontWeight: 900,
+                  letterSpacing: 1.4,
+                  textTransform: 'uppercase',
+                  boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
+                }}
+              >
+                {beat.kicker}
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* Scene Mode 1: Editorial Newspaper / Highlighter Card (Cleo Abram / Vox style) */}
@@ -460,14 +492,14 @@ export const BreakoutShort: React.FC<BreakoutShortProps> = ({ deck }) => {
         </div>
       )}
 
-      {/* Center-Safe 1-2 Word Rhythmic Captions (clean generous word gap, zero overlap) */}
+      {/* Center-Safe 2-Word Rhythmic Captions (y = 62%-70% safe zone for three-diorama) */}
       {activeGroup && (
         <div
           style={{
             position: 'absolute',
-            left: 48,
-            right: 48,
-            bottom: 470,
+            left: isThreeDiorama ? 84 : 48,
+            right: isThreeDiorama ? 142 : 48,
+            ...(isThreeDiorama ? { top: '65%', transform: 'translateY(-50%)' } : { bottom: 470 }),
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
@@ -487,13 +519,15 @@ export const BreakoutShort: React.FC<BreakoutShortProps> = ({ deck }) => {
                 style={{
                   display: 'inline-block',
                   padding: '0 4px',
-                  fontSize: 74,
+                  fontSize: isThreeDiorama ? 72 : 74,
                   lineHeight: 1.08,
                   fontWeight: 900,
                   textTransform: 'uppercase',
                   letterSpacing: 0.4,
-                  color: isHi ? acc.main : spoken ? '#FFFFFF' : 'rgba(255,255,255,0.84)',
-                  transform: current ? 'scale(1.06)' : 'scale(1)',
+                  color: isHi ? acc.main : spoken ? '#FFFFFF' : 'rgba(255,255,255,0.88)',
+                  transform: current ? 'scale(1.07)' : 'scale(1)',
+                  paintOrder: 'stroke fill',
+                  WebkitTextStroke: isThreeDiorama ? '10px #080B12' : '0px transparent',
                   textShadow:
                     '-4px -4px 0 #090D16, 4px -4px 0 #090D16, -4px 4px 0 #090D16, 4px 4px 0 #090D16, 0 10px 28px rgba(0,0,0,0.95)',
                 }}
@@ -505,34 +539,36 @@ export const BreakoutShort: React.FC<BreakoutShortProps> = ({ deck }) => {
         </div>
       )}
 
-      {/* Clean small watermark pill safely above bottom description area */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 56,
-          right: 56,
-          bottom: 330,
-          display: 'flex',
-          justifyContent: 'center',
-          zIndex: 12,
-          opacity: 0.78,
-        }}
-      >
+      {/* Channel badge omitted in three-diorama mode to maintain zero HUD clutter */}
+      {!isThreeDiorama && (
         <div
           style={{
-            fontFamily: FONT_MONO,
-            fontSize: 22,
-            fontWeight: 700,
-            color: '#E2E8F0',
-            background: 'rgba(9, 13, 22, 0.58)',
-            padding: '6px 16px',
-            borderRadius: 999,
-            letterSpacing: 0.8,
+            position: 'absolute',
+            left: 56,
+            right: 56,
+            bottom: 330,
+            display: 'flex',
+            justifyContent: 'center',
+            zIndex: 12,
+            opacity: 0.78,
           }}
         >
-          {deck.channelHandle || '@TechDecoded30s'}
+          <div
+            style={{
+              fontFamily: FONT_MONO,
+              fontSize: 22,
+              fontWeight: 700,
+              color: '#E2E8F0',
+              background: 'rgba(9, 13, 22, 0.58)',
+              padding: '6px 16px',
+              borderRadius: 999,
+              letterSpacing: 0.8,
+            }}
+          >
+            {deck.channelHandle || '@TechDecoded30s'}
+          </div>
         </div>
-      </div>
+      )}
 
       {deck.audioFile && <Html5Audio src={staticFile(deck.audioFile)} />}
     </AbsoluteFill>
