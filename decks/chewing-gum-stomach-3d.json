@@ -1,0 +1,493 @@
+{
+  "schemaVersion": 6,
+  "id": "chewing-gum-stomach-3d",
+  "title": "Chewing Gum Pet Mein 7 Saal Rehti Hai?! #shorts",
+  "description": "Kya chewing gum nigal jaane par sach mein 7 saal pet mein chipki rehti hai? 3D stomach cutaway mein dekho synthetic polymer aur 48-hour peristalsis.\n\n#3danimation #sciencehindi #shorts",
+  "tags": [
+    "3danimation",
+    "sciencehindi",
+    "shorts",
+    "biology",
+    "healthmyths"
+  ],
+  "channelHandle": "@TechDecoded30s",
+  "accent": "emerald",
+  "voice": "hi-IN-SwaraNeural",
+  "duration": 25.5,
+  "audioFile": "audio/chewing-gum-stomach-3d-breakout.wav",
+  "archetype": "3d-cutaway",
+  "scene3d": "chewing-gum",
+  "thumbnail": {
+    "kicker": "3D BODY MYTH",
+    "headline": "7 Saal Pet Mein Chewing Gum?!",
+    "highlight": "7 Saal",
+    "stat": "48 HRS • 3D",
+    "emoji": "🫧",
+    "accent": "emerald"
+  },
+  "beats": [
+    {
+      "id": "b0",
+      "from": 0,
+      "to": 4.42,
+      "line": "Galti se chewing gum nigal jaane par woh saat saal pet mein nahi chipakti",
+      "ttsLine": "गलती से च्युइंग गम निगल जाने पर वह सात साल पेट में नहीं चिपकती।",
+      "powerWords": [
+        "saat",
+        "saal",
+        "nahi"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "stomach-cutaway",
+      "sfxCue": "whoosh"
+    },
+    {
+      "id": "b1",
+      "from": 4.42,
+      "to": 9.96,
+      "line": "Beshak andar pahunchte hi pet ka khatarnak acid aur enzymes ise todne ki koshish karte hain",
+      "ttsLine": "बेशक अंदर पहुंचते ही पेट का खतरनाक एसिड और एंजाइम्स इसे तोड़ने की कोशिश करते हैं।",
+      "powerWords": [
+        "acid",
+        "enzymes",
+        "todne"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "acid-drop",
+      "callout": "HYDROCHLORIC ACID",
+      "sfxCue": "cable-hum"
+    },
+    {
+      "id": "b2",
+      "from": 9.96,
+      "to": 15.12,
+      "line": "Par iske synthetic rubber polymer base ko hamara digestive system bilkul bhi pacha nahi paata",
+      "ttsLine": "पर इसके सिंथेटिक रबर पॉलिमर बेस को हमारा डाइजेस्टिव सिस्टम बिल्कुल भी पचा नहीं पाता।",
+      "powerWords": [
+        "polymer",
+        "pacha",
+        "nahi"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "polymer-shield",
+      "callout": "SYNTHETIC POLYMER",
+      "sfxCue": "brake-clamp"
+    },
+    {
+      "id": "b3",
+      "from": 15.12,
+      "to": 21.27,
+      "line": "Isliye aant ki lahar dar nasein ise bina tode aage dhakel kar artaalis ghante mein bahar bhejti hain",
+      "ttsLine": "इसलिए आंत की लहरदार नसें इसे बिना तोड़े आगे धकेल कर अड़तालीस घंटे में बाहर भेजती हैं।",
+      "powerWords": [
+        "artaalis",
+        "ghante",
+        "bahar"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "peristalsis-48h",
+      "callout": "48H PERISTALSIS",
+      "sfxCue": "scan"
+    },
+    {
+      "id": "b4",
+      "from": 21.27,
+      "to": 25.5,
+      "line": "Isliye darr chhod do ki koi tukda andar atka rahega, kyunki",
+      "ttsLine": "इसलिए डर छोड़ दो कि कोई टुकड़ा अंदर अटका रहेगा, क्योंकि",
+      "powerWords": [
+        "atka",
+        "kyunki"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "gut-clear-loop",
+      "sfxCue": "thud"
+    }
+  ],
+  "words": [
+    {
+      "w": "Galti",
+      "s": 0.03,
+      "e": 0.391
+    },
+    {
+      "w": "se",
+      "s": 0.391,
+      "e": 0.592
+    },
+    {
+      "w": "chewing",
+      "s": 0.592,
+      "e": 0.915
+    },
+    {
+      "w": "gum",
+      "s": 0.915,
+      "e": 1.138
+    },
+    {
+      "w": "nigal",
+      "s": 1.138,
+      "e": 1.462
+    },
+    {
+      "w": "jaane",
+      "s": 1.462,
+      "e": 1.752
+    },
+    {
+      "w": "par",
+      "s": 1.752,
+      "e": 2.199
+    },
+    {
+      "w": "woh",
+      "s": 2.199,
+      "e": 2.422
+    },
+    {
+      "w": "saat",
+      "s": 2.422,
+      "e": 2.768,
+      "hi": true
+    },
+    {
+      "w": "saal",
+      "s": 2.768,
+      "e": 3.08,
+      "hi": true
+    },
+    {
+      "w": "pet",
+      "s": 3.08,
+      "e": 3.371
+    },
+    {
+      "w": "mein",
+      "s": 3.371,
+      "e": 3.538
+    },
+    {
+      "w": "nahi",
+      "s": 3.538,
+      "e": 3.795,
+      "hi": true
+    },
+    {
+      "w": "chipakti",
+      "s": 3.795,
+      "e": 4.35
+    },
+    {
+      "w": "Beshak",
+      "s": 4.42,
+      "e": 4.846
+    },
+    {
+      "w": "andar",
+      "s": 4.846,
+      "e": 5.192
+    },
+    {
+      "w": "pahunchte",
+      "s": 5.192,
+      "e": 5.684
+    },
+    {
+      "w": "hi",
+      "s": 5.684,
+      "e": 5.84
+    },
+    {
+      "w": "pet",
+      "s": 5.84,
+      "e": 6.197
+    },
+    {
+      "w": "ka",
+      "s": 6.197,
+      "e": 6.342
+    },
+    {
+      "w": "khatarnak",
+      "s": 6.342,
+      "e": 6.978
+    },
+    {
+      "w": "acid",
+      "s": 6.978,
+      "e": 7.447,
+      "hi": true
+    },
+    {
+      "w": "aur",
+      "s": 7.447,
+      "e": 7.692
+    },
+    {
+      "w": "enzymes",
+      "s": 7.692,
+      "e": 8.262,
+      "hi": true
+    },
+    {
+      "w": "ise",
+      "s": 8.262,
+      "e": 8.474
+    },
+    {
+      "w": "todne",
+      "s": 8.474,
+      "e": 8.864,
+      "hi": true
+    },
+    {
+      "w": "ki",
+      "s": 8.864,
+      "e": 8.976
+    },
+    {
+      "w": "koshish",
+      "s": 8.976,
+      "e": 9.389
+    },
+    {
+      "w": "karte",
+      "s": 9.389,
+      "e": 9.712
+    },
+    {
+      "w": "hain",
+      "s": 9.712,
+      "e": 9.89
+    },
+    {
+      "w": "Par",
+      "s": 9.96,
+      "e": 10.152
+    },
+    {
+      "w": "iske",
+      "s": 10.152,
+      "e": 10.442
+    },
+    {
+      "w": "synthetic",
+      "s": 10.442,
+      "e": 10.978
+    },
+    {
+      "w": "rubber",
+      "s": 10.978,
+      "e": 11.268
+    },
+    {
+      "w": "polymer",
+      "s": 11.268,
+      "e": 11.715,
+      "hi": true
+    },
+    {
+      "w": "base",
+      "s": 11.715,
+      "e": 12.061
+    },
+    {
+      "w": "ko",
+      "s": 12.061,
+      "e": 12.206
+    },
+    {
+      "w": "hamara",
+      "s": 12.206,
+      "e": 12.619
+    },
+    {
+      "w": "digestive",
+      "s": 12.619,
+      "e": 13.188
+    },
+    {
+      "w": "system",
+      "s": 13.188,
+      "e": 13.578
+    },
+    {
+      "w": "bilkul",
+      "s": 13.578,
+      "e": 13.969
+    },
+    {
+      "w": "bhi",
+      "s": 13.969,
+      "e": 14.114
+    },
+    {
+      "w": "pacha",
+      "s": 14.114,
+      "e": 14.415,
+      "hi": true
+    },
+    {
+      "w": "nahi",
+      "s": 14.415,
+      "e": 14.661,
+      "hi": true
+    },
+    {
+      "w": "paata",
+      "s": 14.661,
+      "e": 15.05
+    },
+    {
+      "w": "Isliye",
+      "s": 15.12,
+      "e": 15.541
+    },
+    {
+      "w": "aant",
+      "s": 15.541,
+      "e": 15.842
+    },
+    {
+      "w": "ki",
+      "s": 15.842,
+      "e": 16.023
+    },
+    {
+      "w": "lahar",
+      "s": 16.023,
+      "e": 16.384
+    },
+    {
+      "w": "dar",
+      "s": 16.384,
+      "e": 16.625
+    },
+    {
+      "w": "nasein",
+      "s": 16.625,
+      "e": 17.046
+    },
+    {
+      "w": "ise",
+      "s": 17.046,
+      "e": 17.287
+    },
+    {
+      "w": "bina",
+      "s": 17.287,
+      "e": 17.588
+    },
+    {
+      "w": "tode",
+      "s": 17.588,
+      "e": 17.889
+    },
+    {
+      "w": "aage",
+      "s": 17.889,
+      "e": 18.19
+    },
+    {
+      "w": "dhakel",
+      "s": 18.19,
+      "e": 18.611
+    },
+    {
+      "w": "kar",
+      "s": 18.611,
+      "e": 18.852
+    },
+    {
+      "w": "artaalis",
+      "s": 18.852,
+      "e": 19.394,
+      "hi": true
+    },
+    {
+      "w": "ghante",
+      "s": 19.394,
+      "e": 19.815,
+      "hi": true
+    },
+    {
+      "w": "mein",
+      "s": 19.815,
+      "e": 20.116
+    },
+    {
+      "w": "bahar",
+      "s": 20.116,
+      "e": 20.478,
+      "hi": true
+    },
+    {
+      "w": "bhejti",
+      "s": 20.478,
+      "e": 20.899
+    },
+    {
+      "w": "hain",
+      "s": 20.899,
+      "e": 21.2
+    },
+    {
+      "w": "Isliye",
+      "s": 21.27,
+      "e": 21.733
+    },
+    {
+      "w": "darr",
+      "s": 21.733,
+      "e": 21.968
+    },
+    {
+      "w": "chhod",
+      "s": 21.968,
+      "e": 22.314
+    },
+    {
+      "w": "do",
+      "s": 22.314,
+      "e": 22.526
+    },
+    {
+      "w": "ki",
+      "s": 22.526,
+      "e": 22.693
+    },
+    {
+      "w": "koi",
+      "s": 22.693,
+      "e": 22.983
+    },
+    {
+      "w": "tukda",
+      "s": 22.983,
+      "e": 23.419
+    },
+    {
+      "w": "andar",
+      "s": 23.419,
+      "e": 23.742
+    },
+    {
+      "w": "atka",
+      "s": 23.742,
+      "e": 24.055,
+      "hi": true
+    },
+    {
+      "w": "rahega,",
+      "s": 24.055,
+      "e": 24.847
+    },
+    {
+      "w": "kyunki",
+      "s": 24.847,
+      "e": 25.36,
+      "hi": true
+    }
+  ]
+}

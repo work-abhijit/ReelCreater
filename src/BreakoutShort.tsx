@@ -14,6 +14,7 @@ import {
 } from 'remotion';
 import type { Accent, BreakoutBeat, BreakoutShortDeck, PodcastClipWord } from './deck';
 import { resolveScene3D } from './scenes3d';
+import { BeatPunchContext } from './scenes3d/CameraRig';
 
 export const FPS = 30;
 const FONT_SANS = 'Inter, "Noto Sans Devanagari", "Segoe UI", system-ui, -apple-system, "Noto Color Emoji", sans-serif';
@@ -174,22 +175,85 @@ export const BreakoutShort: React.FC<BreakoutShortProps> = ({ deck }) => {
           camera={{ position: [2.6, -0.4, 7.2], fov: 42 }}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
         >
-          <Scene3DComp
-            deck={deck}
-            beatIndex={beatIdx}
-            beat={beat}
-            localSec={localSec}
-            beatDur={beatDur}
-            globalSec={t}
-            totalSec={total}
-            subCutIdx={subCutIdx}
-            subCutProgress={subCutProgress}
-          />
+          <BeatPunchContext.Provider value={localSec}>
+            <Scene3DComp
+              deck={deck}
+              beatIndex={beatIdx}
+              beat={beat}
+              localSec={localSec}
+              beatDur={beatDur}
+              globalSec={t}
+              totalSec={total}
+              subCutIdx={subCutIdx}
+              subCutProgress={subCutProgress}
+            />
+          </BeatPunchContext.Provider>
         </ThreeCanvas>
       ) : (
         <AbsoluteFill style={{ transform: `scale(${punchScale.toFixed(4)})` }}>
           <BeatBackdrop beat={beat} idx={beatIdx} localSec={localSec} durationSec={beatDur} accent={acc} />
         </AbsoluteFill>
+      )}
+
+      {isThreeDiorama && beat.callout && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '18%',
+            left: 64,
+            right: 112,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            pointerEvents: 'none',
+            transform: `translateY(-50%) scale(${(0.92 + 0.08 * enterSpr).toFixed(4)})`,
+            opacity: enterSpr,
+            zIndex: 18,
+          }}
+        >
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 10,
+              background: 'rgba(8, 11, 18, 0.8)',
+              border: `1px solid ${acc.main}`,
+              borderRadius: 999,
+              padding: '8px 20px',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.65)',
+            }}
+          >
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: 999,
+                background: acc.main,
+                boxShadow: `0 0 10px ${acc.main}`,
+                flexShrink: 0,
+              }}
+            />
+            <span
+              style={{
+                fontFamily: FONT_MONO,
+                fontSize: 23,
+                fontWeight: 800,
+                color: '#F8FAFC',
+                letterSpacing: 1.4,
+                textTransform: 'uppercase',
+              }}
+            >
+              {beat.callout}
+            </span>
+          </div>
+          <div
+            style={{
+              width: 2,
+              height: 16,
+              background: `linear-gradient(180deg, ${acc.main}, transparent)`,
+            }}
+          />
+        </div>
       )}
 
       {cutFlash > 0 && (

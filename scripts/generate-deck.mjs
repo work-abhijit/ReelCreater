@@ -348,6 +348,7 @@ const V6_SPEC_SCHEMA = {
           id: { type: 'string' },
           sceneType: { type: 'string', enum: ['three-diorama'] },
           sceneKind3d: { type: 'string' },
+          callout: { type: 'string' },
           sfxCue: { type: 'string', enum: ['whoosh', 'cable-hum', 'brake-clamp', 'thud', 'slam', 'scan'] },
           line: { type: 'string' },
           ttsLine: { type: 'string' },
@@ -359,7 +360,7 @@ const V6_SPEC_SCHEMA = {
 };
 
 async function writeV63dDeck(brief, { avoidIds }) {
-  const initialPrompt = `Niche: 3D Everyday Survival & Hidden Mechanics (Hinglish ABT).\nTopic brief:\n${brief}\n\nChoose a unique kebab-case id not in: ${avoidIds.join(', ')}.\nStrict rules: 5 beats, total 65-85 words in Hinglish 'line' + matching Devanagari 'ttsLine', 0.0s mid-action start, seamless loop ending (zero share/subscribe outro), 3 niche hashtags #3danimation #sciencehindi #shorts only.`;
+  const initialPrompt = `Niche: 3D Everyday Survival & Hidden Mechanics (Hinglish ABT).\nTopic brief:\n${brief}\n\nChoose a unique kebab-case id not in: ${avoidIds.join(', ')}.\nStrict rules: 5 beats, total 65-85 words in Hinglish 'line' + matching Devanagari 'ttsLine', 0.0s mid-action start, seamless loop ending (zero share/subscribe outro), optional short upper-third 'callout' <= 20 chars on key beats, 3 niche hashtags #3danimation #sciencehindi #shorts only.`;
   let historyPrompt = initialPrompt;
   let lastErrors = [];
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
@@ -392,7 +393,12 @@ async function writeV63dDeck(brief, { avoidIds }) {
       spec.archetype = '3d-cutaway';
       spec.tags = ['3danimation', 'sciencehindi', 'shorts'];
       spec.description = `${String(spec.description || '').replace(/#[^\s#]+/g, '').trim()}\n\n#3danimation #sciencehindi #shorts`.trim();
-      spec.beats = spec.beats.map((b, i) => ({ ...b, id: b.id || `b${i}`, sceneType: 'three-diorama' }));
+      spec.beats = spec.beats.map((b, i) => ({
+        ...b,
+        id: b.id || `b${i}`,
+        sceneType: 'three-diorama',
+        ...(b.callout ? { callout: String(b.callout).trim().slice(0, 20) } : {}),
+      }));
       const built = await buildBreakout(spec, path.join(root, 'decks', `${spec.id}.json`));
       return built.deck;
     }

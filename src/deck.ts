@@ -266,6 +266,7 @@ export interface BreakoutBeat {
   scene3d?: string;
   sceneKind3d?: string;
   modelPath?: string;
+  callout?: string;
   sfxCue?: 'whoosh' | 'cable-hum' | 'brake-clamp' | 'thud' | 'slam' | 'scan';
   media?: string;
   mediaSource?: string;

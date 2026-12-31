@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 6,
+  "id": "ceiling-fan-airflow-3d",
+  "title": "Pankhe Mein Reverse Switch Kyun Hota Hai? #shorts",
+  "description": "Ceiling fan par chhota reverse switch kyun hota hai aur clock-wise ghoomne se sardi mein bijli kaise bachti hai? 3D airflow cutaway dekho.\n\n#3danimation #sciencehindi #shorts",
+  "tags": [
+    "3danimation",
+    "sciencehindi",
+    "shorts",
+    "physics",
+    "homehacks"
+  ],
+  "channelHandle": "@TechDecoded30s",
+  "accent": "blue",
+  "voice": "hi-IN-MadhurNeural",
+  "duration": 24.2,
+  "audioFile": "audio/ceiling-fan-airflow-3d-breakout.wav",
+  "archetype": "3d-cutaway",
+  "scene3d": "ceiling-fan",
+  "thumbnail": {
+    "kicker": "3D HIDDEN SWITCH",
+    "headline": "Fan Reverse Switch Secret?!",
+    "highlight": "Secret?!",
+    "stat": "2 MODES • 3D",
+    "emoji": "🌀",
+    "accent": "blue"
+  },
+  "beats": [
+    {
+      "id": "b0",
+      "from": 0,
+      "to": 5,
+      "line": "Garmi mein jab chhat ka pankha anti-clockwise ghoomta hai, tabhi kamra thanda lagta hai",
+      "ttsLine": "गर्मी में जब छत का पंखा एंटी-क्लॉकवाइज घूमता है, तभी कमरा ठंडा लगता है।",
+      "powerWords": [
+        "anti-clockwise",
+        "thanda"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "fan-spin-acw",
+      "callout": "ANTI-CLOCKWISE SPIN",
+      "sfxCue": "whoosh"
+    },
+    {
+      "id": "b1",
+      "from": 5,
+      "to": 10.42,
+      "line": "Kyunki jhuke hue blades tez hawa ko seedhe neeche dhakelte hain, jisse paseena sukhta hai",
+      "ttsLine": "क्योंकि झुके हुए ब्लेड्स तेज़ हवा को सीधे नीचे धकेलते हैं, जिससे पसीना सूखता है।",
+      "powerWords": [
+        "blades",
+        "seedhe",
+        "neeche"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "cooling-vortex",
+      "sfxCue": "cable-hum"
+    },
+    {
+      "id": "b2",
+      "from": 10.42,
+      "to": 15.51,
+      "line": "Lekin motor ke side mein laga chhota reverse switch dabate hi pankha ulta ghoomne lagta hai",
+      "ttsLine": "लेकिन मोटर के साइड में लगा छोटा रिवर्स स्विच दबाते ही पंखा उल्टा घूमने लगता है।",
+      "powerWords": [
+        "reverse",
+        "switch",
+        "ulta"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "reverse-clockwise",
+      "callout": "REVERSE SWITCH",
+      "sfxCue": "scan"
+    },
+    {
+      "id": "b3",
+      "from": 15.51,
+      "to": 20.03,
+      "line": "Tab thandi hawa maare bina chhat par jama garm hawa deewaron se neeche aa jaati hai",
+      "ttsLine": "तब ठंडी हवा मारे बिना छत पर जमा गर्म हवा दीवारों से नीचे आ जाती है।",
+      "powerWords": [
+        "garm",
+        "hawa",
+        "deewaron"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "temp-gradient",
+      "callout": "WARM AIR CIRCULATION",
+      "sfxCue": "cable-hum"
+    },
+    {
+      "id": "b4",
+      "from": 20.03,
+      "to": 24.2,
+      "line": "Isliye sardi mein yeh ulta mode heater ka kharch bachata hai, jabki",
+      "ttsLine": "इसलिए सर्दी में यह उल्टा मोड हीटर का खर्च बचाता है, जबकि",
+      "powerWords": [
+        "ulta",
+        "bachata",
+        "jabki"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "fan-loop-reset",
+      "sfxCue": "thud"
+    }
+  ],
+  "words": [
+    {
+      "w": "Garmi",
+      "s": 0.03,
+      "e": 0.412
+    },
+    {
+      "w": "mein",
+      "s": 0.412,
+      "e": 0.59
+    },
+    {
+      "w": "jab",
+      "s": 0.59,
+      "e": 0.869
+    },
+    {
+      "w": "chhat",
+      "s": 0.869,
+      "e": 1.16
+    },
+    {
+      "w": "ka",
+      "s": 1.16,
+      "e": 1.282
+    },
+    {
+      "w": "pankha",
+      "s": 1.282,
+      "e": 1.684
+    },
+    {
+      "w": "anti-clockwise",
+      "s": 1.684,
+      "e": 2.543,
+      "hi": true
+    },
+    {
+      "w": "ghoomta",
+      "s": 2.543,
+      "e": 2.99
+    },
+    {
+      "w": "hai,",
+      "s": 2.99,
+      "e": 3.381
+    },
+    {
+      "w": "tabhi",
+      "s": 3.381,
+      "e": 3.682
+    },
+    {
+      "w": "kamra",
+      "s": 3.682,
+      "e": 4.028
+    },
+    {
+      "w": "thanda",
+      "s": 4.028,
+      "e": 4.352,
+      "hi": true
+    },
+    {
+      "w": "lagta",
+      "s": 4.352,
+      "e": 4.742
+    },
+    {
+      "w": "hai",
+      "s": 4.742,
+      "e": 4.93
+    },
+    {
+      "w": "Kyunki",
+      "s": 5,
+      "e": 5.338
+    },
+    {
+      "w": "jhuke",
+      "s": 5.338,
+      "e": 5.651
+    },
+    {
+      "w": "hue",
+      "s": 5.651,
+      "e": 5.907
+    },
+    {
+      "w": "blades",
+      "s": 5.907,
+      "e": 6.309,
+      "hi": true
+    },
+    {
+      "w": "tez",
+      "s": 6.309,
+      "e": 6.633
+    },
+    {
+      "w": "hawa",
+      "s": 6.633,
+      "e": 6.923
+    },
+    {
+      "w": "ko",
+      "s": 6.923,
+      "e": 7.091
+    },
+    {
+      "w": "seedhe",
+      "s": 7.091,
+      "e": 7.481,
+      "hi": true
+    },
+    {
+      "w": "neeche",
+      "s": 7.481,
+      "e": 7.827,
+      "hi": true
+    },
+    {
+      "w": "dhakelte",
+      "s": 7.827,
+      "e": 8.385
+    },
+    {
+      "w": "hain,",
+      "s": 8.385,
+      "e": 8.865
+    },
+    {
+      "w": "jisse",
+      "s": 8.865,
+      "e": 9.233
+    },
+    {
+      "w": "paseena",
+      "s": 9.233,
+      "e": 9.702
+    },
+    {
+      "w": "sukhta",
+      "s": 9.702,
+      "e": 10.171
+    },
+    {
+      "w": "hai",
+      "s": 10.171,
+      "e": 10.35
+    },
+    {
+      "w": "Lekin",
+      "s": 10.42,
+      "e": 10.813
+    },
+    {
+      "w": "motor",
+      "s": 10.813,
+      "e": 11.17
+    },
+    {
+      "w": "ke",
+      "s": 11.17,
+      "e": 11.315
+    },
+    {
+      "w": "side",
+      "s": 11.315,
+      "e": 11.628
+    },
+    {
+      "w": "mein",
+      "s": 11.628,
+      "e": 11.75
+    },
+    {
+      "w": "laga",
+      "s": 11.75,
+      "e": 12.063
+    },
+    {
+      "w": "chhota",
+      "s": 12.063,
+      "e": 12.442
+    },
+    {
+      "w": "reverse",
+      "s": 12.442,
+      "e": 12.822,
+      "hi": true
+    },
+    {
+      "w": "switch",
+      "s": 12.822,
+      "e": 13.134,
+      "hi": true
+    },
+    {
+      "w": "dabate",
+      "s": 13.134,
+      "e": 13.603
+    },
+    {
+      "w": "hi",
+      "s": 13.603,
+      "e": 13.759
+    },
+    {
+      "w": "pankha",
+      "s": 13.759,
+      "e": 14.206
+    },
+    {
+      "w": "ulta",
+      "s": 14.206,
+      "e": 14.518,
+      "hi": true
+    },
+    {
+      "w": "ghoomne",
+      "s": 14.518,
+      "e": 14.887
+    },
+    {
+      "w": "lagta",
+      "s": 14.887,
+      "e": 15.255
+    },
+    {
+      "w": "hai",
+      "s": 15.255,
+      "e": 15.44
+    },
+    {
+      "w": "Tab",
+      "s": 15.51,
+      "e": 15.67
+    },
+    {
+      "w": "thandi",
+      "s": 15.67,
+      "e": 16.038
+    },
+    {
+      "w": "hawa",
+      "s": 16.038,
+      "e": 16.328,
+      "hi": true
+    },
+    {
+      "w": "maare",
+      "s": 16.328,
+      "e": 16.63
+    },
+    {
+      "w": "bina",
+      "s": 16.63,
+      "e": 16.942
+    },
+    {
+      "w": "chhat",
+      "s": 16.942,
+      "e": 17.154
+    },
+    {
+      "w": "par",
+      "s": 17.154,
+      "e": 17.377
+    },
+    {
+      "w": "jama",
+      "s": 17.377,
+      "e": 17.712
+    },
+    {
+      "w": "garm",
+      "s": 17.712,
+      "e": 18.002,
+      "hi": true
+    },
+    {
+      "w": "hawa",
+      "s": 18.002,
+      "e": 18.281,
+      "hi": true
+    },
+    {
+      "w": "deewaron",
+      "s": 18.281,
+      "e": 18.739,
+      "hi": true
+    },
+    {
+      "w": "se",
+      "s": 18.739,
+      "e": 18.906
+    },
+    {
+      "w": "neeche",
+      "s": 18.906,
+      "e": 19.319
+    },
+    {
+      "w": "aa",
+      "s": 19.319,
+      "e": 19.431
+    },
+    {
+      "w": "jaati",
+      "s": 19.431,
+      "e": 19.766
+    },
+    {
+      "w": "hai",
+      "s": 19.766,
+      "e": 19.96
+    },
+    {
+      "w": "Isliye",
+      "s": 20.03,
+      "e": 20.423
+    },
+    {
+      "w": "sardi",
+      "s": 20.423,
+      "e": 20.814
+    },
+    {
+      "w": "mein",
+      "s": 20.814,
+      "e": 21.015
+    },
+    {
+      "w": "yeh",
+      "s": 21.015,
+      "e": 21.26
+    },
+    {
+      "w": "ulta",
+      "s": 21.26,
+      "e": 21.662,
+      "hi": true
+    },
+    {
+      "w": "mode",
+      "s": 21.662,
+      "e": 21.952
+    },
+    {
+      "w": "heater",
+      "s": 21.952,
+      "e": 22.287
+    },
+    {
+      "w": "ka",
+      "s": 22.287,
+      "e": 22.454
+    },
+    {
+      "w": "kharch",
+      "s": 22.454,
+      "e": 22.744
+    },
+    {
+      "w": "bachata",
+      "s": 22.744,
+      "e": 23.213,
+      "hi": true
+    },
+    {
+      "w": "hai,",
+      "s": 23.213,
+      "e": 23.581
+    },
+    {
+      "w": "jabki",
+      "s": 23.581,
+      "e": 24.06,
+      "hi": true
+    }
+  ]
+}

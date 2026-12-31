@@ -144,6 +144,11 @@ const launchDecks = [
   ['airplane-door-midflight-3d', 'airplane-door'],
   ['car-brake-fail-survival-3d', 'car-brake-fail'],
   ['train-track-coin-3d', 'train-coin'],
+  ['ceiling-fan-airflow-3d', 'ceiling-fan'],
+  ['chewing-gum-stomach-3d', 'chewing-gum'],
+  ['pressure-cooker-valve-3d', 'pressure-cooker'],
+  ['lightning-car-faraday-3d', 'lightning-car'],
+  ['ai-voice-scam-trap-3d', 'ai-voice-scam'],
 ];
 const sceneIndexSrc = await readFile(new URL('../src/scenes3d/index.tsx', import.meta.url), 'utf8');
 let launchErrs = 0;
@@ -154,9 +159,21 @@ for (const [slug, sceneKey] of launchDecks) {
   if (errs.length || !regOk) launchErrs++;
   console.log(`${errs.length || !regOk ? '✗' : '✓'} 3D deck+scene [${slug}] -> ${sceneKey} (${errs.join(', ') || 'ok'})`);
 }
-const topicsDoc = JSON.parse(await readFile(new URL('../scripts/topics.json', import.meta.url), 'utf8'));
-const top5Slugs = (topicsDoc.topics || []).slice(0, 5).map((t) => `${t.slug}:${t.prebuiltDeck}`);
-const topicsOk = launchDecks.every(([slug], i) => top5Slugs[i] === `${slug}:decks/${slug}.json`);
-console.log(`${topicsOk ? '✓' : '✗'} topics.json pins top 5 3D prebuiltDeck queue cleanly`);
+const calloutOkDeck = structuredClone(lift3dDeck);
+calloutOkDeck.beats[0] = { ...calloutOkDeck.beats[0], callout: '11,000 KG FORCE' };
+const calloutOkErrs = await validateDeck(calloutOkDeck);
+const calloutOk = calloutOkErrs.length === 0;
+console.log(`${calloutOk ? '✓' : '✗'} accepts: beat.callout <= 20 chars ${calloutOkErrs.join(', ')}`);
 
-process.exit(fail || goodV1.length || goodV2.length || motionErrs.length || !badMotionOk || goodV5.length || !badV5Ok || goodV6.length || !badV6Ok || goodLift3d.length || !short3dOk || !slowIntro3dOk || !outro3dOk || launchErrs || !topicsOk ? 1 : 0);
+const calloutLongDeck = structuredClone(lift3dDeck);
+calloutLongDeck.beats[0] = { ...calloutLongDeck.beats[0], callout: 'THIS CALLOUT EXCEEDS TWENTY CHARS' };
+const calloutLongErrs = await validateDeck(calloutLongDeck);
+const calloutLongOk = calloutLongErrs.length > 0 && calloutLongErrs.some((e) => /callout|20/i.test(e));
+console.log(`${calloutLongOk ? '✓' : '✗'} rejects: beat.callout over 20 chars (${calloutLongErrs[0] || 'none'})`);
+
+const topicsDoc = JSON.parse(await readFile(new URL('../scripts/topics.json', import.meta.url), 'utf8'));
+const top10Slugs = (topicsDoc.topics || []).slice(0, 10).map((t) => `${t.slug}:${t.prebuiltDeck}`);
+const topicsOk = launchDecks.every(([slug], i) => top10Slugs[i] === `${slug}:decks/${slug}.json`);
+console.log(`${topicsOk ? '✓' : '✗'} topics.json pins top 10 3D prebuiltDeck queue cleanly`);
+
+process.exit(fail || goodV1.length || goodV2.length || motionErrs.length || !badMotionOk || goodV5.length || !badV5Ok || goodV6.length || !badV6Ok || goodLift3d.length || !short3dOk || !slowIntro3dOk || !outro3dOk || launchErrs || !calloutOk || !calloutLongOk || !topicsOk ? 1 : 0);

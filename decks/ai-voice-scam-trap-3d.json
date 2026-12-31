@@ -1,112 +1,519 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 6,
   "id": "ai-voice-scam-trap-3d",
-  "theme": "midnight-pro",
+  "title": "AI 3 Second Mein Aawaz Clone Kaise Karta? #shorts",
+  "description": "Sirf 3 second ki public reel se AI family member ki aawaz kaise clone karta hai aur kaunsa secret word aapka bank balance bacha sakta hai? 3D cyber cutaway dekho.\n\n#3danimation #sciencehindi #shorts",
+  "tags": [
+    "3danimation",
+    "sciencehindi",
+    "shorts",
+    "cybersafety",
+    "upifraud"
+  ],
   "channelHandle": "@TechDecoded30s",
+  "accent": "violet",
+  "voice": "hi-IN-MadhurNeural",
+  "duration": 25.36,
+  "audioFile": "audio/ai-voice-scam-trap-3d-breakout.wav",
+  "archetype": "3d-cutaway",
+  "scene3d": "ai-voice-scam",
   "thumbnail": {
-    "kicker": "FAKE VIDEO CALL!",
-    "headline": "AI Ne Aawaz Copy Ki?!",
-    "highlight": "Aawaz Copy",
-    "stat": "3 SEC CLONE",
-    "emoji": "🎭",
-    "accent": "coral",
-    "sceneImage": "story-assets/ai-voice-scam-trap-3d/s0.jpg"
+    "kicker": "3D CYBER SCAM",
+    "headline": "3 Sec Mein AI Voice Clone?!",
+    "highlight": "Voice Clone?!",
+    "stat": "3 SEC • 3D",
+    "emoji": "🎙️",
+    "accent": "violet"
   },
   "beats": [
     {
-      "duration": 5.0,
-      "accent": "coral",
-      "badge": "SCAM ALERT",
-      "headlineTop": "PAPA KA URGENT CALL?!",
-      "headlineBottom": "3 SEC MEIN AAWAZ CLONE",
-      "hi": "CLONE",
-      "subHi": "aawaz",
-      "sceneImage": "story-assets/ai-voice-scam-trap-3d/s0.jpg",
-      "subs": [
-        "Raat 2 baje papa ki aawaz mein",
-        "urgent call aaye toh 1 second ruko!"
+      "id": "b0",
+      "from": 0,
+      "to": 5.65,
+      "line": "Sirf teen second ki public reel se AI tumhare papa ki aawaz bilkul copy kar sakta hai",
+      "ttsLine": "सिर्फ तीन सेकंड की पब्लिक रील से एआई तुम्हारे पापा की आवाज़ बिल्कुल कॉपी कर सकता है।",
+      "powerWords": [
+        "teen",
+        "second",
+        "copy"
       ],
-      "voiceSubs": [
-        "रात दो बजे पापा की आवाज़ में",
-        "अर्जेंट कॉल आए तो एक सेकंड रुको!"
-      ],
-      "visual": { "kind": "alert", "emoji": "📞", "label": "CLONE TIME", "metricFrom": 1, "metricTo": 3, "metricUnit": " SEC" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "reel-3sec-sample",
+      "callout": "3-SEC VOICE CLONE",
+      "sfxCue": "whoosh"
     },
     {
-      "duration": 5.2,
-      "accent": "violet",
-      "badge": "3 SEC TRAP",
-      "headlineTop": "REEL SE VOICE CHORI",
-      "headlineBottom": "AI MASK NE COPY KIYA",
-      "hi": "3 SECOND",
-      "subHi": "nakli",
-      "scenePrompt": "Dramatic 3D cyberpunk cutaway showing soundwaves from a phone turning into a sinister glowing robotic mask emitting fake human voice lines, neon red and cyan lighting, zero text",
-      "subs": [
-        "Scammer sirf 3 second clip se AI",
-        "dwara bilkul asli jaisi aawaz nikalega!"
+      "id": "b1",
+      "from": 5.65,
+      "to": 10.55,
+      "line": "Thag is chhoti si audio clip ko neural model mein daal kar poora voiceprint bana lete hain",
+      "ttsLine": "ठग इस छोटी सी ऑडियो क्लिप को न्यूरल मॉडल में डाल कर पूरा वॉयसप्रिंट बना लेते हैं।",
+      "powerWords": [
+        "neural",
+        "voiceprint"
       ],
-      "voiceSubs": [
-        "स्कैमर सिर्फ तीन सेकंड क्लिप से एआई",
-        "द्वारा बिल्कुल असली जैसी आवाज़ निकालेगा!"
-      ],
-      "visual": { "kind": "meter", "emoji": "🎙️", "label": "CLONE SAMPLE", "metricFrom": 1, "metricTo": 3, "metricUnit": " SEC" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "neural-voice-cube",
+      "callout": "NEURAL VOICEPRINT",
+      "sfxCue": "scan"
     },
     {
-      "duration": 5.2,
-      "accent": "coral",
-      "badge": "VAULT DRAIN",
-      "headlineTop": "PANIC MEIN UPI PAY!",
-      "headlineBottom": "ACCOUNT SEEDHA KHALI",
-      "hi": "KHALI",
-      "subHi": "khali",
-      "sceneImage": "story-assets/ai-voice-scam-trap-3d/s2.jpg",
-      "subs": [
-        "Ghabrahat mein aap call kaate bina paisa",
-        "bhejte ho aur account khali hota hai!"
+      "id": "b2",
+      "from": 10.55,
+      "to": 15.52,
+      "line": "Phir hospital ya police ka jhootha call karke bina soche paise bhejne ka darr banate hain",
+      "ttsLine": "फिर हॉस्पिटल या पुलिस का झूठा कॉल करके बिना सोचे पैसे भेजने का डर बनाते हैं।",
+      "powerWords": [
+        "jhootha",
+        "call",
+        "darr"
       ],
-      "voiceSubs": [
-        "घबराहट में आप कॉल काटे बिना पैसा",
-        "भेजते हो और अकाउंट खाली होता है!"
-      ],
-      "visual": { "kind": "split", "emoji": "💸", "label": "PANIC TRANSFER" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "spoof-call-pulse",
+      "sfxCue": "slam"
     },
     {
-      "duration": 5.4,
-      "accent": "emerald",
-      "badge": "3 SEC RULE",
-      "headlineTop": "CALL KAAT KE CHECK KARO",
-      "headlineBottom": "FAMILY CODE WORD RAKHO",
-      "hi": "CODE WORD",
-      "subHi": "code",
-      "scenePrompt": "3D Pixar stylized young Indian student cutting a fake glowing phone call and setting a glowing green family shield password on two smartphones side by side, uplifting emerald lighting, zero text",
-      "subs": [
-        "Bina soche mat bhejo pehle call kaat",
-        "asli number milao ya code word poocho!"
+      "id": "b3",
+      "from": 15.52,
+      "to": 20.93,
+      "line": "Aur ghabrahat mein jaise hi log UPI PIN daalte hain, poora bank khata pal bhar mein khali",
+      "ttsLine": "और घबराहट में जैसे ही लोग यूपीआई पिन डालते हैं, पूरा बैंक खाता पल भर में खाली।",
+      "powerWords": [
+        "UPI",
+        "bank",
+        "khali"
       ],
-      "voiceSubs": [
-        "बिना सोचे मत भेजो पहले कॉल काट",
-        "असली नंबर मिलाओ या कोड वर्ड पूछो!"
-      ],
-      "visual": { "kind": "flow", "emoji": "🔐", "label": "CALLBACK & CODEWORD" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "upi-trap-lock",
+      "callout": "PANIC UPI TRAP",
+      "sfxCue": "brake-clamp"
     },
     {
-      "duration": 4.8,
-      "accent": "amber",
-      "badge": "BE SAFE",
-      "headlineTop": "APNO KO SHARE KARO!",
-      "headlineBottom": "FAMILY SHIELD ON 👇",
-      "hi": "SHARE",
-      "subHi": "share",
-      "scenePrompt": "Warm uplifting 3D Pixar scene of smiling Indian parents and son safely talking over video call protected by a glowing golden cybersecurity shield dome, zero text",
-      "subs": [
-        "Yeh scam mummy-papa ko zyada target karta!",
-        "Family group pe abhi yeh share karo!"
+      "id": "b4",
+      "from": 20.93,
+      "to": 25.36,
+      "line": "Isliye pehle call kaat kar apna secret family safe word poochho, warna",
+      "ttsLine": "इसलिए पहले कॉल काट कर अपना सीक्रेट फैमिली सेफ वर्ड पूछो, वरना",
+      "powerWords": [
+        "safe",
+        "word",
+        "warna"
       ],
-      "voiceSubs": [
-        "ये स्कैम मम्मी-पापा को ज़्यादा टारगेट करता!",
-        "फैमिली ग्रुप पे अभी ये शेयर करो!"
-      ],
-      "visual": { "kind": "verdict", "emoji": "🛡️", "label": "PROTECT FAMILY" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "safe-word-shield",
+      "callout": "FAMILY SAFE WORD",
+      "sfxCue": "thud"
+    }
+  ],
+  "words": [
+    {
+      "w": "Sirf",
+      "s": 0.03,
+      "e": 0.336
+    },
+    {
+      "w": "teen",
+      "s": 0.336,
+      "e": 0.626,
+      "hi": true
+    },
+    {
+      "w": "second",
+      "s": 0.626,
+      "e": 1.061,
+      "hi": true
+    },
+    {
+      "w": "ki",
+      "s": 1.061,
+      "e": 1.218
+    },
+    {
+      "w": "public",
+      "s": 1.218,
+      "e": 1.642
+    },
+    {
+      "w": "reel",
+      "s": 1.642,
+      "e": 1.965
+    },
+    {
+      "w": "se",
+      "s": 1.965,
+      "e": 2.244
+    },
+    {
+      "w": "AI",
+      "s": 2.244,
+      "e": 2.602
+    },
+    {
+      "w": "tumhare",
+      "s": 2.602,
+      "e": 3.082
+    },
+    {
+      "w": "papa",
+      "s": 3.082,
+      "e": 3.472
+    },
+    {
+      "w": "ki",
+      "s": 3.472,
+      "e": 3.707
+    },
+    {
+      "w": "aawaz",
+      "s": 3.707,
+      "e": 4.131
+    },
+    {
+      "w": "bilkul",
+      "s": 4.131,
+      "e": 4.521
+    },
+    {
+      "w": "copy",
+      "s": 4.521,
+      "e": 4.823,
+      "hi": true
+    },
+    {
+      "w": "kar",
+      "s": 4.823,
+      "e": 5.001
+    },
+    {
+      "w": "sakta",
+      "s": 5.001,
+      "e": 5.392
+    },
+    {
+      "w": "hai",
+      "s": 5.392,
+      "e": 5.58
+    },
+    {
+      "w": "Thag",
+      "s": 5.65,
+      "e": 5.92
+    },
+    {
+      "w": "is",
+      "s": 5.92,
+      "e": 6.099
+    },
+    {
+      "w": "chhoti",
+      "s": 6.099,
+      "e": 6.422
+    },
+    {
+      "w": "si",
+      "s": 6.422,
+      "e": 6.657
+    },
+    {
+      "w": "audio",
+      "s": 6.657,
+      "e": 7.025
+    },
+    {
+      "w": "clip",
+      "s": 7.025,
+      "e": 7.338
+    },
+    {
+      "w": "ko",
+      "s": 7.338,
+      "e": 7.483
+    },
+    {
+      "w": "neural",
+      "s": 7.483,
+      "e": 7.829,
+      "hi": true
+    },
+    {
+      "w": "model",
+      "s": 7.829,
+      "e": 8.175
+    },
+    {
+      "w": "mein",
+      "s": 8.175,
+      "e": 8.32
+    },
+    {
+      "w": "daal",
+      "s": 8.32,
+      "e": 8.621
+    },
+    {
+      "w": "kar",
+      "s": 8.621,
+      "e": 8.822
+    },
+    {
+      "w": "poora",
+      "s": 8.822,
+      "e": 9.146
+    },
+    {
+      "w": "voiceprint",
+      "s": 9.146,
+      "e": 9.715,
+      "hi": true
+    },
+    {
+      "w": "bana",
+      "s": 9.715,
+      "e": 9.983
+    },
+    {
+      "w": "lete",
+      "s": 9.983,
+      "e": 10.317
+    },
+    {
+      "w": "hain",
+      "s": 10.317,
+      "e": 10.48
+    },
+    {
+      "w": "Phir",
+      "s": 10.55,
+      "e": 10.713
+    },
+    {
+      "w": "hospital",
+      "s": 10.713,
+      "e": 11.305
+    },
+    {
+      "w": "ya",
+      "s": 11.305,
+      "e": 11.461
+    },
+    {
+      "w": "police",
+      "s": 11.461,
+      "e": 11.852
+    },
+    {
+      "w": "ka",
+      "s": 11.852,
+      "e": 11.963
+    },
+    {
+      "w": "jhootha",
+      "s": 11.963,
+      "e": 12.332,
+      "hi": true
+    },
+    {
+      "w": "call",
+      "s": 12.332,
+      "e": 12.622,
+      "hi": true
+    },
+    {
+      "w": "karke",
+      "s": 12.622,
+      "e": 12.968
+    },
+    {
+      "w": "bina",
+      "s": 12.968,
+      "e": 13.269
+    },
+    {
+      "w": "soche",
+      "s": 13.269,
+      "e": 13.66
+    },
+    {
+      "w": "paise",
+      "s": 13.66,
+      "e": 14.039
+    },
+    {
+      "w": "bhejne",
+      "s": 14.039,
+      "e": 14.452
+    },
+    {
+      "w": "ka",
+      "s": 14.452,
+      "e": 14.62
+    },
+    {
+      "w": "darr",
+      "s": 14.62,
+      "e": 14.809,
+      "hi": true
+    },
+    {
+      "w": "banate",
+      "s": 14.809,
+      "e": 15.289
+    },
+    {
+      "w": "hain",
+      "s": 15.289,
+      "e": 15.45
+    },
+    {
+      "w": "Aur",
+      "s": 15.52,
+      "e": 15.69
+    },
+    {
+      "w": "ghabrahat",
+      "s": 15.69,
+      "e": 16.225
+    },
+    {
+      "w": "mein",
+      "s": 16.225,
+      "e": 16.382
+    },
+    {
+      "w": "jaise",
+      "s": 16.382,
+      "e": 16.772
+    },
+    {
+      "w": "hi",
+      "s": 16.772,
+      "e": 17.029
+    },
+    {
+      "w": "log",
+      "s": 17.029,
+      "e": 17.297
+    },
+    {
+      "w": "UPI",
+      "s": 17.297,
+      "e": 17.9,
+      "hi": true
+    },
+    {
+      "w": "PIN",
+      "s": 17.9,
+      "e": 18.112
+    },
+    {
+      "w": "daalte",
+      "s": 18.112,
+      "e": 18.525
+    },
+    {
+      "w": "hain,",
+      "s": 18.525,
+      "e": 18.982
+    },
+    {
+      "w": "poora",
+      "s": 18.982,
+      "e": 19.272
+    },
+    {
+      "w": "bank",
+      "s": 19.272,
+      "e": 19.574,
+      "hi": true
+    },
+    {
+      "w": "khata",
+      "s": 19.574,
+      "e": 19.953
+    },
+    {
+      "w": "pal",
+      "s": 19.953,
+      "e": 20.154
+    },
+    {
+      "w": "bhar",
+      "s": 20.154,
+      "e": 20.344
+    },
+    {
+      "w": "mein",
+      "s": 20.344,
+      "e": 20.478
+    },
+    {
+      "w": "khali",
+      "s": 20.478,
+      "e": 20.86,
+      "hi": true
+    },
+    {
+      "w": "Isliye",
+      "s": 20.93,
+      "e": 21.279
+    },
+    {
+      "w": "pehle",
+      "s": 21.279,
+      "e": 21.637
+    },
+    {
+      "w": "call",
+      "s": 21.637,
+      "e": 21.916
+    },
+    {
+      "w": "kaat",
+      "s": 21.916,
+      "e": 22.217
+    },
+    {
+      "w": "kar",
+      "s": 22.217,
+      "e": 22.496
+    },
+    {
+      "w": "apna",
+      "s": 22.496,
+      "e": 22.853
+    },
+    {
+      "w": "secret",
+      "s": 22.853,
+      "e": 23.311
+    },
+    {
+      "w": "family",
+      "s": 23.311,
+      "e": 23.735
+    },
+    {
+      "w": "safe",
+      "s": 23.735,
+      "e": 24.07,
+      "hi": true
+    },
+    {
+      "w": "word",
+      "s": 24.07,
+      "e": 24.337,
+      "hi": true
+    },
+    {
+      "w": "poochho,",
+      "s": 24.337,
+      "e": 24.806
+    },
+    {
+      "w": "warna",
+      "s": 24.806,
+      "e": 25.219,
+      "hi": true
     }
   ]
 }

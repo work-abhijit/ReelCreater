@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Easing, continueRender, delayRender, staticFile } from 'remotion';
 import * as THREE from 'three';
@@ -23,16 +23,35 @@ export function lerpVec3(
   return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 }
 
-/** Deterministic per-frame camera controller modeled on ThreeDocScenes CameraRig. */
+/** Provides current beat localSec inside ThreeCanvas so every 3D scene receives beat-transition momentum automatically. */
+export const BeatPunchContext = createContext<number>(999);
+
+/** Deterministic per-frame camera controller with a crisp 0.0-0.35s cubic-out impact zoom-punch on beat cuts. */
 export const CameraRig: React.FC<{
   position: [number, number, number];
   target?: [number, number, number];
   fov?: number;
-}> = ({ position, target = [0, 0, 0], fov = 40 }) => {
+  localSec?: number;
+  punchFov?: number;
+}> = ({ position, target = [0, 0, 0], fov = 40, localSec, punchFov = 3.8 }) => {
+  const ctxLocalSec = useContext(BeatPunchContext);
+  const beatT = typeof localSec === 'number' ? localSec : ctxLocalSec;
+  const punchAmt = beatT >= 0 && beatT < 0.35 ? 1 - easeOutCubic(clamp01(beatT / 0.35)) : 0;
+
+  const dx = target[0] - position[0];
+  const dy = target[1] - position[1];
+  const dz = target[2] - position[2];
+  const dist = Math.hypot(dx, dy, dz) || 1;
+  const pushDist = punchAmt * 0.22;
+  const px = position[0] + (dx / dist) * pushDist;
+  const py = position[1] + (dy / dist) * pushDist;
+  const pz = position[2] + (dz / dist) * pushDist;
+  const effectiveFov = fov - punchAmt * punchFov;
+
   const { camera } = useThree();
-  camera.position.set(position[0], position[1], position[2]);
-  if ('fov' in camera && typeof fov === 'number' && Math.abs((camera as THREE.PerspectiveCamera).fov - fov) > 0.05) {
-    (camera as THREE.PerspectiveCamera).fov = fov;
+  camera.position.set(px, py, pz);
+  if ('fov' in camera && typeof effectiveFov === 'number' && Math.abs((camera as THREE.PerspectiveCamera).fov - effectiveFov) > 0.02) {
+    (camera as THREE.PerspectiveCamera).fov = effectiveFov;
     (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
   }
   camera.lookAt(target[0], target[1], target[2]);

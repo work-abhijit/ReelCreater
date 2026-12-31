@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 6,
+  "id": "pressure-cooker-valve-3d",
+  "title": "Cooker Ki Seeti Jaam Ho To Blast Kyun Nahi? #shorts",
+  "description": "Daal ya khana seeti mein phans jaaye toh pressure cooker ko fatne se kaunsa chhota valve bachata hai? 3D cutaway mein dekho 120°C lead safety plug.\n\n#3danimation #sciencehindi #shorts",
+  "tags": [
+    "3danimation",
+    "sciencehindi",
+    "shorts",
+    "kitchensafety",
+    "engineering"
+  ],
+  "channelHandle": "@TechDecoded30s",
+  "accent": "coral",
+  "voice": "hi-IN-SwaraNeural",
+  "duration": 25.08,
+  "audioFile": "audio/pressure-cooker-valve-3d-breakout.wav",
+  "archetype": "3d-cutaway",
+  "scene3d": "pressure-cooker",
+  "thumbnail": {
+    "kicker": "3D KITCHEN PHYSICS",
+    "headline": "Seeti Jaam = Cooker Blast?!",
+    "highlight": "Blast?!",
+    "stat": "120°C VALVE • 3D",
+    "emoji": "🍲",
+    "accent": "coral"
+  },
+  "beats": [
+    {
+      "id": "b0",
+      "from": 0,
+      "to": 4.3,
+      "line": "Gas par rakhe cooker ki seeti jaam ho jaane par bhi woh achanak nahi phat-ta",
+      "ttsLine": "गैस पर रखे कुकर की सीटी जाम हो जाने पर भी वह अचानक नहीं फटता।",
+      "powerWords": [
+        "seeti",
+        "jaam",
+        "nahi"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "boiler-base",
+      "sfxCue": "whoosh"
+    },
+    {
+      "id": "b1",
+      "from": 4.3,
+      "to": 9.51,
+      "line": "Halanki daal ka tukda phansne se andar bhaap ka dabav khatarnak tarah se badhne lagta hai",
+      "ttsLine": "हालांकि दाल का टुकड़ा फंसने से अंदर भाप का दबाव खतरनाक तरह से बढ़ने लगता है।",
+      "powerWords": [
+        "bhaap",
+        "dabav",
+        "badhne"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "whistle-jam",
+      "callout": "BLOCKED VENT PIPE",
+      "sfxCue": "cable-hum"
+    },
+    {
+      "id": "b2",
+      "from": 9.51,
+      "to": 14.7,
+      "line": "Jab dhakkan garam ho kar phoolne lagta hai, tab aakhri suraksha apna kaam shuru karti hai",
+      "ttsLine": "जब ढक्कन गर्म हो कर फूलने लगता है, तब आखिरी सुरक्षा अपना काम शुरू करती है।",
+      "powerWords": [
+        "dhakkan",
+        "aakhri",
+        "suraksha"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "lid-heatmap",
+      "callout": "CRITICAL STRESS",
+      "sfxCue": "slam"
+    },
+    {
+      "id": "b3",
+      "from": 14.7,
+      "to": 20.39,
+      "line": "Side mein laga chhota lead safety valve ek sau bees degree par pighal kar poori bhaap nikaal deta hai",
+      "ttsLine": "साइड में लगा छोटा लेड सेफ्टी वॉल्व एक सौ बीस डिग्री पर पिघल कर पूरी भाप निकाल देता है।",
+      "powerWords": [
+        "lead",
+        "pighal",
+        "bhaap"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "safety-plug-melt",
+      "callout": "120°C VALVE",
+      "sfxCue": "brake-clamp"
+    },
+    {
+      "id": "b4",
+      "from": 20.39,
+      "to": 25.08,
+      "line": "Yeh sasta sa tukda poore kitchen ko bade dhamake se bacha leta hai, jab",
+      "ttsLine": "यह सस्ता सा टुकड़ा पूरे किचन को बड़े धमाके से बचा लेता है, जब",
+      "powerWords": [
+        "kitchen",
+        "dhamake",
+        "bacha"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "cooker-loop-reset",
+      "sfxCue": "scan"
+    }
+  ],
+  "words": [
+    {
+      "w": "Gas",
+      "s": 0.03,
+      "e": 0.324
+    },
+    {
+      "w": "par",
+      "s": 0.324,
+      "e": 0.491
+    },
+    {
+      "w": "rakhe",
+      "s": 0.491,
+      "e": 0.792
+    },
+    {
+      "w": "cooker",
+      "s": 0.792,
+      "e": 1.138
+    },
+    {
+      "w": "ki",
+      "s": 1.138,
+      "e": 1.284
+    },
+    {
+      "w": "seeti",
+      "s": 1.284,
+      "e": 1.685,
+      "hi": true
+    },
+    {
+      "w": "jaam",
+      "s": 1.685,
+      "e": 1.987,
+      "hi": true
+    },
+    {
+      "w": "ho",
+      "s": 1.987,
+      "e": 2.132
+    },
+    {
+      "w": "jaane",
+      "s": 2.132,
+      "e": 2.433
+    },
+    {
+      "w": "par",
+      "s": 2.433,
+      "e": 2.634
+    },
+    {
+      "w": "bhi",
+      "s": 2.634,
+      "e": 2.846
+    },
+    {
+      "w": "woh",
+      "s": 2.846,
+      "e": 3.058
+    },
+    {
+      "w": "achanak",
+      "s": 3.058,
+      "e": 3.538
+    },
+    {
+      "w": "nahi",
+      "s": 3.538,
+      "e": 3.783,
+      "hi": true
+    },
+    {
+      "w": "phat-ta",
+      "s": 3.783,
+      "e": 4.23
+    },
+    {
+      "w": "Halanki",
+      "s": 4.3,
+      "e": 4.755
+    },
+    {
+      "w": "daal",
+      "s": 4.755,
+      "e": 5.089
+    },
+    {
+      "w": "ka",
+      "s": 5.089,
+      "e": 5.201
+    },
+    {
+      "w": "tukda",
+      "s": 5.201,
+      "e": 5.558
+    },
+    {
+      "w": "phansne",
+      "s": 5.558,
+      "e": 6.027
+    },
+    {
+      "w": "se",
+      "s": 6.027,
+      "e": 6.295
+    },
+    {
+      "w": "andar",
+      "s": 6.295,
+      "e": 6.63
+    },
+    {
+      "w": "bhaap",
+      "s": 6.63,
+      "e": 6.987,
+      "hi": true
+    },
+    {
+      "w": "ka",
+      "s": 6.987,
+      "e": 7.132
+    },
+    {
+      "w": "dabav",
+      "s": 7.132,
+      "e": 7.556,
+      "hi": true
+    },
+    {
+      "w": "khatarnak",
+      "s": 7.556,
+      "e": 8.08
+    },
+    {
+      "w": "tarah",
+      "s": 8.08,
+      "e": 8.36
+    },
+    {
+      "w": "se",
+      "s": 8.36,
+      "e": 8.538
+    },
+    {
+      "w": "badhne",
+      "s": 8.538,
+      "e": 8.906,
+      "hi": true
+    },
+    {
+      "w": "lagta",
+      "s": 8.906,
+      "e": 9.275
+    },
+    {
+      "w": "hai",
+      "s": 9.275,
+      "e": 9.44
+    },
+    {
+      "w": "Jab",
+      "s": 9.51,
+      "e": 9.769
+    },
+    {
+      "w": "dhakkan",
+      "s": 9.769,
+      "e": 10.204,
+      "hi": true
+    },
+    {
+      "w": "garam",
+      "s": 10.204,
+      "e": 10.472
+    },
+    {
+      "w": "ho",
+      "s": 10.472,
+      "e": 10.628
+    },
+    {
+      "w": "kar",
+      "s": 10.628,
+      "e": 10.818
+    },
+    {
+      "w": "phoolne",
+      "s": 10.818,
+      "e": 11.231
+    },
+    {
+      "w": "lagta",
+      "s": 11.231,
+      "e": 11.611
+    },
+    {
+      "w": "hai,",
+      "s": 11.611,
+      "e": 12.023
+    },
+    {
+      "w": "tab",
+      "s": 12.023,
+      "e": 12.325
+    },
+    {
+      "w": "aakhri",
+      "s": 12.325,
+      "e": 12.704,
+      "hi": true
+    },
+    {
+      "w": "suraksha",
+      "s": 12.704,
+      "e": 13.24,
+      "hi": true
+    },
+    {
+      "w": "apna",
+      "s": 13.24,
+      "e": 13.564
+    },
+    {
+      "w": "kaam",
+      "s": 13.564,
+      "e": 13.832
+    },
+    {
+      "w": "shuru",
+      "s": 13.832,
+      "e": 14.066
+    },
+    {
+      "w": "karti",
+      "s": 14.066,
+      "e": 14.457
+    },
+    {
+      "w": "hai",
+      "s": 14.457,
+      "e": 14.63
+    },
+    {
+      "w": "Side",
+      "s": 14.7,
+      "e": 14.973
+    },
+    {
+      "w": "mein",
+      "s": 14.973,
+      "e": 15.129
+    },
+    {
+      "w": "laga",
+      "s": 15.129,
+      "e": 15.452
+    },
+    {
+      "w": "chhota",
+      "s": 15.452,
+      "e": 15.81
+    },
+    {
+      "w": "lead",
+      "s": 15.81,
+      "e": 16.066,
+      "hi": true
+    },
+    {
+      "w": "safety",
+      "s": 16.066,
+      "e": 16.535
+    },
+    {
+      "w": "valve",
+      "s": 16.535,
+      "e": 16.97
+    },
+    {
+      "w": "ek",
+      "s": 16.97,
+      "e": 17.171
+    },
+    {
+      "w": "sau",
+      "s": 17.171,
+      "e": 17.406
+    },
+    {
+      "w": "bees",
+      "s": 17.406,
+      "e": 17.707
+    },
+    {
+      "w": "degree",
+      "s": 17.707,
+      "e": 18.019
+    },
+    {
+      "w": "par",
+      "s": 18.019,
+      "e": 18.22
+    },
+    {
+      "w": "pighal",
+      "s": 18.22,
+      "e": 18.6,
+      "hi": true
+    },
+    {
+      "w": "kar",
+      "s": 18.6,
+      "e": 18.778
+    },
+    {
+      "w": "poori",
+      "s": 18.778,
+      "e": 19.124
+    },
+    {
+      "w": "bhaap",
+      "s": 19.124,
+      "e": 19.426,
+      "hi": true
+    },
+    {
+      "w": "nikaal",
+      "s": 19.426,
+      "e": 19.827
+    },
+    {
+      "w": "deta",
+      "s": 19.827,
+      "e": 20.14
+    },
+    {
+      "w": "hai",
+      "s": 20.14,
+      "e": 20.32
+    },
+    {
+      "w": "Yeh",
+      "s": 20.39,
+      "e": 20.719
+    },
+    {
+      "w": "sasta",
+      "s": 20.719,
+      "e": 21.155
+    },
+    {
+      "w": "sa",
+      "s": 21.155,
+      "e": 21.367
+    },
+    {
+      "w": "tukda",
+      "s": 21.367,
+      "e": 21.78
+    },
+    {
+      "w": "poore",
+      "s": 21.78,
+      "e": 22.148
+    },
+    {
+      "w": "kitchen",
+      "s": 22.148,
+      "e": 22.494,
+      "hi": true
+    },
+    {
+      "w": "ko",
+      "s": 22.494,
+      "e": 22.661
+    },
+    {
+      "w": "bade",
+      "s": 22.661,
+      "e": 22.952
+    },
+    {
+      "w": "dhamake",
+      "s": 22.952,
+      "e": 23.409,
+      "hi": true
+    },
+    {
+      "w": "se",
+      "s": 23.409,
+      "e": 23.588
+    },
+    {
+      "w": "bacha",
+      "s": 23.588,
+      "e": 23.889,
+      "hi": true
+    },
+    {
+      "w": "leta",
+      "s": 23.889,
+      "e": 24.179
+    },
+    {
+      "w": "hai,",
+      "s": 24.179,
+      "e": 24.648
+    },
+    {
+      "w": "jab",
+      "s": 24.648,
+      "e": 24.94
+    }
+  ]
+}

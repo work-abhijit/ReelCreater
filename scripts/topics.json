@@ -2,7 +2,7 @@
   "meta": {
     "series": "REAL OUTAGES",
     "format": "9:16 telemetry explainer reel",
-    "total_topics": 139,
+    "total_topics": 143,
     "schema_version": "2.0",
     "refreshed_at": "2026-12-24",
     "updated": "2026-12-31"
@@ -89,18 +89,82 @@
       "status": "pending"
     },
     {
+      "id": 216,
+      "slug": "ceiling-fan-airflow-3d",
+      "category": "Home Physics 3D",
+      "title": "Pankhe Mein Reverse Switch Kyun Hota Hai?",
+      "summary": "How spinning a ceiling fan anti-clockwise drives cool downward wind while reversing clockwise pulls cool air up to push warm air down walls in winter.",
+      "simple_hook": "Fan ke side ka chhota switch sardi mein heater ka bill bacha sakta hai!",
+      "reel_hook_hindi": "Garmi mein jab chhat ka pankha anti-clockwise ghoomta hai, tabhi kamra thanda lagta hai",
+      "key_metrics": {
+        "mode_acw": "Cool Vortex",
+        "mode_cw": "Warm Updraft"
+      },
+      "fix_summary": "Use anti-clockwise spin in summer for direct breeze and clockwise slow spin in winter.",
+      "prebuiltDeck": "decks/ceiling-fan-airflow-3d.json",
+      "status": "pending"
+    },
+    {
+      "id": 217,
+      "slug": "chewing-gum-stomach-3d",
+      "category": "Body Myth 3D",
+      "title": "Chewing Gum Pet Mein 7 Saal Rehti Hai?!",
+      "summary": "Why swallowing chewing gum does not stick for 7 years—hydrochloric acid cannot dissolve synthetic butyl rubber, so intestinal peristalsis clears it out within 48 hours.",
+      "simple_hook": "Pet ka acid chewing gum ko nahi todta, phir bhi woh 48 ghante mein bahar aati hai!",
+      "reel_hook_hindi": "Galti se chewing gum nigal jaane par woh saat saal pet mein nahi chipakti",
+      "key_metrics": {
+        "clear_time": "48 Hours",
+        "myth": "Not 7 Years"
+      },
+      "fix_summary": "Intestinal muscular waves push intact synthetic polymer base safely through in ~48 hours.",
+      "prebuiltDeck": "decks/chewing-gum-stomach-3d.json",
+      "status": "pending"
+    },
+    {
+      "id": 218,
+      "slug": "pressure-cooker-valve-3d",
+      "category": "Kitchen Safety 3D",
+      "title": "Cooker Ki Seeti Jaam Ho To Blast Kyun Nahi?",
+      "summary": "How a fusible lead safety plug melts at 120C to vent trapped high-pressure steam when the main whistle vent pipe clogs.",
+      "simple_hook": "Seeti jaam hone par 120°C par pighalne wala chhota plug blast rokta hai!",
+      "reel_hook_hindi": "Gas par rakhe cooker ki seeti jaam ho jaane par bhi woh achanak nahi phat-ta",
+      "key_metrics": {
+        "trigger": "120°C Melt",
+        "shield": "Safety Valve"
+      },
+      "fix_summary": "Keep both the vent pipe and fusible safety valve clean; never replace melted valve with solid bolt.",
+      "prebuiltDeck": "decks/pressure-cooker-valve-3d.json",
+      "status": "pending"
+    },
+    {
+      "id": 219,
+      "slug": "lightning-car-faraday-3d",
+      "category": "Storm Physics 3D",
+      "title": "Bijli Girne Par Car Ke Andar Safe Kyun Hote?",
+      "summary": "Why 300M-volt lightning leaves passengers at 0V inside a metal car: conductive steel shell forms a Faraday cage channeling current to wet road ground.",
+      "simple_hook": "Rubber tyres nahi, car ki steel body Faraday cage ban kar jaan bachati hai!",
+      "reel_hook_hindi": "Baarish mein agar car par tees crore volt ki bijli gir jaaye, toh tum bach jaoge",
+      "key_metrics": {
+        "bolt": "300M Volt",
+        "cabin": "0V Faraday Cage"
+      },
+      "fix_summary": "Stay inside metal-roof vehicle during thunderstorms without touching metal handles or wired radio.",
+      "prebuiltDeck": "decks/lightning-car-faraday-3d.json",
+      "status": "pending"
+    },
+    {
       "id": 202,
       "slug": "ai-voice-scam-trap-3d",
       "category": "Cyber Safety 3D",
-      "title": "AI Ne Aawaz Copy Ki?!",
-      "summary": "How scammers clone any voice in 3 seconds from public reels to fake family emergencies and steal UPI money.",
-      "simple_hook": "Sirf 3 second ki clip se AI tumhari ya mummy-papa ki aawaz clone kar sakta hai.",
-      "reel_hook_hindi": "Papa ka urgent call aaye aur paise maange... toh ek second ruko!",
+      "title": "AI 3 Second Mein Aawaz Clone Kaise Karta?",
+      "summary": "How scammers extract voiceprints from 3-second public reels to clone family calls for fake UPI emergencies, defeated by a family safe word.",
+      "simple_hook": "Sirf 3 second ki reel se AI mummy-papa ki aawaz clone karke UPI maang sakta hai!",
+      "reel_hook_hindi": "Sirf teen second ki public reel se AI tumhare papa ki aawaz bilkul copy kar sakta hai",
       "key_metrics": {
         "clone_time": "3 sec",
         "shield": "Family Safe Word"
       },
-      "fix_summary": "Hang up on panic calls, redial directly, and verify with a secret family safe word.",
+      "fix_summary": "Hang up immediately on panic money calls, redial direct number, and ask secret family safe word.",
       "prebuiltDeck": "decks/ai-voice-scam-trap-3d.json",
       "status": "pending"
     },

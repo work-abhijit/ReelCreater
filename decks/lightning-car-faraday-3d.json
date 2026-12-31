@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 6,
+  "id": "lightning-car-faraday-3d",
+  "title": "Bijli Girne Par Car Ke Andar Safe Kyun Hote? #shorts",
+  "description": "30 crore volt ki bijli girne par bhi car ke andar baitha insaan safe kyun rehta hai? 3D Faraday cage cutaway dekh kar jaano rubber tire myth ka sach.\n\n#3danimation #sciencehindi #shorts",
+  "tags": [
+    "3danimation",
+    "sciencehindi",
+    "shorts",
+    "physics",
+    "lightning"
+  ],
+  "channelHandle": "@TechDecoded30s",
+  "accent": "blue",
+  "voice": "hi-IN-MadhurNeural",
+  "duration": 24.43,
+  "audioFile": "audio/lightning-car-faraday-3d-breakout.wav",
+  "archetype": "3d-cutaway",
+  "scene3d": "lightning-car",
+  "thumbnail": {
+    "kicker": "3D STORM PHYSICS",
+    "headline": "300M Volt Bijli On Car?!",
+    "highlight": "300M Volt",
+    "stat": "0V CABIN • 3D",
+    "emoji": "⚡",
+    "accent": "blue"
+  },
+  "beats": [
+    {
+      "id": "b0",
+      "from": 0,
+      "to": 4.77,
+      "line": "Baarish mein agar car par tees crore volt ki bijli gir jaaye, toh tum bach jaoge",
+      "ttsLine": "बारिश में अगर कार पर तीस करोड़ वोल्ट की बिजली गिर जाए, तो तुम बच जाओगे।",
+      "powerWords": [
+        "tees",
+        "bijli",
+        "bach"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "storm-car",
+      "sfxCue": "whoosh"
+    },
+    {
+      "id": "b1",
+      "from": 4.77,
+      "to": 9.58,
+      "line": "Beshak rubber ke tyre humein nahi bachate kyunki itna current hawa ko bhi cheer deta hai",
+      "ttsLine": "बेशक रबर के टायर हमें नहीं बचाते क्योंकि इतना करंट हवा को भी चीर देता है।",
+      "powerWords": [
+        "rubber",
+        "nahi",
+        "current"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "lightning-strike",
+      "callout": "300M VOLT STRIKE",
+      "sfxCue": "slam"
+    },
+    {
+      "id": "b2",
+      "from": 9.58,
+      "to": 15.13,
+      "line": "Asli jaadu car ki metal body karti hai jo Faraday cage ban kar bijli bahar hi ghumati hai",
+      "ttsLine": "असली जादू कार की मेटल बॉडी करती है जो फैराडे केज बन कर बिजली बाहर ही घुमाती है।",
+      "powerWords": [
+        "Faraday",
+        "cage",
+        "bahar"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "faraday-shell",
+      "callout": "FARADAY CAGE 0V",
+      "sfxCue": "cable-hum"
+    },
+    {
+      "id": "b3",
+      "from": 15.13,
+      "to": 20.63,
+      "line": "Andar cabin mein shunya voltage rehta hai aur geeli sadak se saara current zameen mein chala jaata hai",
+      "ttsLine": "अंदर केबिन में शून्य वोल्टेज रहता है और गीली सड़क से सारा करंट ज़मीन में चला जाता है।",
+      "powerWords": [
+        "shunya",
+        "voltage",
+        "zameen"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "wet-tire-ground",
+      "callout": "GROUND ARC SAFE",
+      "sfxCue": "brake-clamp"
+    },
+    {
+      "id": "b4",
+      "from": 20.63,
+      "to": 24.43,
+      "line": "Bas dhatu ke darwaze aur radio ko haath mat lagao, kyunki",
+      "ttsLine": "बस धातु के दरवाज़े और रेडियो को हाथ मत लगाओ, क्योंकि",
+      "powerWords": [
+        "haath",
+        "mat",
+        "kyunki"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "faraday-loop-reset",
+      "sfxCue": "scan"
+    }
+  ],
+  "words": [
+    {
+      "w": "Baarish",
+      "s": 0.03,
+      "e": 0.402
+    },
+    {
+      "w": "mein",
+      "s": 0.402,
+      "e": 0.558
+    },
+    {
+      "w": "agar",
+      "s": 0.558,
+      "e": 0.882
+    },
+    {
+      "w": "car",
+      "s": 0.882,
+      "e": 1.161
+    },
+    {
+      "w": "par",
+      "s": 1.161,
+      "e": 1.384
+    },
+    {
+      "w": "tees",
+      "s": 1.384,
+      "e": 1.741,
+      "hi": true
+    },
+    {
+      "w": "crore",
+      "s": 1.741,
+      "e": 2.054
+    },
+    {
+      "w": "volt",
+      "s": 2.054,
+      "e": 2.355
+    },
+    {
+      "w": "ki",
+      "s": 2.355,
+      "e": 2.522
+    },
+    {
+      "w": "bijli",
+      "s": 2.522,
+      "e": 2.902,
+      "hi": true
+    },
+    {
+      "w": "gir",
+      "s": 2.902,
+      "e": 3.092
+    },
+    {
+      "w": "jaaye,",
+      "s": 3.092,
+      "e": 3.605
+    },
+    {
+      "w": "toh",
+      "s": 3.605,
+      "e": 3.817
+    },
+    {
+      "w": "tum",
+      "s": 3.817,
+      "e": 4.04
+    },
+    {
+      "w": "bach",
+      "s": 4.04,
+      "e": 4.252,
+      "hi": true
+    },
+    {
+      "w": "jaoge",
+      "s": 4.252,
+      "e": 4.7
+    },
+    {
+      "w": "Beshak",
+      "s": 4.77,
+      "e": 5.174
+    },
+    {
+      "w": "rubber",
+      "s": 5.174,
+      "e": 5.475,
+      "hi": true
+    },
+    {
+      "w": "ke",
+      "s": 5.475,
+      "e": 5.609
+    },
+    {
+      "w": "tyre",
+      "s": 5.609,
+      "e": 5.944
+    },
+    {
+      "w": "humein",
+      "s": 5.944,
+      "e": 6.212
+    },
+    {
+      "w": "nahi",
+      "s": 6.212,
+      "e": 6.48,
+      "hi": true
+    },
+    {
+      "w": "bachate",
+      "s": 6.48,
+      "e": 6.938
+    },
+    {
+      "w": "kyunki",
+      "s": 6.938,
+      "e": 7.395
+    },
+    {
+      "w": "itna",
+      "s": 7.395,
+      "e": 7.719
+    },
+    {
+      "w": "current",
+      "s": 7.719,
+      "e": 8.054,
+      "hi": true
+    },
+    {
+      "w": "hawa",
+      "s": 8.054,
+      "e": 8.344
+    },
+    {
+      "w": "ko",
+      "s": 8.344,
+      "e": 8.522
+    },
+    {
+      "w": "bhi",
+      "s": 8.522,
+      "e": 8.701
+    },
+    {
+      "w": "cheer",
+      "s": 8.701,
+      "e": 8.958
+    },
+    {
+      "w": "deta",
+      "s": 8.958,
+      "e": 9.326
+    },
+    {
+      "w": "hai",
+      "s": 9.326,
+      "e": 9.51
+    },
+    {
+      "w": "Asli",
+      "s": 9.58,
+      "e": 9.896
+    },
+    {
+      "w": "jaadu",
+      "s": 9.896,
+      "e": 10.253
+    },
+    {
+      "w": "car",
+      "s": 10.253,
+      "e": 10.555
+    },
+    {
+      "w": "ki",
+      "s": 10.555,
+      "e": 10.711
+    },
+    {
+      "w": "metal",
+      "s": 10.711,
+      "e": 11.046
+    },
+    {
+      "w": "body",
+      "s": 11.046,
+      "e": 11.38
+    },
+    {
+      "w": "karti",
+      "s": 11.38,
+      "e": 11.749
+    },
+    {
+      "w": "hai",
+      "s": 11.749,
+      "e": 12.117
+    },
+    {
+      "w": "jo",
+      "s": 12.117,
+      "e": 12.318
+    },
+    {
+      "w": "Faraday",
+      "s": 12.318,
+      "e": 12.809,
+      "hi": true
+    },
+    {
+      "w": "cage",
+      "s": 12.809,
+      "e": 13.11,
+      "hi": true
+    },
+    {
+      "w": "ban",
+      "s": 13.11,
+      "e": 13.345
+    },
+    {
+      "w": "kar",
+      "s": 13.345,
+      "e": 13.523
+    },
+    {
+      "w": "bijli",
+      "s": 13.523,
+      "e": 13.925
+    },
+    {
+      "w": "bahar",
+      "s": 13.925,
+      "e": 14.26,
+      "hi": true
+    },
+    {
+      "w": "hi",
+      "s": 14.26,
+      "e": 14.416
+    },
+    {
+      "w": "ghumati",
+      "s": 14.416,
+      "e": 14.896
+    },
+    {
+      "w": "hai",
+      "s": 14.896,
+      "e": 15.06
+    },
+    {
+      "w": "Andar",
+      "s": 15.13,
+      "e": 15.411
+    },
+    {
+      "w": "cabin",
+      "s": 15.411,
+      "e": 15.78
+    },
+    {
+      "w": "mein",
+      "s": 15.78,
+      "e": 15.925
+    },
+    {
+      "w": "shunya",
+      "s": 15.925,
+      "e": 16.282,
+      "hi": true
+    },
+    {
+      "w": "voltage",
+      "s": 16.282,
+      "e": 16.728,
+      "hi": true
+    },
+    {
+      "w": "rehta",
+      "s": 16.728,
+      "e": 17.074
+    },
+    {
+      "w": "hai",
+      "s": 17.074,
+      "e": 17.521
+    },
+    {
+      "w": "aur",
+      "s": 17.521,
+      "e": 17.699
+    },
+    {
+      "w": "geeli",
+      "s": 17.699,
+      "e": 18.045
+    },
+    {
+      "w": "sadak",
+      "s": 18.045,
+      "e": 18.369
+    },
+    {
+      "w": "se",
+      "s": 18.369,
+      "e": 18.547
+    },
+    {
+      "w": "saara",
+      "s": 18.547,
+      "e": 18.916
+    },
+    {
+      "w": "current",
+      "s": 18.916,
+      "e": 19.262
+    },
+    {
+      "w": "zameen",
+      "s": 19.262,
+      "e": 19.597,
+      "hi": true
+    },
+    {
+      "w": "mein",
+      "s": 19.597,
+      "e": 19.775
+    },
+    {
+      "w": "chala",
+      "s": 19.775,
+      "e": 20.054
+    },
+    {
+      "w": "jaata",
+      "s": 20.054,
+      "e": 20.389
+    },
+    {
+      "w": "hai",
+      "s": 20.389,
+      "e": 20.56
+    },
+    {
+      "w": "Bas",
+      "s": 20.63,
+      "e": 20.89
+    },
+    {
+      "w": "dhatu",
+      "s": 20.89,
+      "e": 21.236
+    },
+    {
+      "w": "ke",
+      "s": 21.236,
+      "e": 21.381
+    },
+    {
+      "w": "darwaze",
+      "s": 21.381,
+      "e": 22.029
+    },
+    {
+      "w": "aur",
+      "s": 22.029,
+      "e": 22.207
+    },
+    {
+      "w": "radio",
+      "s": 22.207,
+      "e": 22.631
+    },
+    {
+      "w": "ko",
+      "s": 22.631,
+      "e": 22.832
+    },
+    {
+      "w": "haath",
+      "s": 22.832,
+      "e": 23.111,
+      "hi": true
+    },
+    {
+      "w": "mat",
+      "s": 23.111,
+      "e": 23.323,
+      "hi": true
+    },
+    {
+      "w": "lagao,",
+      "s": 23.323,
+      "e": 23.825
+    },
+    {
+      "w": "kyunki",
+      "s": 23.825,
+      "e": 24.29,
+      "hi": true
+    }
+  ]
+}

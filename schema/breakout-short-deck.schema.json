@@ -89,6 +89,7 @@
           "scene3d": { "type": "string", "minLength": 2, "maxLength": 48 },
           "sceneKind3d": { "type": "string", "minLength": 2, "maxLength": 48 },
           "modelPath": { "type": "string", "minLength": 3, "maxLength": 160 },
+          "callout": { "type": "string", "minLength": 1, "maxLength": 20 },
           "sfxCue": {
             "enum": ["whoosh", "cable-hum", "brake-clamp", "thud", "slam", "scan"]
           },
