@@ -2,12 +2,92 @@
   "meta": {
     "series": "REAL OUTAGES",
     "format": "9:16 telemetry explainer reel",
-    "total_topics": 136,
+    "total_topics": 139,
     "schema_version": "2.0",
     "refreshed_at": "2026-12-24",
-    "updated": "2026-12-26"
+    "updated": "2026-12-31"
   },
   "topics": [
+    {
+      "id": 213,
+      "slug": "lift-fall-physics-3d",
+      "category": "Survival Physics 3D",
+      "title": "Girti Lift Mein Koodne Se Kya Hota Hai?",
+      "summary": "5 braided steel cables, overspeed centrifugal governor brake clamps, and why jumping inside a falling elevator hits your head on the roof.",
+      "simple_hook": "Girti lift mein last second koodoge toh jaan nahi bachegi!",
+      "reel_hook_hindi": "Agar girti hui lift mein tum last second par kood jaoge, toh jaan nahi bachegi",
+      "key_metrics": {
+        "cables": "5 Steel",
+        "pose": "Lie Flat"
+      },
+      "fix_summary": "Lie flat on the floor covering your head so bottom shaft springs absorb shock evenly.",
+      "prebuiltDeck": "decks/lift-fall-physics-3d.json",
+      "status": "pending"
+    },
+    {
+      "id": 201,
+      "slug": "phone-battery-blast-3d",
+      "category": "Everyday Tech 3D",
+      "title": "100% Charge Par Phone Phoolta Kyun Hai?!",
+      "summary": "Why overnight 100% charging grows metallic lithium dendrites piercing the separator and triggers 80C thermal runaway.",
+      "simple_hook": "Raat bhar 100% charge par lagana battery ko andar se phoolata hai!",
+      "reel_hook_hindi": "Raat bhar phone ko 100 percent charge par chhod doge, toh battery andar se phoolne lagegi",
+      "key_metrics": {
+        "danger_temp": "80°C",
+        "safe_limit": "80% Limit"
+      },
+      "fix_summary": "Turn on the 80% optimized charge limit so ions stay stable and cool overnight.",
+      "prebuiltDeck": "decks/phone-battery-blast-3d.json",
+      "status": "pending"
+    },
+    {
+      "id": 214,
+      "slug": "airplane-door-midflight-3d",
+      "category": "Aviation Physics 3D",
+      "title": "Udte Plane Ka Darwaza Khologe To Kya Hoga?",
+      "summary": "How 11,000 kg outward cabin air pressure slams the tapered plug-type airplane door tighter into its frame at 35,000 ft.",
+      "simple_hook": "35,000 ft par emergency handle kheenchne se bhi plane ka darwaza nahi khulta!",
+      "reel_hook_hindi": "Paintees hazaar feet par udte plane ka darwaza kholne ki koshish karoge, toh hila bhi nahi paoge",
+      "key_metrics": {
+        "pressure": "11,000 kg",
+        "lock": "Plug Wedge"
+      },
+      "fix_summary": "Plug-type tapered frame geometry uses outward cabin pressure as an automatic 11-ton seal.",
+      "prebuiltDeck": "decks/airplane-door-midflight-3d.json",
+      "status": "pending"
+    },
+    {
+      "id": 203,
+      "slug": "car-brake-fail-survival-3d",
+      "category": "Auto & Safety 3D",
+      "title": "100 Ki Speed Pe Brake Fail Ho To Kya Kare?",
+      "summary": "Why yanking the handbrake at 100 km/h locks only rear wheels and spins the car, while progressive downshifting stops safely via engine braking.",
+      "simple_hook": "100 km/h pe handbrake mat kheecho — seedha downshift karo!",
+      "reel_hook_hindi": "Sau ki speed par car ka brake fail hote hi agar handbrake kheenchoge, toh gaadi palat jayegi",
+      "key_metrics": {
+        "speed": "100 km/h",
+        "fix": "Engine Brake"
+      },
+      "fix_summary": "Release accelerator, step down through gears smoothly, and pull handbrake gently under 20 km/h.",
+      "prebuiltDeck": "decks/car-brake-fail-survival-3d.json",
+      "status": "pending"
+    },
+    {
+      "id": 215,
+      "slug": "train-track-coin-3d",
+      "category": "Railway Physics 3D",
+      "title": "Train Ki Patri Par Sikka Rakhne Se Kya Hota?",
+      "summary": "Why placing a coin on railway tracks flattens soft copper under 100 tons while the deep steel wheel flange keeps the locomotive locked onto the rail.",
+      "simple_hook": "Patri par 1 sikka rakhne se 100 ton ki train derail nahi hoti!",
+      "reel_hook_hindi": "Train ki patri par ek sikka rakhne se poori gaadi patri se neeche nahi utregi",
+      "key_metrics": {
+        "weight": "100 Ton",
+        "lock": "Steel Flange"
+      },
+      "fix_summary": "Malleable metal squashes flat immediately while the deep inner flange prevents rail climb.",
+      "prebuiltDeck": "decks/train-track-coin-3d.json",
+      "status": "pending"
+    },
     {
       "id": 202,
       "slug": "ai-voice-scam-trap-3d",
@@ -22,37 +102,6 @@
       },
       "fix_summary": "Hang up on panic calls, redial directly, and verify with a secret family safe word.",
       "prebuiltDeck": "decks/ai-voice-scam-trap-3d.json",
-      "status": "pending"
-    },
-    {
-      "id": 201,
-      "slug": "phone-battery-blast-3d",
-      "category": "Everyday Tech 3D",
-      "title": "100% Battery Se Phone Kyun Phoolta?",
-      "summary": "Why overnight 100% charging grows metallic lithium dendrites inside phone batteries and causes dangerous thermal runaway.",
-      "simple_hook": "Raat bhar 100% charge par lagana phone ke andar short circuit bana sakta hai.",
-      "reel_hook_hindi": "Raat bhar phone 100% charge par chhodte ho? Andar bomb ban raha hai!",
-      "key_metrics": {
-        "danger_temp": "80°C",
-        "safe_limit": "80% Limit"
-      },
-      "fix_summary": "Enable 80% optimized charging overnight and avoid heavy heat trapping under pillows.",
-      "prebuiltDeck": "decks/phone-battery-blast-3d.json",
-      "status": "pending"
-    },
-    {
-      "id": 203,
-      "slug": "car-brake-fail-survival-3d",
-      "category": "Auto & Safety 3D",
-      "title": "Car Ka Brake Fail Ho Jaye To Kya Kare?",
-      "summary": "Why slamming handbrake at high speed flips the car, and how engine braking + gear downshifting stops safely.",
-      "simple_hook": "High speed mein handbrake mat kheecho — gaadi palat sakti hai!",
-      "reel_hook_hindi": "100 ki speed par car ka brake fail ho jaye toh kya karein?",
-      "key_metrics": {
-        "speed": "100 km/h",
-        "fix": "Downshift + Engine Brake"
-      },
-      "fix_summary": "Take foot off gas, pump brake pedal, gradually downshift gears, pull handbrake slowly below 20 km/h.",
       "status": "pending"
     },
     {

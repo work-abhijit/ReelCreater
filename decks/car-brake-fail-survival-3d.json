@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 6,
+  "id": "car-brake-fail-survival-3d",
+  "title": "100 Ki Speed Pe Brake Fail Ho To Kya Kare? #shorts",
+  "description": "High speed par car ka brake fail ho jaye toh handbrake kyun nahi kheechna chahiye? 3D cutaway mein dekho hydraulic failure aur engine braking.\n\n#3danimation #sciencehindi #shorts",
+  "tags": [
+    "3danimation",
+    "sciencehindi",
+    "shorts",
+    "carsafety",
+    "engineering"
+  ],
+  "channelHandle": "@TechDecoded30s",
+  "accent": "coral",
+  "voice": "hi-IN-MadhurNeural",
+  "duration": 27.77,
+  "audioFile": "audio/car-brake-fail-survival-3d-breakout.wav",
+  "archetype": "3d-cutaway",
+  "scene3d": "car-brake-fail",
+  "thumbnail": {
+    "kicker": "3D SURVIVAL DRIVING",
+    "headline": "Brake Fail? Handbrake = FLIP!",
+    "highlight": "FLIP!",
+    "stat": "100 KM/H • 3D",
+    "emoji": "🚗",
+    "accent": "coral"
+  },
+  "beats": [
+    {
+      "id": "b0",
+      "from": 0,
+      "to": 5.67,
+      "line": "Sau ki speed par car ka brake fail hote hi agar handbrake kheenchoge, toh gaadi palat jayegi",
+      "ttsLine": "सौ की स्पीड पर कार का ब्रेक फेल होते ही अगर हैंडब्रेक खींचोगे, तो गाड़ी पलट जाएगी।",
+      "powerWords": [
+        "Sau",
+        "fail",
+        "palat"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "highway-100",
+      "sfxCue": "whoosh"
+    },
+    {
+      "id": "b1",
+      "from": 5.67,
+      "to": 11.03,
+      "line": "Hydraulic pipe tootne se jab pedal neeche dab jaaye, toh accelerator se turant pair hata lo",
+      "ttsLine": "हाइड्रॉलिक पाइप टूटने से जब पेडल नीचे दब जाए, तो एक्सीलेटर से तुरंत पैर हटा लो।",
+      "powerWords": [
+        "Hydraulic",
+        "pedal",
+        "turant"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "brake-pedal-fail",
+      "sfxCue": "cable-hum"
+    },
+    {
+      "id": "b2",
+      "from": 11.03,
+      "to": 16.88,
+      "line": "Kyunki achanak handbrake sirf pichhle pahiye lock karta hai, jisse tezi mein poori car ghoom jaati hai",
+      "ttsLine": "क्योंकि अचानक हैंडब्रेक सिर्फ पिछले पहिये लॉक करता है, जिससे तेज़ी में पूरी कार घूम जाती है।",
+      "powerWords": [
+        "pichhle",
+        "lock",
+        "ghoom"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "handbrake-flip",
+      "sfxCue": "slam"
+    },
+    {
+      "id": "b3",
+      "from": 16.88,
+      "to": 22.81,
+      "line": "Iske bajay dheere se chhote gear mein downshift karo taaki engine aur gearbox aage ke pahiye rokein",
+      "ttsLine": "इसके बजाय धीरे से छोटे गियर में डाउनशिफ्ट करो ताकि इंजन और गियरबॉक्स आगे के पहिये रोकें।",
+      "powerWords": [
+        "downshift",
+        "engine",
+        "rokein"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "engine-brake-gear",
+      "sfxCue": "brake-clamp"
+    },
+    {
+      "id": "b4",
+      "from": 22.81,
+      "to": 27.77,
+      "line": "Phir speed bees se kam aane par aaram se kinare roko aur bachaav rakho, kyunki",
+      "ttsLine": "फिर स्पीड बीस से कम आने पर आराम से किनारे रोको और बचाव रखो, क्योंकि",
+      "powerWords": [
+        "bees",
+        "roko",
+        "kyunki"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "safe-stop-loop",
+      "sfxCue": "thud"
+    }
+  ],
+  "words": [
+    {
+      "w": "Sau",
+      "s": 0.03,
+      "e": 0.224,
+      "hi": true
+    },
+    {
+      "w": "ki",
+      "s": 0.224,
+      "e": 0.392
+    },
+    {
+      "w": "speed",
+      "s": 0.392,
+      "e": 0.749
+    },
+    {
+      "w": "par",
+      "s": 0.749,
+      "e": 0.95
+    },
+    {
+      "w": "car",
+      "s": 0.95,
+      "e": 1.262
+    },
+    {
+      "w": "ka",
+      "s": 1.262,
+      "e": 1.419
+    },
+    {
+      "w": "brake",
+      "s": 1.419,
+      "e": 1.731
+    },
+    {
+      "w": "fail",
+      "s": 1.731,
+      "e": 2.044,
+      "hi": true
+    },
+    {
+      "w": "hote",
+      "s": 2.044,
+      "e": 2.401
+    },
+    {
+      "w": "hi",
+      "s": 2.401,
+      "e": 2.59
+    },
+    {
+      "w": "agar",
+      "s": 2.59,
+      "e": 2.892
+    },
+    {
+      "w": "handbrake",
+      "s": 2.892,
+      "e": 3.45
+    },
+    {
+      "w": "kheenchoge,",
+      "s": 3.45,
+      "e": 4.287
+    },
+    {
+      "w": "toh",
+      "s": 4.287,
+      "e": 4.465
+    },
+    {
+      "w": "gaadi",
+      "s": 4.465,
+      "e": 4.8
+    },
+    {
+      "w": "palat",
+      "s": 4.8,
+      "e": 5.113,
+      "hi": true
+    },
+    {
+      "w": "jayegi",
+      "s": 5.113,
+      "e": 5.6
+    },
+    {
+      "w": "Hydraulic",
+      "s": 5.67,
+      "e": 6.156,
+      "hi": true
+    },
+    {
+      "w": "pipe",
+      "s": 6.156,
+      "e": 6.491
+    },
+    {
+      "w": "tootne",
+      "s": 6.491,
+      "e": 6.87
+    },
+    {
+      "w": "se",
+      "s": 6.87,
+      "e": 7.06
+    },
+    {
+      "w": "jab",
+      "s": 7.06,
+      "e": 7.316
+    },
+    {
+      "w": "pedal",
+      "s": 7.316,
+      "e": 7.674,
+      "hi": true
+    },
+    {
+      "w": "neeche",
+      "s": 7.674,
+      "e": 8.042
+    },
+    {
+      "w": "dab",
+      "s": 8.042,
+      "e": 8.254
+    },
+    {
+      "w": "jaaye,",
+      "s": 8.254,
+      "e": 8.767
+    },
+    {
+      "w": "toh",
+      "s": 8.767,
+      "e": 9.024
+    },
+    {
+      "w": "accelerator",
+      "s": 9.024,
+      "e": 9.671
+    },
+    {
+      "w": "se",
+      "s": 9.671,
+      "e": 9.839
+    },
+    {
+      "w": "turant",
+      "s": 9.839,
+      "e": 10.196,
+      "hi": true
+    },
+    {
+      "w": "pair",
+      "s": 10.196,
+      "e": 10.441
+    },
+    {
+      "w": "hata",
+      "s": 10.441,
+      "e": 10.754
+    },
+    {
+      "w": "lo",
+      "s": 10.754,
+      "e": 10.96
+    },
+    {
+      "w": "Kyunki",
+      "s": 11.03,
+      "e": 11.38
+    },
+    {
+      "w": "achanak",
+      "s": 11.38,
+      "e": 11.848
+    },
+    {
+      "w": "handbrake",
+      "s": 11.848,
+      "e": 12.384
+    },
+    {
+      "w": "sirf",
+      "s": 12.384,
+      "e": 12.708
+    },
+    {
+      "w": "pichhle",
+      "s": 12.708,
+      "e": 13.098,
+      "hi": true
+    },
+    {
+      "w": "pahiye",
+      "s": 13.098,
+      "e": 13.455
+    },
+    {
+      "w": "lock",
+      "s": 13.455,
+      "e": 13.734,
+      "hi": true
+    },
+    {
+      "w": "karta",
+      "s": 13.734,
+      "e": 14.114
+    },
+    {
+      "w": "hai,",
+      "s": 14.114,
+      "e": 14.583
+    },
+    {
+      "w": "jisse",
+      "s": 14.583,
+      "e": 14.973
+    },
+    {
+      "w": "tezi",
+      "s": 14.973,
+      "e": 15.319
+    },
+    {
+      "w": "mein",
+      "s": 15.319,
+      "e": 15.498
+    },
+    {
+      "w": "poori",
+      "s": 15.498,
+      "e": 15.777
+    },
+    {
+      "w": "car",
+      "s": 15.777,
+      "e": 16.034
+    },
+    {
+      "w": "ghoom",
+      "s": 16.034,
+      "e": 16.313,
+      "hi": true
+    },
+    {
+      "w": "jaati",
+      "s": 16.313,
+      "e": 16.659
+    },
+    {
+      "w": "hai",
+      "s": 16.659,
+      "e": 16.81
+    },
+    {
+      "w": "Iske",
+      "s": 16.88,
+      "e": 17.15
+    },
+    {
+      "w": "bajay",
+      "s": 17.15,
+      "e": 17.53
+    },
+    {
+      "w": "dheere",
+      "s": 17.53,
+      "e": 17.864
+    },
+    {
+      "w": "se",
+      "s": 17.864,
+      "e": 18.065
+    },
+    {
+      "w": "chhote",
+      "s": 18.065,
+      "e": 18.445
+    },
+    {
+      "w": "gear",
+      "s": 18.445,
+      "e": 18.724
+    },
+    {
+      "w": "mein",
+      "s": 18.724,
+      "e": 18.88
+    },
+    {
+      "w": "downshift",
+      "s": 18.88,
+      "e": 19.483,
+      "hi": true
+    },
+    {
+      "w": "karo",
+      "s": 19.483,
+      "e": 19.762
+    },
+    {
+      "w": "taaki",
+      "s": 19.762,
+      "e": 20.219
+    },
+    {
+      "w": "engine",
+      "s": 20.219,
+      "e": 20.71,
+      "hi": true
+    },
+    {
+      "w": "aur",
+      "s": 20.71,
+      "e": 20.889
+    },
+    {
+      "w": "gearbox",
+      "s": 20.889,
+      "e": 21.559
+    },
+    {
+      "w": "aage",
+      "s": 21.559,
+      "e": 21.838
+    },
+    {
+      "w": "ke",
+      "s": 21.838,
+      "e": 21.983
+    },
+    {
+      "w": "pahiye",
+      "s": 21.983,
+      "e": 22.351
+    },
+    {
+      "w": "rokein",
+      "s": 22.351,
+      "e": 22.74,
+      "hi": true
+    },
+    {
+      "w": "Phir",
+      "s": 22.81,
+      "e": 22.96
+    },
+    {
+      "w": "speed",
+      "s": 22.96,
+      "e": 23.317
+    },
+    {
+      "w": "bees",
+      "s": 23.317,
+      "e": 23.641,
+      "hi": true
+    },
+    {
+      "w": "se",
+      "s": 23.641,
+      "e": 23.797
+    },
+    {
+      "w": "kam",
+      "s": 23.797,
+      "e": 24.098
+    },
+    {
+      "w": "aane",
+      "s": 24.098,
+      "e": 24.377
+    },
+    {
+      "w": "par",
+      "s": 24.377,
+      "e": 24.701
+    },
+    {
+      "w": "aaram",
+      "s": 24.701,
+      "e": 25.103
+    },
+    {
+      "w": "se",
+      "s": 25.103,
+      "e": 25.281
+    },
+    {
+      "w": "kinare",
+      "s": 25.281,
+      "e": 25.716
+    },
+    {
+      "w": "roko",
+      "s": 25.716,
+      "e": 26.118,
+      "hi": true
+    },
+    {
+      "w": "aur",
+      "s": 26.118,
+      "e": 26.308
+    },
+    {
+      "w": "bachaav",
+      "s": 26.308,
+      "e": 26.721
+    },
+    {
+      "w": "rakho,",
+      "s": 26.721,
+      "e": 27.19
+    },
+    {
+      "w": "kyunki",
+      "s": 27.19,
+      "e": 27.63,
+      "hi": true
+    }
+  ]
+}

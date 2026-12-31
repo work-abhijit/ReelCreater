@@ -138,4 +138,25 @@ const outro3dErrs = await validateDeck(outro3d);
 const outro3dOk = outro3dErrs.length > 0 && outro3dErrs.some((e) => /outro|share|subscribe|loop/i.test(e));
 console.log(`${outro3dOk ? '✓' : '✗'} rejects: v6 3D share/subscribe outro (${outro3dErrs[0] || 'none'})`);
 
-process.exit(fail || goodV1.length || goodV2.length || motionErrs.length || !badMotionOk || goodV5.length || !badV5Ok || goodV6.length || !badV6Ok || goodLift3d.length || !short3dOk || !slowIntro3dOk || !outro3dOk ? 1 : 0);
+const launchDecks = [
+  ['lift-fall-physics-3d', 'elevator-fall'],
+  ['phone-battery-blast-3d', 'battery-blast'],
+  ['airplane-door-midflight-3d', 'airplane-door'],
+  ['car-brake-fail-survival-3d', 'car-brake-fail'],
+  ['train-track-coin-3d', 'train-coin'],
+];
+const sceneIndexSrc = await readFile(new URL('../src/scenes3d/index.tsx', import.meta.url), 'utf8');
+let launchErrs = 0;
+for (const [slug, sceneKey] of launchDecks) {
+  const deckObj = JSON.parse(await readFile(new URL(`../decks/${slug}.json`, import.meta.url), 'utf8'));
+  const errs = await validateDeck(structuredClone(deckObj));
+  const regOk = sceneIndexSrc.includes(`'${sceneKey}'`) && sceneIndexSrc.includes(`'${slug}'`) && deckObj.scene3d === sceneKey;
+  if (errs.length || !regOk) launchErrs++;
+  console.log(`${errs.length || !regOk ? '✗' : '✓'} 3D deck+scene [${slug}] -> ${sceneKey} (${errs.join(', ') || 'ok'})`);
+}
+const topicsDoc = JSON.parse(await readFile(new URL('../scripts/topics.json', import.meta.url), 'utf8'));
+const top5Slugs = (topicsDoc.topics || []).slice(0, 5).map((t) => `${t.slug}:${t.prebuiltDeck}`);
+const topicsOk = launchDecks.every(([slug], i) => top5Slugs[i] === `${slug}:decks/${slug}.json`);
+console.log(`${topicsOk ? '✓' : '✗'} topics.json pins top 5 3D prebuiltDeck queue cleanly`);
+
+process.exit(fail || goodV1.length || goodV2.length || motionErrs.length || !badMotionOk || goodV5.length || !badV5Ok || goodV6.length || !badV6Ok || goodLift3d.length || !short3dOk || !slowIntro3dOk || !outro3dOk || launchErrs || !topicsOk ? 1 : 0);

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Deck JSON -> 1080x1920 30 fps H.264/AAC MP4 (+ optional stills and custom 9:16 thumbnail).
 //   node scripts/render-reel.mjs --deck decks/x.json [--out out/x.mp4] [--stills out/stills] [--thumb out/x-thumb.jpg] [--concurrency 4]
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { validateDeck } from './validate-deck.mjs';
+import { buildBreakout } from './build-breakout.mjs';
 import { beatEntries, isBreakoutShortDeck, isEditorialDocDeck, isPodcastClipDeck, isStoryDeck, totalDuration } from '../src/timing.mjs';
 import { writeSoundtrack, describe } from './make-audio.mjs';
 import { makeVoice, loadVoice, defaultEngine } from './make-voice.mjs';
@@ -45,7 +46,13 @@ if (!isBreakout) {
   console.log(`• soundtrack ${path.relative(root, snd.file)}  ${describe(snd)}`);
   fitted = snd.deck;
 } else {
-  console.log(`• BreakoutShort v6 pre-mixed audio: public/${deck.audioFile} (${totalDuration(deck).toFixed(1)}s)`);
+  const audioAbs = path.join(root, 'public', fitted.audioFile || '');
+  if (!fitted.audioFile || !existsSync(audioAbs)) {
+    console.log(`• regenerating missing BreakoutShort v6 audio: public/${fitted.audioFile || `audio/${fitted.id}-breakout.wav`}`);
+    const built = await buildBreakout(fitted, path.resolve(deckFile));
+    fitted = built.deck;
+  }
+  console.log(`• BreakoutShort v6 pre-mixed audio: public/${fitted.audioFile} (${totalDuration(fitted).toFixed(1)}s)`);
 }
 const total = totalDuration(fitted);
 if (voice && !isStoryDeck(fitted) && !isEditorialDocDeck(fitted) && !isPodcastClipDeck(fitted) && !isBreakout && total > 58) console.log(`⚠ narration makes the reel ${total.toFixed(1)} s (target ≤ 58): shorten the subs`);

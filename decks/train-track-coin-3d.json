@@ -1,0 +1,533 @@
+{
+  "schemaVersion": 6,
+  "id": "train-track-coin-3d",
+  "title": "Train Ki Patri Par Sikka Rakhne Se Kya Hota? #shorts",
+  "description": "Kya patri par ek sikka rakhne se 100 ton bhari train patri se utar sakti hai? 3D cutaway mein dekho copper flattening aur steel flange physics.\n\n#3danimation #sciencehindi #shorts",
+  "tags": [
+    "3danimation",
+    "sciencehindi",
+    "shorts",
+    "railways",
+    "physics"
+  ],
+  "channelHandle": "@TechDecoded30s",
+  "accent": "emerald",
+  "voice": "hi-IN-MadhurNeural",
+  "duration": 25.34,
+  "audioFile": "audio/train-track-coin-3d-breakout.wav",
+  "archetype": "3d-cutaway",
+  "scene3d": "train-coin",
+  "thumbnail": {
+    "kicker": "3D RAILWAY PHYSICS",
+    "headline": "1 Sikka = Train Derail?!",
+    "highlight": "Derail?!",
+    "stat": "100 TON • 3D",
+    "emoji": "🚆",
+    "accent": "emerald"
+  },
+  "beats": [
+    {
+      "id": "b0",
+      "from": 0,
+      "to": 4.73,
+      "line": "Train ki patri par ek sikka rakhne se poori gaadi patri se neeche nahi utregi",
+      "ttsLine": "ट्रेन की पटरी पर एक सिक्का रखने से पूरी गाड़ी पटरी से नीचे नहीं उतरेगी।",
+      "powerWords": [
+        "sikka",
+        "nahi",
+        "utregi"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "coin-on-rail",
+      "sfxCue": "whoosh"
+    },
+    {
+      "id": "b1",
+      "from": 4.73,
+      "to": 9.3,
+      "line": "Chahe sau ton wazan wala bhari steel engine teen sau ki raftar se kyun na aaye",
+      "ttsLine": "चाहे सौ टन वज़न वाला भारी स्टील इंजन तीन सौ की रफ्तार से क्यों न आए।",
+      "powerWords": [
+        "sau",
+        "steel",
+        "raftar"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "train-approach",
+      "sfxCue": "cable-hum"
+    },
+    {
+      "id": "b2",
+      "from": 9.3,
+      "to": 14.67,
+      "line": "Kyunki lohe ka pahiya takrate hi naram tambe ke sikke ko ek papad jaisa chapta kar deta hai",
+      "ttsLine": "क्योंकि लोहे का पहिया टकराते ही नरम तांबे के सिक्के को एक पापड़ जैसा चपटा कर देता है।",
+      "powerWords": [
+        "pahiya",
+        "tambe",
+        "chapta"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "wheel-crush",
+      "sfxCue": "slam"
+    },
+    {
+      "id": "b3",
+      "from": 14.67,
+      "to": 20.23,
+      "line": "Aur pahiye ke andar bana gehra steel flange bhari wazan ke saath patri ko kas kar pakde rehta hai",
+      "ttsLine": "और पहिये के अंदर बना गहरा स्टील फ्लैंज भारी वज़न के साथ पटरी को कस कर पकड़े रहता है।",
+      "powerWords": [
+        "flange",
+        "wazan",
+        "pakde"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "flange-physics",
+      "sfxCue": "brake-clamp"
+    },
+    {
+      "id": "b4",
+      "from": 20.23,
+      "to": 25.34,
+      "line": "Is tarah yeh engineering chamakte sikke ko pichka kar patari surakshit rakhti hai, isliye",
+      "ttsLine": "इस तरह यह इंजीनियरिंग चमकते सिक्के को पिचका कर पटरी सुरक्षित रखती है, इसलिए",
+      "powerWords": [
+        "pichka",
+        "surakshit",
+        "isliye"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "flat-ribbon-loop",
+      "sfxCue": "thud"
+    }
+  ],
+  "words": [
+    {
+      "w": "Train",
+      "s": 0.03,
+      "e": 0.289
+    },
+    {
+      "w": "ki",
+      "s": 0.289,
+      "e": 0.423
+    },
+    {
+      "w": "patri",
+      "s": 0.423,
+      "e": 0.769
+    },
+    {
+      "w": "par",
+      "s": 0.769,
+      "e": 1.081
+    },
+    {
+      "w": "ek",
+      "s": 1.081,
+      "e": 1.294
+    },
+    {
+      "w": "sikka",
+      "s": 1.294,
+      "e": 1.684,
+      "hi": true
+    },
+    {
+      "w": "rakhne",
+      "s": 1.684,
+      "e": 2.008
+    },
+    {
+      "w": "se",
+      "s": 2.008,
+      "e": 2.264
+    },
+    {
+      "w": "poori",
+      "s": 2.264,
+      "e": 2.622
+    },
+    {
+      "w": "gaadi",
+      "s": 2.622,
+      "e": 2.934
+    },
+    {
+      "w": "patri",
+      "s": 2.934,
+      "e": 3.291
+    },
+    {
+      "w": "se",
+      "s": 3.291,
+      "e": 3.47
+    },
+    {
+      "w": "neeche",
+      "s": 3.47,
+      "e": 3.838
+    },
+    {
+      "w": "nahi",
+      "s": 3.838,
+      "e": 4.106,
+      "hi": true
+    },
+    {
+      "w": "utregi",
+      "s": 4.106,
+      "e": 4.66,
+      "hi": true
+    },
+    {
+      "w": "Chahe",
+      "s": 4.73,
+      "e": 5.013
+    },
+    {
+      "w": "sau",
+      "s": 5.013,
+      "e": 5.269,
+      "hi": true
+    },
+    {
+      "w": "ton",
+      "s": 5.269,
+      "e": 5.481
+    },
+    {
+      "w": "wazan",
+      "s": 5.481,
+      "e": 5.816
+    },
+    {
+      "w": "wala",
+      "s": 5.816,
+      "e": 6.162
+    },
+    {
+      "w": "bhari",
+      "s": 6.162,
+      "e": 6.519
+    },
+    {
+      "w": "steel",
+      "s": 6.519,
+      "e": 6.955,
+      "hi": true
+    },
+    {
+      "w": "engine",
+      "s": 6.955,
+      "e": 7.312
+    },
+    {
+      "w": "teen",
+      "s": 7.312,
+      "e": 7.613
+    },
+    {
+      "w": "sau",
+      "s": 7.613,
+      "e": 7.847,
+      "hi": true
+    },
+    {
+      "w": "ki",
+      "s": 7.847,
+      "e": 8.015
+    },
+    {
+      "w": "raftar",
+      "s": 8.015,
+      "e": 8.439,
+      "hi": true
+    },
+    {
+      "w": "se",
+      "s": 8.439,
+      "e": 8.606
+    },
+    {
+      "w": "kyun",
+      "s": 8.606,
+      "e": 8.829
+    },
+    {
+      "w": "na",
+      "s": 8.829,
+      "e": 8.963
+    },
+    {
+      "w": "aaye",
+      "s": 8.963,
+      "e": 9.23
+    },
+    {
+      "w": "Kyunki",
+      "s": 9.3,
+      "e": 9.639
+    },
+    {
+      "w": "lohe",
+      "s": 9.639,
+      "e": 9.963
+    },
+    {
+      "w": "ka",
+      "s": 9.963,
+      "e": 10.119
+    },
+    {
+      "w": "pahiya",
+      "s": 10.119,
+      "e": 10.51,
+      "hi": true
+    },
+    {
+      "w": "takrate",
+      "s": 10.51,
+      "e": 11.012
+    },
+    {
+      "w": "hi",
+      "s": 11.012,
+      "e": 11.135
+    },
+    {
+      "w": "naram",
+      "s": 11.135,
+      "e": 11.47
+    },
+    {
+      "w": "tambe",
+      "s": 11.47,
+      "e": 11.849,
+      "hi": true
+    },
+    {
+      "w": "ke",
+      "s": 11.849,
+      "e": 11.983
+    },
+    {
+      "w": "sikke",
+      "s": 11.983,
+      "e": 12.374
+    },
+    {
+      "w": "ko",
+      "s": 12.374,
+      "e": 12.619
+    },
+    {
+      "w": "ek",
+      "s": 12.619,
+      "e": 12.82
+    },
+    {
+      "w": "papad",
+      "s": 12.82,
+      "e": 13.222
+    },
+    {
+      "w": "jaisa",
+      "s": 13.222,
+      "e": 13.613
+    },
+    {
+      "w": "chapta",
+      "s": 13.613,
+      "e": 13.936,
+      "hi": true
+    },
+    {
+      "w": "kar",
+      "s": 13.936,
+      "e": 14.115
+    },
+    {
+      "w": "deta",
+      "s": 14.115,
+      "e": 14.461
+    },
+    {
+      "w": "hai",
+      "s": 14.461,
+      "e": 14.6
+    },
+    {
+      "w": "Aur",
+      "s": 14.67,
+      "e": 14.84
+    },
+    {
+      "w": "pahiye",
+      "s": 14.84,
+      "e": 15.208
+    },
+    {
+      "w": "ke",
+      "s": 15.208,
+      "e": 15.364
+    },
+    {
+      "w": "andar",
+      "s": 15.364,
+      "e": 15.721
+    },
+    {
+      "w": "bana",
+      "s": 15.721,
+      "e": 15.989
+    },
+    {
+      "w": "gehra",
+      "s": 15.989,
+      "e": 16.369
+    },
+    {
+      "w": "steel",
+      "s": 16.369,
+      "e": 16.704
+    },
+    {
+      "w": "flange",
+      "s": 16.704,
+      "e": 17.195,
+      "hi": true
+    },
+    {
+      "w": "bhari",
+      "s": 17.195,
+      "e": 17.563
+    },
+    {
+      "w": "wazan",
+      "s": 17.563,
+      "e": 17.887,
+      "hi": true
+    },
+    {
+      "w": "ke",
+      "s": 17.887,
+      "e": 18.009
+    },
+    {
+      "w": "saath",
+      "s": 18.009,
+      "e": 18.344
+    },
+    {
+      "w": "patri",
+      "s": 18.344,
+      "e": 18.724
+    },
+    {
+      "w": "ko",
+      "s": 18.724,
+      "e": 18.869
+    },
+    {
+      "w": "kas",
+      "s": 18.869,
+      "e": 19.17
+    },
+    {
+      "w": "kar",
+      "s": 19.17,
+      "e": 19.282
+    },
+    {
+      "w": "pakde",
+      "s": 19.282,
+      "e": 19.617,
+      "hi": true
+    },
+    {
+      "w": "rehta",
+      "s": 19.617,
+      "e": 20.007
+    },
+    {
+      "w": "hai",
+      "s": 20.007,
+      "e": 20.16
+    },
+    {
+      "w": "Is",
+      "s": 20.23,
+      "e": 20.333
+    },
+    {
+      "w": "tarah",
+      "s": 20.333,
+      "e": 20.679
+    },
+    {
+      "w": "yeh",
+      "s": 20.679,
+      "e": 20.958
+    },
+    {
+      "w": "engineering",
+      "s": 20.958,
+      "e": 21.482
+    },
+    {
+      "w": "chamakte",
+      "s": 21.482,
+      "e": 21.962
+    },
+    {
+      "w": "sikke",
+      "s": 21.962,
+      "e": 22.353
+    },
+    {
+      "w": "ko",
+      "s": 22.353,
+      "e": 22.509
+    },
+    {
+      "w": "pichka",
+      "s": 22.509,
+      "e": 22.911,
+      "hi": true
+    },
+    {
+      "w": "kar",
+      "s": 22.911,
+      "e": 23.112
+    },
+    {
+      "w": "patari",
+      "s": 23.112,
+      "e": 23.458
+    },
+    {
+      "w": "surakshit",
+      "s": 23.458,
+      "e": 23.96,
+      "hi": true
+    },
+    {
+      "w": "rakhti",
+      "s": 23.96,
+      "e": 24.328
+    },
+    {
+      "w": "hai,",
+      "s": 24.328,
+      "e": 24.764
+    },
+    {
+      "w": "isliye",
+      "s": 24.764,
+      "e": 25.2,
+      "hi": true
+    }
+  ]
+}

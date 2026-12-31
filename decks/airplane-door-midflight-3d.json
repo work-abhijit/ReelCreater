@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 6,
+  "id": "airplane-door-midflight-3d",
+  "title": "Udte Plane Ka Darwaza Khologe To Kya Hoga? #shorts",
+  "description": "35,000 feet par udte airplane ka emergency door kyun nahi khul sakta? 3D cutaway mein dekho 11,000 kg cabin pressure aur tapered plug-door engineering.\n\n#3danimation #sciencehindi #shorts",
+  "tags": [
+    "3danimation",
+    "sciencehindi",
+    "shorts",
+    "aviation",
+    "physics"
+  ],
+  "channelHandle": "@TechDecoded30s",
+  "accent": "blue",
+  "voice": "hi-IN-MadhurNeural",
+  "duration": 26.9,
+  "audioFile": "audio/airplane-door-midflight-3d-breakout.wav",
+  "archetype": "3d-cutaway",
+  "scene3d": "airplane-door",
+  "thumbnail": {
+    "kicker": "3D AVIATION PHYSICS",
+    "headline": "Plane Door = 11,000 KG Lock?!",
+    "highlight": "11,000 KG",
+    "stat": "35,000 FT • 3D",
+    "emoji": "✈️",
+    "accent": "blue"
+  },
+  "beats": [
+    {
+      "id": "b0",
+      "from": 0,
+      "to": 5.8,
+      "line": "Paintees hazaar feet par udte plane ka darwaza kholne ki koshish karoge, toh hila bhi nahi paoge",
+      "ttsLine": "पैंतीस हज़ार फीट पर उड़ते प्लेन का दरवाज़ा खोलने की कोशिश करोगे, तो हिला भी नहीं पाओगे।",
+      "powerWords": [
+        "Paintees",
+        "kholne",
+        "nahi"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "jet-cruise",
+      "sfxCue": "whoosh"
+    },
+    {
+      "id": "b1",
+      "from": 5.8,
+      "to": 10.84,
+      "line": "Chahe poori jaan laga kar cabin ke andar se emergency handle upar kyun na kheench lo",
+      "ttsLine": "चाहे पूरी जान लगा कर केबिन के अंदर से इमरजेंसी हैंडल ऊपर क्यों न खींच लो।",
+      "powerWords": [
+        "poori",
+        "emergency",
+        "kheench"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "handle-pull",
+      "sfxCue": "scan"
+    },
+    {
+      "id": "b2",
+      "from": 10.84,
+      "to": 16.32,
+      "line": "Kyunki bahar hawa kam hone se andar ka pressure darwaze par gyarah hazaar kilo dabav daalta hai",
+      "ttsLine": "क्योंकि बाहर हवा कम होने से अंदर का प्रेशर दरवाज़े पर ग्यारह हज़ार किलो दबाव डालता है।",
+      "powerWords": [
+        "pressure",
+        "gyarah",
+        "dabav"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "pressure-arrows",
+      "sfxCue": "cable-hum"
+    },
+    {
+      "id": "b3",
+      "from": 16.32,
+      "to": 21.88,
+      "line": "Aur darwaze ka chauda plug-wedge design bahar nikalte hi chhoti frame mein aur tight lock ho jaata hai",
+      "ttsLine": "और दरवाज़े का चौड़ा प्लग-वेज डिज़ाइन बाहर निकलते ही छोटी फ्रेम में और टाइट लॉक हो जाता है।",
+      "powerWords": [
+        "plug-wedge",
+        "tight",
+        "lock"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "plug-wedge-lock",
+      "sfxCue": "brake-clamp"
+    },
+    {
+      "id": "b4",
+      "from": 21.88,
+      "to": 26.9,
+      "line": "Isliye gyarah haathiyon jitni taqat lagane par bhi darwaza band rehta hai, bhale hi",
+      "ttsLine": "इसलिए ग्यारह हाथियों जितनी ताकत लगाने पर भी दरवाज़ा बंद रहता है, भले ही",
+      "powerWords": [
+        "gyarah",
+        "band",
+        "bhale"
+      ],
+      "sceneType": "three-diorama",
+      "sceneKind3d": "safe-cabin-loop",
+      "sfxCue": "thud"
+    }
+  ],
+  "words": [
+    {
+      "w": "Paintees",
+      "s": 0.03,
+      "e": 0.49,
+      "hi": true
+    },
+    {
+      "w": "hazaar",
+      "s": 0.49,
+      "e": 0.825
+    },
+    {
+      "w": "feet",
+      "s": 0.825,
+      "e": 1.148
+    },
+    {
+      "w": "par",
+      "s": 1.148,
+      "e": 1.427
+    },
+    {
+      "w": "udte",
+      "s": 1.427,
+      "e": 1.74
+    },
+    {
+      "w": "plane",
+      "s": 1.74,
+      "e": 2.052
+    },
+    {
+      "w": "ka",
+      "s": 2.052,
+      "e": 2.197
+    },
+    {
+      "w": "darwaza",
+      "s": 2.197,
+      "e": 2.722
+    },
+    {
+      "w": "kholne",
+      "s": 2.722,
+      "e": 3.135,
+      "hi": true
+    },
+    {
+      "w": "ki",
+      "s": 3.135,
+      "e": 3.269
+    },
+    {
+      "w": "koshish",
+      "s": 3.269,
+      "e": 3.682
+    },
+    {
+      "w": "karoge,",
+      "s": 3.682,
+      "e": 4.374
+    },
+    {
+      "w": "toh",
+      "s": 4.374,
+      "e": 4.564
+    },
+    {
+      "w": "hila",
+      "s": 4.564,
+      "e": 4.854
+    },
+    {
+      "w": "bhi",
+      "s": 4.854,
+      "e": 5.01
+    },
+    {
+      "w": "nahi",
+      "s": 5.01,
+      "e": 5.278,
+      "hi": true
+    },
+    {
+      "w": "paoge",
+      "s": 5.278,
+      "e": 5.73
+    },
+    {
+      "w": "Chahe",
+      "s": 5.8,
+      "e": 6.105
+    },
+    {
+      "w": "poori",
+      "s": 6.105,
+      "e": 6.44,
+      "hi": true
+    },
+    {
+      "w": "jaan",
+      "s": 6.44,
+      "e": 6.73
+    },
+    {
+      "w": "laga",
+      "s": 6.73,
+      "e": 7.02
+    },
+    {
+      "w": "kar",
+      "s": 7.02,
+      "e": 7.377
+    },
+    {
+      "w": "cabin",
+      "s": 7.377,
+      "e": 7.734
+    },
+    {
+      "w": "ke",
+      "s": 7.734,
+      "e": 7.879
+    },
+    {
+      "w": "andar",
+      "s": 7.879,
+      "e": 8.225
+    },
+    {
+      "w": "se",
+      "s": 8.225,
+      "e": 8.46
+    },
+    {
+      "w": "emergency",
+      "s": 8.46,
+      "e": 9.096,
+      "hi": true
+    },
+    {
+      "w": "handle",
+      "s": 9.096,
+      "e": 9.576
+    },
+    {
+      "w": "upar",
+      "s": 9.576,
+      "e": 9.844
+    },
+    {
+      "w": "kyun",
+      "s": 9.844,
+      "e": 10.067
+    },
+    {
+      "w": "na",
+      "s": 10.067,
+      "e": 10.201
+    },
+    {
+      "w": "kheench",
+      "s": 10.201,
+      "e": 10.58,
+      "hi": true
+    },
+    {
+      "w": "lo",
+      "s": 10.58,
+      "e": 10.77
+    },
+    {
+      "w": "Kyunki",
+      "s": 10.84,
+      "e": 11.178
+    },
+    {
+      "w": "bahar",
+      "s": 11.178,
+      "e": 11.558
+    },
+    {
+      "w": "hawa",
+      "s": 11.558,
+      "e": 11.87
+    },
+    {
+      "w": "kam",
+      "s": 11.87,
+      "e": 12.082
+    },
+    {
+      "w": "hone",
+      "s": 12.082,
+      "e": 12.361
+    },
+    {
+      "w": "se",
+      "s": 12.361,
+      "e": 12.64
+    },
+    {
+      "w": "andar",
+      "s": 12.64,
+      "e": 12.998
+    },
+    {
+      "w": "ka",
+      "s": 12.998,
+      "e": 13.176
+    },
+    {
+      "w": "pressure",
+      "s": 13.176,
+      "e": 13.556,
+      "hi": true
+    },
+    {
+      "w": "darwaze",
+      "s": 13.556,
+      "e": 14.069
+    },
+    {
+      "w": "par",
+      "s": 14.069,
+      "e": 14.27
+    },
+    {
+      "w": "gyarah",
+      "s": 14.27,
+      "e": 14.627,
+      "hi": true
+    },
+    {
+      "w": "hazaar",
+      "s": 14.627,
+      "e": 15.029
+    },
+    {
+      "w": "kilo",
+      "s": 15.029,
+      "e": 15.308
+    },
+    {
+      "w": "dabav",
+      "s": 15.308,
+      "e": 15.665,
+      "hi": true
+    },
+    {
+      "w": "daalta",
+      "s": 15.665,
+      "e": 16.1
+    },
+    {
+      "w": "hai",
+      "s": 16.1,
+      "e": 16.25
+    },
+    {
+      "w": "Aur",
+      "s": 16.32,
+      "e": 16.512
+    },
+    {
+      "w": "darwaze",
+      "s": 16.512,
+      "e": 17.025
+    },
+    {
+      "w": "ka",
+      "s": 17.025,
+      "e": 17.204
+    },
+    {
+      "w": "chauda",
+      "s": 17.204,
+      "e": 17.528
+    },
+    {
+      "w": "plug-wedge",
+      "s": 17.528,
+      "e": 17.974,
+      "hi": true
+    },
+    {
+      "w": "design",
+      "s": 17.974,
+      "e": 18.376
+    },
+    {
+      "w": "bahar",
+      "s": 18.376,
+      "e": 18.744
+    },
+    {
+      "w": "nikalte",
+      "s": 18.744,
+      "e": 19.246
+    },
+    {
+      "w": "hi",
+      "s": 19.246,
+      "e": 19.414
+    },
+    {
+      "w": "chhoti",
+      "s": 19.414,
+      "e": 19.793
+    },
+    {
+      "w": "frame",
+      "s": 19.793,
+      "e": 20.095
+    },
+    {
+      "w": "mein",
+      "s": 20.095,
+      "e": 20.374
+    },
+    {
+      "w": "aur",
+      "s": 20.374,
+      "e": 20.552
+    },
+    {
+      "w": "tight",
+      "s": 20.552,
+      "e": 20.876,
+      "hi": true
+    },
+    {
+      "w": "lock",
+      "s": 20.876,
+      "e": 21.155,
+      "hi": true
+    },
+    {
+      "w": "ho",
+      "s": 21.155,
+      "e": 21.311
+    },
+    {
+      "w": "jaata",
+      "s": 21.311,
+      "e": 21.635
+    },
+    {
+      "w": "hai",
+      "s": 21.635,
+      "e": 21.81
+    },
+    {
+      "w": "Isliye",
+      "s": 21.88,
+      "e": 22.284
+    },
+    {
+      "w": "gyarah",
+      "s": 22.284,
+      "e": 22.652,
+      "hi": true
+    },
+    {
+      "w": "haathiyon",
+      "s": 22.652,
+      "e": 23.166
+    },
+    {
+      "w": "jitni",
+      "s": 23.166,
+      "e": 23.534
+    },
+    {
+      "w": "taqat",
+      "s": 23.534,
+      "e": 23.936
+    },
+    {
+      "w": "lagane",
+      "s": 23.936,
+      "e": 24.349
+    },
+    {
+      "w": "par",
+      "s": 24.349,
+      "e": 24.55
+    },
+    {
+      "w": "bhi",
+      "s": 24.55,
+      "e": 24.717
+    },
+    {
+      "w": "darwaza",
+      "s": 24.717,
+      "e": 25.219
+    },
+    {
+      "w": "band",
+      "s": 25.219,
+      "e": 25.465,
+      "hi": true
+    },
+    {
+      "w": "rehta",
+      "s": 25.465,
+      "e": 25.856
+    },
+    {
+      "w": "hai,",
+      "s": 25.856,
+      "e": 26.235
+    },
+    {
+      "w": "bhale",
+      "s": 26.235,
+      "e": 26.547,
+      "hi": true
+    },
+    {
+      "w": "hi",
+      "s": 26.547,
+      "e": 26.76
+    }
+  ]
+}

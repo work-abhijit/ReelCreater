@@ -589,14 +589,38 @@ const topicId = opt('--topic-id', process.env.REEL_TOPIC_ID || '');
 const requestedMode = flag('--fresh') ? 'fresh' : (opt('--mode', process.env.REEL_MODE || 'trending') || 'trending').toLowerCase();
 const mode = topic || topicId ? 'explicit' : ['trending', 'backlog', 'fresh'].includes(requestedMode) ? requestedMode : 'trending';
 
-function pickFreshBacklog(doc, coveredItemsList, idsToAvoid, { allowDuplicate = false } = {}) {
+function isPrebuiltV6Topic(t) {
+  if (!t?.prebuiltDeck) return false;
+  const p = path.join(root, t.prebuiltDeck);
+  if (!existsSync(p)) return false;
+  try {
+    return isBreakoutShortDeck(JSON.parse(readFileSync(p, 'utf8')));
+  } catch {
+    return false;
+  }
+}
+
+function pickFreshBacklog(doc, coveredItemsList, idsToAvoid, { allowDuplicate = false, prebuiltV6Only = false } = {}) {
   if (!doc?.topics) return null;
+  // Pass 1 when in v6 3D mode: prioritize pending flagship 3D prebuiltDeck topics before generic backlog
+  if (USE_V6_3D) {
+    for (const t of doc.topics) {
+      if (t.status !== 'pending' || !t.prebuiltDeck) continue;
+      if (pubState?.[t.slug]?.youtube?.id) {
+        Object.assign(t, { status: 'done' });
+        continue;
+      }
+      if (isPrebuiltV6Topic(t)) return t;
+    }
+    if (prebuiltV6Only) return null;
+  }
   for (const t of doc.topics) {
     if (t.status !== 'pending') continue;
     if (t.prebuiltDeck && pubState?.[t.slug]?.youtube?.id) {
       Object.assign(t, { status: 'done' });
       continue;
     }
+    if (USE_V6_3D && t.prebuiltDeck && !isPrebuiltV6Topic(t)) continue;
     if (!allowDuplicate && !t.prebuiltDeck) {
       const candidateText = `${t.slug.replaceAll('-', ' ')} ${t.title} ${t.summary || ''}`;
       const dup = idsToAvoid.includes(t.slug)
@@ -615,10 +639,14 @@ function pickFreshBacklog(doc, coveredItemsList, idsToAvoid, { allowDuplicate = 
 
 const backlogFile = path.join(root, 'scripts/topics.json');
 const useBacklog = mode === 'backlog' || !!topicId;
-let backlogDoc = useBacklog ? JSON.parse(readFileSync(backlogFile, 'utf8')) : null;
+let backlogDoc = (useBacklog || USE_V6_3D) && !flag('--fresh') ? JSON.parse(readFileSync(backlogFile, 'utf8')) : null;
 let backlog = topicId
   ? (backlogDoc?.topics.find((t) => String(t.id) === topicId) ?? null)
-  : (useBacklog ? pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: allowDup }) : null);
+  : (useBacklog
+      ? pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: allowDup })
+      : (USE_V6_3D && !topic && !flag('--fresh')
+          ? pickFreshBacklog(backlogDoc, covered, avoidIds, { allowDuplicate: allowDup, prebuiltV6Only: true })
+          : null));
 if (topicId && !backlog) { console.error(`✗ no topic with id ${topicId} in scripts/topics.json`); process.exit(2); }
 if (mode === 'backlog' && !backlog) console.error('• no fresh pending backlog topics left; falling back to trending discovery');
 
@@ -628,8 +656,12 @@ try {
   let deck;
   if (backlog?.prebuiltDeck) {
     const prePath = path.join(root, backlog.prebuiltDeck);
-    console.error(`• using pre-built 3D StoryDeck ${backlog.prebuiltDeck} for backlog #${backlog.id}`);
+    console.error(`• using pre-built 3D Deck ${backlog.prebuiltDeck} for backlog #${backlog.id}`);
     deck = JSON.parse(readFileSync(prePath, 'utf8'));
+    if (isBreakoutShortDeck(deck) && (!deck.audioFile || !existsSync(path.join(root, 'public', deck.audioFile)))) {
+      const built = await buildBreakout(deck, prePath);
+      deck = built.deck;
+    }
     const errs = await validateDeck(deck);
     if (errs.length) throw new Error(`prebuilt deck ${prePath} invalid: ${errs.join('; ')}`);
   } else {

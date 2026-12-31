@@ -1,112 +1,532 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 6,
   "id": "phone-battery-blast-3d",
-  "theme": "midnight-pro",
+  "title": "100% Charge Par Phone Phoolta Kyun Hai?! #shorts",
+  "description": "Raat bhar 100% charging pe phone chhodne se lithium dendrites separator kaise chhedte hain? 3D cutaway mein dekho thermal runaway aur 80% shield truth.\n\n#3danimation #sciencehindi #shorts",
+  "tags": [
+    "3danimation",
+    "sciencehindi",
+    "shorts",
+    "battery",
+    "techhindi"
+  ],
   "channelHandle": "@TechDecoded30s",
+  "accent": "amber",
+  "voice": "hi-IN-MadhurNeural",
+  "duration": 28.29,
+  "audioFile": "audio/phone-battery-blast-3d-breakout.wav",
+  "archetype": "3d-cutaway",
+  "scene3d": "battery-blast",
   "thumbnail": {
-    "kicker": "RAAT BHAR CHARGE?",
-    "headline": "100% Battery Se Phone Kyun Phoolta?",
-    "highlight": "100% Battery",
-    "stat": "85°C DANGER",
+    "kicker": "3D BATTERY MYTH",
+    "headline": "100% Charge = Phone Blast?!",
+    "highlight": "Blast?!",
+    "stat": "80°C • 3D",
     "emoji": "🔋",
-    "accent": "coral",
-    "sceneImage": "story-assets/phone-battery-blast-3d/s0.jpg"
+    "accent": "amber"
   },
   "beats": [
     {
-      "duration": 5.0,
-      "accent": "coral",
-      "badge": "NIGHT TRAP",
-      "headlineTop": "RAAT BHAR 100% CHARGE?",
-      "headlineBottom": "BATTERY PHOOL SAKTI HAI!",
-      "hi": "PHOOL",
-      "subHi": "garam",
-      "sceneImage": "story-assets/phone-battery-blast-3d/s0.jpg",
-      "subs": [
-        "Raat bhar 100% charge chhodne se phone",
-        "andar se garam bomb ban sakta hai!"
+      "id": "b0",
+      "from": 0,
+      "to": 5.28,
+      "line": "Raat bhar phone ko 100 percent charge par chhod doge, toh battery andar se phoolne lagegi",
+      "ttsLine": "रात भर फोन को सौ प्रतिशत चार्ज पर छोड़ दोगे, तो बैटरी अंदर से फूलने लगेगी।",
+      "powerWords": [
+        "100",
+        "charge",
+        "phoolne"
       ],
-      "voiceSubs": [
-        "रात भर सौ परसेंट चार्ज छोड़ने से फ़ोन",
-        "अंदर से गरम बम बन सकता है!"
-      ],
-      "visual": { "kind": "alert", "emoji": "🔥", "label": "HEAT SPIKE", "metricFrom": 35, "metricTo": 85, "metricUnit": "°C" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "phone-100-glow",
+      "sfxCue": "whoosh"
     },
     {
-      "duration": 5.4,
-      "accent": "amber",
-      "badge": "X-RAY INSIDE",
-      "headlineTop": "SCREEN UPAR UTH GAYI!",
-      "headlineBottom": "POUCH MEIN GAS BHARNA",
-      "hi": "GAS",
-      "subHi": "phool",
-      "sceneImage": "story-assets/phone-battery-blast-3d/s1.jpg",
-      "subs": [
-        "Full voltage rakhne se chemical tootkar gas",
-        "banate hain aur battery phool jaati hai!"
+      "id": "b1",
+      "from": 5.28,
+      "to": 11.33,
+      "line": "Kyunki X-ray ke andar anode aur cathode ke beech ek patla safed separator poora dabav jhelta hai",
+      "ttsLine": "क्योंकि एक्स-रे के अंदर एनोड और कैथोड के बीच एक पतला सफेद सेपरेटर पूरा दबाव झेलता है।",
+      "powerWords": [
+        "X-ray",
+        "separator",
+        "dabav"
       ],
-      "voiceSubs": [
-        "फुल वोल्टेज रखने से केमिकल टूटकर गैस",
-        "बनाते हैं और बैटरी फूल जाती है!"
-      ],
-      "visual": { "kind": "meter", "emoji": "💥", "label": "TEMP BUILDUP", "metricFrom": 35, "metricTo": 85, "metricUnit": "°C" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "battery-xray",
+      "sfxCue": "cable-hum"
     },
     {
-      "duration": 5.4,
-      "accent": "blue",
-      "badge": "MICROSCOPIC",
-      "headlineTop": "COPPER NEEDLES!",
-      "headlineBottom": "SEPARATOR TOOT GAYA",
-      "hi": "NEEDLES",
-      "subHi": "suiyan",
-      "sceneImage": "story-assets/phone-battery-blast-3d/s2.jpg",
-      "subs": [
-        "Andar metal ki teekhi suiyan ugti hain",
-        "jo short circuit aur aag lagati hain!"
+      "id": "b2",
+      "from": 11.33,
+      "to": 17.29,
+      "line": "Aur overcharge hote hi teekhe lithium dendrites is separator ko chhed kar short circuit bhadka dete hain",
+      "ttsLine": "और ओवरचार्ज होते ही तीखे लिथियम डेंड्राइट्स इस सेपरेटर को छेद कर शॉर्ट सर्किट भड़का देते हैं।",
+      "powerWords": [
+        "dendrites",
+        "chhed",
+        "short"
       ],
-      "voiceSubs": [
-        "अंदर मेटल की तीखी सुइयां उगती हैं",
-        "जो शॉर्ट सर्किट और आग लगाती हैं!"
-      ],
-      "visual": { "kind": "split", "emoji": "⚡", "label": "DENDRITE SPARK" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "dendrite-growth",
+      "sfxCue": "brake-clamp"
     },
     {
-      "duration": 5.2,
-      "accent": "emerald",
-      "badge": "80% SHIELD",
-      "headlineTop": "80% LIMIT ON KARO",
-      "headlineBottom": "DOUBLE BATTERY LIFE!",
-      "hi": "80% LIMIT",
-      "subHi": "double",
-      "scenePrompt": "Dramatic 3D glowing microchip shield inside a smartphone stopping red electrical overload bolts cleanly, emerald neon energy, zero text",
-      "subs": [
-        "Par 80% charging limit on hote hi",
-        "chip voltage roke aur life double kare!"
+      "id": "b3",
+      "from": 17.29,
+      "to": 22.3,
+      "line": "Jisse pouch cell assi degree par gas se phool kar kabhi bhi dhamake mein badal sakta hai",
+      "ttsLine": "जिससे पाउच सेल अस्सी डिग्री पर गैस से फूल कर कभी भी धमाके में बदल सकता है।",
+      "powerWords": [
+        "assi",
+        "phool",
+        "dhamake"
       ],
-      "voiceSubs": [
-        "पर अस्सी परसेंट चार्जिंग लिमिट ऑन होते ही",
-        "चिप वोल्टेज रोके और लाइफ डबल करे!"
-      ],
-      "visual": { "kind": "flow", "emoji": "🛡️", "label": "BMS SMART SHIELD" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "thermal-runaway",
+      "sfxCue": "slam"
     },
     {
-      "duration": 5.0,
-      "accent": "amber",
-      "badge": "PRO TIP",
-      "headlineTop": "20% SE 80% RULE",
-      "headlineBottom": "COMMENT KARO 👇",
-      "hi": "80% RULE",
-      "subHi": "kitne",
-      "sceneImage": "story-assets/phone-battery-blast-3d/s4.jpg",
-      "subs": [
-        "Phone hamesha 20 se 80% par rakho!",
-        "Aapka phone kitne percent charge hai batao?"
+      "id": "b4",
+      "from": 22.3,
+      "to": 28.29,
+      "line": "Isliye settings mein 80 percent charging limit chalu rakho taaki battery hamesha thandi rahe, warna",
+      "ttsLine": "इसलिए सेटिंग्स में अस्सी प्रतिशत चार्जिंग लिमिट चालू रखो ताकि बैटरी हमेशा ठंडी रहे, वरना",
+      "powerWords": [
+        "80",
+        "thandi",
+        "warna"
       ],
-      "voiceSubs": [
-        "फ़ोन हमेशा बीस से अस्सी पर रखो!",
-        "आपका फ़ोन कितने परसेंट चार्ज है बताओ?"
-      ],
-      "visual": { "kind": "verdict", "emoji": "✅", "label": "20%–80% SWEET SPOT" }
+      "sceneType": "three-diorama",
+      "sceneKind3d": "safe-80-shield",
+      "sfxCue": "scan"
+    }
+  ],
+  "words": [
+    {
+      "w": "Raat",
+      "s": 0.03,
+      "e": 0.324
+    },
+    {
+      "w": "bhar",
+      "s": 0.324,
+      "e": 0.558
+    },
+    {
+      "w": "phone",
+      "s": 0.558,
+      "e": 0.871
+    },
+    {
+      "w": "ko",
+      "s": 0.871,
+      "e": 1.016
+    },
+    {
+      "w": "100",
+      "s": 1.016,
+      "e": 1.228,
+      "hi": true
+    },
+    {
+      "w": "percent",
+      "s": 1.228,
+      "e": 1.763
+    },
+    {
+      "w": "charge",
+      "s": 1.763,
+      "e": 2.109,
+      "hi": true
+    },
+    {
+      "w": "par",
+      "s": 2.109,
+      "e": 2.321
+    },
+    {
+      "w": "chhod",
+      "s": 2.321,
+      "e": 2.634
+    },
+    {
+      "w": "doge,",
+      "s": 2.634,
+      "e": 3.214
+    },
+    {
+      "w": "toh",
+      "s": 3.214,
+      "e": 3.404
+    },
+    {
+      "w": "battery",
+      "s": 3.404,
+      "e": 3.839
+    },
+    {
+      "w": "andar",
+      "s": 3.839,
+      "e": 4.185
+    },
+    {
+      "w": "se",
+      "s": 4.185,
+      "e": 4.353
+    },
+    {
+      "w": "phoolne",
+      "s": 4.353,
+      "e": 4.755,
+      "hi": true
+    },
+    {
+      "w": "lagegi",
+      "s": 4.755,
+      "e": 5.21
+    },
+    {
+      "w": "Kyunki",
+      "s": 5.28,
+      "e": 5.665
+    },
+    {
+      "w": "X-ray",
+      "s": 5.665,
+      "e": 6.112,
+      "hi": true
+    },
+    {
+      "w": "ke",
+      "s": 6.112,
+      "e": 6.268
+    },
+    {
+      "w": "andar",
+      "s": 6.268,
+      "e": 6.703
+    },
+    {
+      "w": "anode",
+      "s": 6.703,
+      "e": 7.15
+    },
+    {
+      "w": "aur",
+      "s": 7.15,
+      "e": 7.306
+    },
+    {
+      "w": "cathode",
+      "s": 7.306,
+      "e": 7.797
+    },
+    {
+      "w": "ke",
+      "s": 7.797,
+      "e": 7.953
+    },
+    {
+      "w": "beech",
+      "s": 7.953,
+      "e": 8.366
+    },
+    {
+      "w": "ek",
+      "s": 8.366,
+      "e": 8.567
+    },
+    {
+      "w": "patla",
+      "s": 8.567,
+      "e": 8.958
+    },
+    {
+      "w": "safed",
+      "s": 8.958,
+      "e": 9.404
+    },
+    {
+      "w": "separator",
+      "s": 9.404,
+      "e": 9.94,
+      "hi": true
+    },
+    {
+      "w": "poora",
+      "s": 9.94,
+      "e": 10.264
+    },
+    {
+      "w": "dabav",
+      "s": 10.264,
+      "e": 10.643,
+      "hi": true
+    },
+    {
+      "w": "jhelta",
+      "s": 10.643,
+      "e": 11.112
+    },
+    {
+      "w": "hai",
+      "s": 11.112,
+      "e": 11.26
+    },
+    {
+      "w": "Aur",
+      "s": 11.33,
+      "e": 11.544
+    },
+    {
+      "w": "overcharge",
+      "s": 11.544,
+      "e": 12.192
+    },
+    {
+      "w": "hote",
+      "s": 12.192,
+      "e": 12.515
+    },
+    {
+      "w": "hi",
+      "s": 12.515,
+      "e": 12.694
+    },
+    {
+      "w": "teekhe",
+      "s": 12.694,
+      "e": 13.14
+    },
+    {
+      "w": "lithium",
+      "s": 13.14,
+      "e": 13.553
+    },
+    {
+      "w": "dendrites",
+      "s": 13.553,
+      "e": 14.167,
+      "hi": true
+    },
+    {
+      "w": "is",
+      "s": 14.167,
+      "e": 14.335
+    },
+    {
+      "w": "separator",
+      "s": 14.335,
+      "e": 14.848
+    },
+    {
+      "w": "ko",
+      "s": 14.848,
+      "e": 15.038
+    },
+    {
+      "w": "chhed",
+      "s": 15.038,
+      "e": 15.395,
+      "hi": true
+    },
+    {
+      "w": "kar",
+      "s": 15.395,
+      "e": 15.596
+    },
+    {
+      "w": "short",
+      "s": 15.596,
+      "e": 15.931,
+      "hi": true
+    },
+    {
+      "w": "circuit",
+      "s": 15.931,
+      "e": 16.321
+    },
+    {
+      "w": "bhadka",
+      "s": 16.321,
+      "e": 16.678
+    },
+    {
+      "w": "dete",
+      "s": 16.678,
+      "e": 17.035
+    },
+    {
+      "w": "hain",
+      "s": 17.035,
+      "e": 17.22
+    },
+    {
+      "w": "Jisse",
+      "s": 17.29,
+      "e": 17.684
+    },
+    {
+      "w": "pouch",
+      "s": 17.684,
+      "e": 18.03
+    },
+    {
+      "w": "cell",
+      "s": 18.03,
+      "e": 18.376
+    },
+    {
+      "w": "assi",
+      "s": 18.376,
+      "e": 18.711,
+      "hi": true
+    },
+    {
+      "w": "degree",
+      "s": 18.711,
+      "e": 19.001
+    },
+    {
+      "w": "par",
+      "s": 19.001,
+      "e": 19.258
+    },
+    {
+      "w": "gas",
+      "s": 19.258,
+      "e": 19.604
+    },
+    {
+      "w": "se",
+      "s": 19.604,
+      "e": 19.771
+    },
+    {
+      "w": "phool",
+      "s": 19.771,
+      "e": 20.106,
+      "hi": true
+    },
+    {
+      "w": "kar",
+      "s": 20.106,
+      "e": 20.285
+    },
+    {
+      "w": "kabhi",
+      "s": 20.285,
+      "e": 20.642
+    },
+    {
+      "w": "bhi",
+      "s": 20.642,
+      "e": 20.809
+    },
+    {
+      "w": "dhamake",
+      "s": 20.809,
+      "e": 21.278,
+      "hi": true
+    },
+    {
+      "w": "mein",
+      "s": 21.278,
+      "e": 21.401
+    },
+    {
+      "w": "badal",
+      "s": 21.401,
+      "e": 21.713
+    },
+    {
+      "w": "sakta",
+      "s": 21.713,
+      "e": 22.081
+    },
+    {
+      "w": "hai",
+      "s": 22.081,
+      "e": 22.23
+    },
+    {
+      "w": "Isliye",
+      "s": 22.3,
+      "e": 22.715
+    },
+    {
+      "w": "settings",
+      "s": 22.715,
+      "e": 23.229
+    },
+    {
+      "w": "mein",
+      "s": 23.229,
+      "e": 23.497
+    },
+    {
+      "w": "80",
+      "s": 23.497,
+      "e": 23.82,
+      "hi": true
+    },
+    {
+      "w": "percent",
+      "s": 23.82,
+      "e": 24.356
+    },
+    {
+      "w": "charging",
+      "s": 24.356,
+      "e": 24.847
+    },
+    {
+      "w": "limit",
+      "s": 24.847,
+      "e": 25.126
+    },
+    {
+      "w": "chalu",
+      "s": 25.126,
+      "e": 25.483
+    },
+    {
+      "w": "rakho",
+      "s": 25.483,
+      "e": 25.785
+    },
+    {
+      "w": "taaki",
+      "s": 25.785,
+      "e": 26.175
+    },
+    {
+      "w": "battery",
+      "s": 26.175,
+      "e": 26.577
+    },
+    {
+      "w": "hamesha",
+      "s": 26.577,
+      "e": 27.035
+    },
+    {
+      "w": "thandi",
+      "s": 27.035,
+      "e": 27.358,
+      "hi": true
+    },
+    {
+      "w": "rahe,",
+      "s": 27.358,
+      "e": 27.76
+    },
+    {
+      "w": "warna",
+      "s": 27.76,
+      "e": 28.15,
+      "hi": true
     }
   ]
 }
