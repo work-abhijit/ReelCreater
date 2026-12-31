@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { validateDeck } from './validate-deck.mjs';
-import { isEditorialDocDeck, isPodcastClipDeck, isStoryDeck } from '../src/timing.mjs';
+import { isBreakoutShortDeck, isEditorialDocDeck, isPodcastClipDeck, isStoryDeck } from '../src/timing.mjs';
 import { writeSoundtrack, describe } from './make-audio.mjs';
 import { loadMeta } from './publish-state.mjs';
 
@@ -64,13 +64,14 @@ for (let idx = 0; idx < deckFiles.length; idx++) {
     continue;
   }
 
+  const isBreakout = isBreakoutShortDeck(deck);
   const audioWav = path.join(ROOT, 'public', 'audio', `${deck.id}.wav`);
-  if (!existsSync(audioWav)) {
+  if (!isBreakout && !existsSync(audioWav)) {
     const snd = writeSoundtrack(deck, null);
     console.log(`• [${idx + 1}/${deckFiles.length}] soundtrack ${deck.id}: ${describe(snd)}`);
   }
 
-  const compId = isPodcastClipDeck(deck) ? 'PodcastClipReel' : isEditorialDocDeck(deck) ? 'EditorialDocReel' : isStoryDeck(deck) ? 'ViralShort' : 'Reel';
+  const compId = isBreakout ? 'BreakoutShort' : isPodcastClipDeck(deck) ? 'PodcastClipReel' : isEditorialDocDeck(deck) ? 'EditorialDocReel' : isStoryDeck(deck) ? 'ViralShort' : 'Reel';
   const glOpts = compId === 'EditorialDocReel' ? { chromiumOptions: { gl: 'swangle' } } : {};
   const inputProps = { deck };
   const composition = await selectComposition({ serveUrl, id: compId, inputProps, ...glOpts });
@@ -127,7 +128,8 @@ for (let idx = 0; idx < deckFiles.length; idx++) {
     });
   }
 
-  execFileSync('node', [path.join(ROOT, 'scripts', 'verify-video.mjs'), '--video', outMp4, '--require-audio', '--min-dur', '16', '--max-dur', '48'], { stdio: 'inherit' });
+  const minDur = isBreakout ? '12' : '16';
+  execFileSync('node', [path.join(ROOT, 'scripts', 'verify-video.mjs'), '--video', outMp4, '--require-audio', '--min-dur', minDur, '--max-dur', '48'], { stdio: 'inherit' });
   console.log(`✓ [${idx + 1}/${deckFiles.length}] ${deck.id} done in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   results.push({ id: deck.id, mp4: outMp4, thumb: outThumb, skipped: false });
 }

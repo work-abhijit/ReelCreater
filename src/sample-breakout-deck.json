@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 6,
+  "id": "cleo-zero-g-fluids",
+  "title": "What Space Actually Does to Your Brain in Zero Gravity?! #shorts #space #science",
+  "description": "Astronauts report 'puffy face syndrome' as 2 liters of fluid rush to the brain in zero gravity.",
+  "tags": ["shorts", "space", "astronaut", "nasa", "science", "explained"],
+  "channelHandle": "@TechDecoded30s",
+  "accent": "amber",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "duration": 18.0,
+  "audioFile": "audio/cleo-zero-g-fluids.wav",
+  "inspirationChannel": "Cleo Abram (@CleoAbram)",
+  "inspirationUrl": "https://www.youtube.com/shorts/e0wJmTByrsk",
+  "archetype": "editorial-highlight",
+  "thumbnail": {
+    "kicker": "ZERO GRAVITY SECRET",
+    "headline": "2 Liters Hit Your Brain?!",
+    "highlight": "2 Liters",
+    "stat": "NO GRAVITY",
+    "emoji": "🧠",
+    "accent": "amber"
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "from": 0,
+      "to": 3.5,
+      "line": "Floating in space actually pushes two liters of fluid straight into your head.",
+      "powerWords": ["two", "liters", "head"],
+      "sceneType": "editorial-card",
+      "kicker": "TOP TRENDING SCIENCE",
+      "sourceLabel": "NASA / ISS",
+      "headline": "Zero Gravity Forces 2 Liters of Fluid Into Your Skull",
+      "highlight": "2 Liters of Fluid",
+      "mediaQuery": "astronaut floating spacewalk"
+    },
+    {
+      "id": "normal",
+      "from": 3.5,
+      "to": 7.5,
+      "line": "On Earth, gravity drains blood downward every second you stand up.",
+      "powerWords": ["gravity", "blood"],
+      "sceneType": "full-zoom",
+      "kicker": "ON EARTH",
+      "mediaQuery": "earth horizon from space"
+    },
+    {
+      "id": "stat",
+      "from": 7.5,
+      "to": 12.0,
+      "line": "Without gravity, your body swells into what NASA calls puffy face syndrome.",
+      "powerWords": ["swells", "puffy", "face"],
+      "sceneType": "stat-slam",
+      "statValue": "2.0 LITERS",
+      "statLabel": "SHIFTS TO YOUR HEAD",
+      "mediaQuery": "astronaut helmet iss"
+    },
+    {
+      "id": "loop",
+      "from": 12.0,
+      "to": 18.0,
+      "line": "It feels like hanging upside down for months—which is why",
+      "powerWords": ["upside", "down", "months"],
+      "sceneType": "split-reveal",
+      "split": {
+        "leftTag": "WHAT PEOPLE THINK",
+        "leftText": "Weightless & peaceful floating",
+        "rightTag": "WHAT ACTUALLY HAPPENS",
+        "rightText": "Feels like hanging upside down for months"
+      },
+      "mediaQuery": "international space station interior"
+    }
+  ],
+  "words": [
+    { "w": "Floating", "s": 0.05, "e": 0.45, "hi": true },
+    { "w": "in", "s": 0.45, "e": 0.6 },
+    { "w": "space", "s": 0.6, "e": 0.95, "hi": true },
+    { "w": "actually", "s": 0.95, "e": 1.35 },
+    { "w": "pushes", "s": 1.35, "e": 1.75 },
+    { "w": "two", "s": 1.75, "e": 2.05, "hi": true },
+    { "w": "liters", "s": 2.05, "e": 2.45, "hi": true },
+    { "w": "into", "s": 2.45, "e": 2.85 },
+    { "w": "your", "s": 2.85, "e": 3.05 },
+    { "w": "head.", "s": 3.05, "e": 3.45, "hi": true }
+  ]
+}

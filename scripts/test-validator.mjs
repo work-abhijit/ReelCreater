@@ -75,4 +75,16 @@ const badV5Errs = await validateDeck(badV5);
 const badV5Ok = badV5Errs.length > 0 && badV5Errs.some((e) => /end|words/.test(e));
 console.log(`${badV5Ok ? '✓' : '✗'} rejects: v5 word end before start`);
 
-process.exit(fail || goodV1.length || goodV2.length || motionErrs.length || !badMotionOk || goodV5.length || !badV5Ok ? 1 : 0);
+const baseV6 = JSON.parse(await readFile(new URL('../src/sample-breakout-deck.json', import.meta.url), 'utf8'));
+const cloneV6 = () => structuredClone(baseV6);
+
+const goodV6 = await validateDeck(cloneV6());
+console.log(`${goodV6.length ? '✗' : '✓'} accepts: unmodified v6 BreakoutShortDeck ${goodV6.join(', ')}`);
+
+const badV6 = cloneV6();
+badV6.beats = badV6.beats.slice(0, 2);
+const badV6Errs = await validateDeck(badV6);
+const badV6Ok = badV6Errs.length > 0 && badV6Errs.some((e) => /beats|total duration/.test(e));
+console.log(`${badV6Ok ? '✓' : '✗'} rejects: v6 fewer than 3 beats`);
+
+process.exit(fail || goodV1.length || goodV2.length || motionErrs.length || !badMotionOk || goodV5.length || !badV5Ok || goodV6.length || !badV6Ok ? 1 : 0);

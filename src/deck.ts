@@ -226,5 +226,66 @@ export interface PodcastClipDeck {
   [k: string]: unknown;
 }
 
-export type AnyDeck = Deck | StoryDeck | LongFormDeck | EditorialDocDeck | PodcastClipDeck;
+export interface BreakoutTimelineStep {
+  timeLabel: string;
+  text: string;
+  danger?: boolean;
+}
+
+export interface BreakoutVsBar {
+  name: string;
+  value: number;
+  display: string;
+  winner?: boolean;
+}
+
+export interface BreakoutSplit {
+  leftTag: string;
+  leftText: string;
+  rightTag: string;
+  rightText: string;
+}
+
+export interface BreakoutBeat {
+  id: string;
+  from: number;
+  to: number;
+  line: string;
+  powerWords?: string[];
+  sceneType: 'editorial-card' | 'full-zoom' | 'stat-slam' | 'vs-battle' | 'timeline-alert' | 'split-reveal';
+  media?: string;
+  mediaSource?: string;
+  mediaQuery?: string;
+  kicker?: string;
+  headline?: string;
+  highlight?: string;
+  sourceLabel?: string;
+  statValue?: string;
+  statLabel?: string;
+  steps?: BreakoutTimelineStep[];
+  bars?: BreakoutVsBar[];
+  split?: BreakoutSplit;
+}
+
+export interface BreakoutShortDeck {
+  schemaVersion: 6;
+  id: string;
+  title: string;
+  description?: string;
+  tags?: string[];
+  channelHandle?: string;
+  accent: Accent;
+  voice?: string;
+  duration: number;
+  audioFile: string;
+  inspirationChannel?: string;
+  inspirationUrl?: string;
+  archetype?: 'editorial-highlight' | 'timeline-alert' | 'vs-arena' | 'paradox-reveal' | 'mechanism-zoom' | 'breaking-spike';
+  thumbnail: StoryThumbnail;
+  beats: BreakoutBeat[];
+  words: PodcastClipWord[];
+  [k: string]: unknown;
+}
+
+export type AnyDeck = Deck | StoryDeck | LongFormDeck | EditorialDocDeck | PodcastClipDeck | BreakoutShortDeck;
 

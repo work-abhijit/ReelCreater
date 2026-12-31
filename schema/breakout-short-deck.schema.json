@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BreakoutShortDeck v6",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "accent",
+    "duration",
+    "audioFile",
+    "thumbnail",
+    "beats",
+    "words"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 6 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]{3,48}$" },
+    "title": { "type": "string", "minLength": 8, "maxLength": 100 },
+    "description": { "type": "string", "maxLength": 2000 },
+    "tags": {
+      "type": "array",
+      "maxItems": 15,
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+    },
+    "channelHandle": { "type": "string", "maxLength": 40 },
+    "accent": { "enum": ["amber", "coral", "blue", "emerald", "violet"] },
+    "voice": { "type": "string", "maxLength": 80 },
+    "duration": { "type": "number", "minimum": 12, "maximum": 35 },
+    "audioFile": { "type": "string", "minLength": 3, "maxLength": 200 },
+    "inspirationChannel": { "type": "string", "maxLength": 80 },
+    "inspirationUrl": { "type": "string", "maxLength": 300 },
+    "archetype": {
+      "enum": [
+        "editorial-highlight",
+        "timeline-alert",
+        "vs-arena",
+        "paradox-reveal",
+        "mechanism-zoom",
+        "breaking-spike"
+      ]
+    },
+    "thumbnail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kicker", "headline", "highlight", "stat", "emoji", "accent"],
+      "properties": {
+        "kicker": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "headline": { "type": "string", "minLength": 4, "maxLength": 55 },
+        "highlight": { "type": "string", "minLength": 1, "maxLength": 28 },
+        "stat": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "accent": { "enum": ["amber", "coral", "blue", "emerald", "violet"] }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "from", "to", "line", "sceneType"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "from": { "type": "number", "minimum": 0 },
+          "to": { "type": "number", "minimum": 0.2 },
+          "line": { "type": "string", "minLength": 4, "maxLength": 240 },
+          "powerWords": {
+            "type": "array",
+            "maxItems": 8,
+            "items": { "type": "string", "minLength": 1, "maxLength": 30 }
+          },
+          "sceneType": {
+            "enum": [
+              "editorial-card",
+              "full-zoom",
+              "stat-slam",
+              "vs-battle",
+              "timeline-alert",
+              "split-reveal"
+            ]
+          },
+          "media": { "type": "string", "maxLength": 260 },
+          "mediaSource": { "type": "string", "maxLength": 260 },
+          "mediaQuery": { "type": "string", "maxLength": 120 },
+          "kicker": { "type": "string", "maxLength": 60 },
+          "headline": { "type": "string", "maxLength": 140 },
+          "highlight": { "type": "string", "maxLength": 60 },
+          "sourceLabel": { "type": "string", "maxLength": 60 },
+          "statValue": { "type": "string", "maxLength": 32 },
+          "statLabel": { "type": "string", "maxLength": 70 },
+          "steps": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["timeLabel", "text"],
+              "properties": {
+                "timeLabel": { "type": "string", "maxLength": 20 },
+                "text": { "type": "string", "maxLength": 70 },
+                "danger": { "type": "boolean" }
+              }
+            }
+          },
+          "bars": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "value", "display"],
+              "properties": {
+                "name": { "type": "string", "maxLength": 28 },
+                "value": { "type": "number", "minimum": 0, "maximum": 100 },
+                "display": { "type": "string", "maxLength": 24 },
+                "winner": { "type": "boolean" }
+              }
+            }
+          },
+          "split": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["leftTag", "leftText", "rightTag", "rightText"],
+            "properties": {
+              "leftTag": { "type": "string", "maxLength": 24 },
+              "leftText": { "type": "string", "maxLength": 70 },
+              "rightTag": { "type": "string", "maxLength": 24 },
+              "rightText": { "type": "string", "maxLength": 70 }
+            }
+          }
+        }
+      }
+    },
+    "words": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["w", "s", "e"],
+        "properties": {
+          "w": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "s": { "type": "number", "minimum": 0 },
+          "e": { "type": "number", "minimum": 0 },
+          "hi": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

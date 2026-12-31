@@ -7,19 +7,22 @@ import { WukongStory, type WukongStoryProps } from './WukongStory';
 import { ViralShort, type ViralShortProps } from './ViralShort';
 import { EditorialDocReel, type EditorialDocReelProps } from './EditorialDocReel';
 import { PodcastClipReel, type PodcastClipReelProps } from './PodcastClipReel';
+import { BreakoutShort, type BreakoutShortProps } from './BreakoutShort';
 import { totalDuration } from './timing.mjs';
 import defaultDeck from './sample-story-deck.json';
 import defaultLongFormDeck from './sample-longform-deck.json';
 import wukongDeck from './wukong-hindi-deck.json';
 import chenabDocDeck from './sample-editorial-doc-deck.json';
 import samplePodcastDeckJson from './sample-podcast-clip-deck.json';
-import type { EditorialDocDeck, LongFormDeck, PodcastClipDeck, StoryDeck } from './deck';
+import sampleBreakoutDeckJson from './sample-breakout-deck.json';
+import type { BreakoutShortDeck, EditorialDocDeck, LongFormDeck, PodcastClipDeck, StoryDeck } from './deck';
 
 const sampleStory = defaultDeck as StoryDeck;
 const sampleLongForm = defaultLongFormDeck as LongFormDeck;
 const sampleWukong = wukongDeck as StoryDeck;
 const sampleDoc = chenabDocDeck as EditorialDocDeck;
 const samplePodcast = samplePodcastDeckJson as PodcastClipDeck;
+const sampleBreakout = sampleBreakoutDeckJson as BreakoutShortDeck;
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -115,6 +118,16 @@ export const RemotionRoot: React.FC = () => (
       fps={FPS}
       durationInFrames={Math.round(totalDuration(samplePodcast) * FPS)}
       defaultProps={{ deck: samplePodcast } satisfies PodcastClipReelProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.round(totalDuration(props.deck) * FPS) })}
+    />
+    <Composition
+      id="BreakoutShort"
+      component={BreakoutShort}
+      width={1080}
+      height={1920}
+      fps={FPS}
+      durationInFrames={Math.round(totalDuration(sampleBreakout) * FPS)}
+      defaultProps={{ deck: sampleBreakout } satisfies BreakoutShortProps}
       calculateMetadata={({ props }) => ({ durationInFrames: Math.round(totalDuration(props.deck) * FPS) })}
     />
   </>

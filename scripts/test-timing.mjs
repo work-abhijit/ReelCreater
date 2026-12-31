@@ -27,11 +27,11 @@ ok('glowOpacities: fades in from dark, cross-fades in 0.8 s, never leaves [0,1]'
 });
 
 import { readFile } from 'node:fs/promises';
-import { isEditorialDocDeck, isLongFormDeck, isPodcastClipDeck, isStoryDeck, storyBeatFractions } from '../src/timing.mjs';
+import { isBreakoutShortDeck, isEditorialDocDeck, isLongFormDeck, isPodcastClipDeck, isStoryDeck, storyBeatFractions } from '../src/timing.mjs';
 import { buildDocSfxSamples, buildEduSfxSamples } from '../src/edu-sfx.mjs';
 
 const loaded = await loadDecks();
-const v1Loaded = loaded.filter(({ deck }) => !isStoryDeck(deck) && !isLongFormDeck(deck) && !isEditorialDocDeck(deck) && !isPodcastClipDeck(deck));
+const v1Loaded = loaded.filter(({ deck }) => !isStoryDeck(deck) && !isLongFormDeck(deck) && !isEditorialDocDeck(deck) && !isPodcastClipDeck(deck) && !isBreakoutShortDeck(deck));
 const v1List = v1Loaded.length ? v1Loaded : [{ file: 'src/sample-deck.json', deck: JSON.parse(await readFile(new URL('../src/sample-deck.json', import.meta.url), 'utf8')) }];
 
 for (const { file, deck } of v1List) {
@@ -238,6 +238,19 @@ const podSample = JSON.parse(await readFile(new URL('../src/sample-podcast-clip-
 ok('PodcastClipDeck v5: isPodcastClipDeck and totalDuration validate cleanly', () => {
   assert.ok(isPodcastClipDeck(podSample));
   assert.equal(totalDuration(podSample), podSample.duration);
+});
+
+const breakoutSample = JSON.parse(await readFile(new URL('../src/sample-breakout-deck.json', import.meta.url), 'utf8'));
+ok('BreakoutShortDeck v6: isBreakoutShortDeck, beat boundaries, and totalDuration validate cleanly', () => {
+  assert.ok(isBreakoutShortDeck(breakoutSample));
+  const dur = totalDuration(breakoutSample);
+  assert.ok(dur >= 12 && dur <= 35, `unexpected breakout duration ${dur}s`);
+  assert.equal(breakoutSample.beats[0].from, 0);
+  for (let i = 0; i < breakoutSample.beats.length; i++) {
+    const b = breakoutSample.beats[i];
+    assert.ok(b.to > b.from, `beat ${i} has to <= from`);
+    if (i > 0) assert.ok(b.from >= breakoutSample.beats[i - 1].from);
+  }
 });
 console.log(`\n${n} checks passed`);
 
